@@ -14,7 +14,8 @@
 
     <extensions defaultExtensionNs="com.intellij">
         <applicationService serviceImplementation="dev.idespeedrun.SpeedrunService"/>
-        <toolWindow id="Speedrun" anchor="right" canCloseContents="false"
+        <toolWindow id="Speedrun" icon="/icons/patkica.svg" anchor="right"
+                    canCloseContents="false"
                     factoryClass="dev.idespeedrun.SpeedrunToolWindowFactory"/>
         <notificationGroup id="IDE Speedrun" displayType="BALLOON"/>
     </extensions>
