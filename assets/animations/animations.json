@@ -1,0 +1,151 @@
+{
+  "frameWidth": 24,
+  "frameHeight": 24,
+  "facing": "left",
+  "mascots": {
+    "patkica": {
+      "label": "Duck",
+      "walk": {
+        "frames": 4,
+        "frameMs": 150,
+        "loopMs": 3000,
+        "animated": "patkica-walk.svg",
+        "sheet": "patkica-walk-sheet.svg",
+        "sheetPng": "png/patkica-walk-sheet.png",
+        "sheetPng4x": "png/patkica-walk-sheet@4x.png",
+        "gifLeft": "gif/patkica-walk-left.gif",
+        "gifRight": "gif/patkica-walk-right.gif"
+      },
+      "happy": {
+        "frames": 15,
+        "frameMs": 90,
+        "loopMs": 2340,
+        "animated": "patkica-happy.svg",
+        "sheet": "patkica-happy-sheet.svg",
+        "sheetPng": "png/patkica-happy-sheet.png",
+        "sheetPng4x": "png/patkica-happy-sheet@4x.png",
+        "gifLeft": "gif/patkica-happy-left.gif",
+        "gifRight": "gif/patkica-happy-right.gif"
+      },
+      "impatient": {
+        "frames": 8,
+        "frameMs": 100,
+        "loopMs": 3200,
+        "animated": "patkica-impatient.svg",
+        "sheet": "patkica-impatient-sheet.svg",
+        "sheetPng": "png/patkica-impatient-sheet.png",
+        "sheetPng4x": "png/patkica-impatient-sheet@4x.png",
+        "gifLeft": "gif/patkica-impatient-left.gif",
+        "gifRight": "gif/patkica-impatient-right.gif"
+      }
+    },
+    "zabica": {
+      "label": "Frog",
+      "walk": {
+        "frames": 8,
+        "frameMs": 80,
+        "loopMs": 3200,
+        "animated": "zabica-walk.svg",
+        "sheet": "zabica-walk-sheet.svg",
+        "sheetPng": "png/zabica-walk-sheet.png",
+        "sheetPng4x": "png/zabica-walk-sheet@4x.png",
+        "gifLeft": "gif/zabica-walk-left.gif",
+        "gifRight": "gif/zabica-walk-right.gif"
+      },
+      "happy": {
+        "frames": 15,
+        "frameMs": 90,
+        "loopMs": 2340,
+        "animated": "zabica-happy.svg",
+        "sheet": "zabica-happy-sheet.svg",
+        "sheetPng": "png/zabica-happy-sheet.png",
+        "sheetPng4x": "png/zabica-happy-sheet@4x.png",
+        "gifLeft": "gif/zabica-happy-left.gif",
+        "gifRight": "gif/zabica-happy-right.gif"
+      },
+      "impatient": {
+        "frames": 8,
+        "frameMs": 100,
+        "loopMs": 3200,
+        "animated": "zabica-impatient.svg",
+        "sheet": "zabica-impatient-sheet.svg",
+        "sheetPng": "png/zabica-impatient-sheet.png",
+        "sheetPng4x": "png/zabica-impatient-sheet@4x.png",
+        "gifLeft": "gif/zabica-impatient-left.gif",
+        "gifRight": "gif/zabica-impatient-right.gif"
+      }
+    },
+    "lisica": {
+      "label": "Fox",
+      "walk": {
+        "frames": 4,
+        "frameMs": 140,
+        "loopMs": 2800,
+        "animated": "lisica-walk.svg",
+        "sheet": "lisica-walk-sheet.svg",
+        "sheetPng": "png/lisica-walk-sheet.png",
+        "sheetPng4x": "png/lisica-walk-sheet@4x.png",
+        "gifLeft": "gif/lisica-walk-left.gif",
+        "gifRight": "gif/lisica-walk-right.gif"
+      },
+      "happy": {
+        "frames": 12,
+        "frameMs": 100,
+        "loopMs": 2200,
+        "animated": "lisica-happy.svg",
+        "sheet": "lisica-happy-sheet.svg",
+        "sheetPng": "png/lisica-happy-sheet.png",
+        "sheetPng4x": "png/lisica-happy-sheet@4x.png",
+        "gifLeft": "gif/lisica-happy-left.gif",
+        "gifRight": "gif/lisica-happy-right.gif"
+      },
+      "impatient": {
+        "frames": 8,
+        "frameMs": 100,
+        "loopMs": 3200,
+        "animated": "lisica-impatient.svg",
+        "sheet": "lisica-impatient-sheet.svg",
+        "sheetPng": "png/lisica-impatient-sheet.png",
+        "sheetPng4x": "png/lisica-impatient-sheet@4x.png",
+        "gifLeft": "gif/lisica-impatient-left.gif",
+        "gifRight": "gif/lisica-impatient-right.gif"
+      }
+    },
+    "papagaj": {
+      "label": "Parrot",
+      "walk": {
+        "frames": 4,
+        "frameMs": 150,
+        "loopMs": 3000,
+        "animated": "papagaj-walk.svg",
+        "sheet": "papagaj-walk-sheet.svg",
+        "sheetPng": "png/papagaj-walk-sheet.png",
+        "sheetPng4x": "png/papagaj-walk-sheet@4x.png",
+        "gifLeft": "gif/papagaj-walk-left.gif",
+        "gifRight": "gif/papagaj-walk-right.gif"
+      },
+      "happy": {
+        "frames": 11,
+        "frameMs": 110,
+        "loopMs": 2200,
+        "animated": "papagaj-happy.svg",
+        "sheet": "papagaj-happy-sheet.svg",
+        "sheetPng": "png/papagaj-happy-sheet.png",
+        "sheetPng4x": "png/papagaj-happy-sheet@4x.png",
+        "gifLeft": "gif/papagaj-happy-left.gif",
+        "gifRight": "gif/papagaj-happy-right.gif"
+      },
+      "impatient": {
+        "frames": 8,
+        "frameMs": 100,
+        "loopMs": 3200,
+        "animated": "papagaj-impatient.svg",
+        "sheet": "papagaj-impatient-sheet.svg",
+        "sheetPng": "png/papagaj-impatient-sheet.png",
+        "sheetPng4x": "png/papagaj-impatient-sheet@4x.png",
+        "gifLeft": "gif/papagaj-impatient-left.gif",
+        "gifRight": "gif/papagaj-impatient-right.gif"
+      }
+    }
+  }
+}
