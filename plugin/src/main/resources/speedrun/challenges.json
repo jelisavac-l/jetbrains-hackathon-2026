@@ -1,0 +1,107 @@
+[
+  {
+    "id": "zen",
+    "title": "Enter Zen Mode",
+    "route": ["≡", "View", "Appearance", "Enter Zen Mode"],
+    "fact": "Zen Mode is Distraction-Free plus Full Screen. Ctrl+` (Quick Switch Scheme) gets you there from the keyboard.",
+    "goal": { "type": "action", "ids": ["ToggleZenMode"], "texts": ["Zen Mode"] }
+  },
+  {
+    "id": "ai",
+    "title": "Install the AI Assistant plugin",
+    "route": ["⚙", "Plugins…", "Install"],
+    "fact": "The gear in the top-right corner jumps straight to Plugins, no need to open Settings first.",
+    "goal": { "type": "plugin", "ids": ["com.intellij.ml.llm"], "nameContains": "AI Assistant" }
+  },
+  {
+    "id": "lig",
+    "title": "Turn on font ligatures",
+    "route": ["⚙", "Settings…", "Editor", "Font", "Enable ligatures", "OK"],
+    "fact": "Ligatures draw != -> >= as single glyphs. Watch the code in the editor change.",
+    "goal": { "type": "setting", "key": "editor.ligatures", "expect": true }
+  },
+  {
+    "id": "power",
+    "title": "Turn on Power Save Mode",
+    "route": ["≡", "File", "Power Save Mode"],
+    "fact": "Power Save Mode pauses background inspections and auto-popups. Handy on battery.",
+    "goal": { "type": "setting", "key": "ui.powerSave", "expect": true }
+  },
+  {
+    "id": "ws",
+    "title": "Show whitespace characters",
+    "route": ["≡", "View", "Active Editor", "Show Whitespaces"],
+    "fact": "The same switch lives in Settings › Editor › General › Appearance.",
+    "goal": { "type": "setting", "key": "editor.whitespace", "expect": true }
+  },
+  {
+    "id": "prod",
+    "title": "Find your personal productivity stats",
+    "route": ["≡", "Help", "My Productivity"],
+    "fact": "My Productivity shows which features you use and how much typing they saved you.",
+    "goal": { "type": "action", "ids": ["ShowProductivityPopup"], "texts": ["My Productivity", "Productivity Guide"] }
+  },
+  {
+    "id": "keymap",
+    "title": "Switch the keymap to Visual Studio",
+    "route": ["⚙", "Keymap", "Visual Studio"],
+    "fact": "Coming from another editor? Ready-made keymaps sit right in the gear menu.",
+    "goal": { "type": "setting", "key": "keymap", "value": "Visual Studio" }
+  },
+  {
+    "id": "light",
+    "title": "Switch the IDE to a light theme",
+    "route": ["⚙", "Theme", "Light"],
+    "fact": "Turn on “Sync with OS” in Appearance to follow the system theme automatically.",
+    "goal": { "type": "setting", "key": "ui.lightTheme", "expect": true }
+  },
+  {
+    "id": "compact",
+    "title": "Switch the UI to Compact Mode",
+    "route": ["≡", "View", "Appearance", "Compact Mode"],
+    "fact": "Compact Mode shrinks toolbars and tree rows: more code on small screens.",
+    "goal": { "type": "setting", "key": "ui.compact", "expect": true }
+  },
+  {
+    "id": "menu",
+    "title": "Bring back the classic menu bar",
+    "route": ["≡", "View", "Appearance", "Main Menu as Separate Toolbar"],
+    "fact": "The classic menu bar still exists in the new UI, one toggle away.",
+    "goal": { "type": "setting", "key": "ui.separateMainMenu", "expect": true }
+  },
+  {
+    "id": "bg",
+    "title": "Set a background image for the IDE",
+    "route": ["⚙", "Settings…", "Background Image…", "pick an image", "OK"],
+    "fact": "Find Action › “Set Background Image” is the hidden shortcut to this dialog.",
+    "goal": { "type": "setting", "key": "ui.backgroundImage", "expect": true }
+  },
+  {
+    "id": "sticky",
+    "title": "Turn off sticky lines in the editor",
+    "route": ["⚙", "Settings…", "Editor", "General", "Sticky Lines", "uncheck", "OK"],
+    "fact": "You can also right-click the sticky lines at the top of the editor to configure them.",
+    "goal": { "type": "setting", "key": "editor.stickyLines", "expect": false }
+  },
+  {
+    "id": "fl",
+    "title": "Disable local Full Line completion",
+    "route": ["⚙", "Settings…", "Editor", "General", "Inline Completion", "uncheck", "OK"],
+    "fact": "Full Line completion runs a small model locally, on your own machine.",
+    "goal": { "type": "setting", "key": "editor.inlineCompletion", "expect": false }
+  },
+  {
+    "id": "nyan",
+    "title": "Easter egg: make progress bars rainbow",
+    "route": ["⚙", "Plugins…", "Install (Nyan Progress Bar)"],
+    "fact": "Community plugins like Nyan Progress Bar and Power Mode II are the classic IDE easter eggs.",
+    "goal": { "type": "plugin", "ids": ["NyanProgressBar"], "nameContains": "Nyan Progress Bar" }
+  },
+  {
+    "id": "pres",
+    "title": "Enter Presentation Mode for a demo",
+    "route": ["≡", "View", "Appearance", "Enter Presentation Mode"],
+    "fact": "Set the presentation font size in Settings › Appearance › Presentation Mode.",
+    "goal": { "type": "action", "ids": ["TogglePresentationMode"], "texts": ["Presentation Mode"] }
+  }
+]
