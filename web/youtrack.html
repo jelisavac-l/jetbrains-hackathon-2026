@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YouTrack Speedrun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* A YouTrack-like replica for the same wiki-speedrun game: find a hidden setting,
+   admin screen or Helpdesk flow before the clock runs out. Neutral "YT" branding. */
+:root{
+  --bg:#F6F7F9;--panel:#FFFFFF;--line:#E5E7EB;--line2:#D3D7DE;--ink:#181A1F;--mut:#6B7280;
+  --hov:#F0F1F4;--sel:#E8EAFB;--accent:#4B5EE4;--accent-ink:#FFFFFF;
+  --ok:#1F845A;--warn:#B7791F;--bad:#C53030;--head:#17181C;--headink:#EDEEF2;
+  --kw:#4B5EE4;--code:#F4F5F7;
+}
+:root[data-theme="dark"]{
+  --bg:#1E1F22;--panel:#26282D;--line:#35373D;--line2:#43464D;--ink:#E6E8EB;--mut:#9CA3AF;
+  --hov:#2E3036;--sel:#343A5E;--accent:#8A97FF;--accent-ink:#17181C;
+  --ok:#5FB865;--warn:#F2C55C;--bad:#F75464;--head:#111216;--headink:#EDEEF2;--code:#2E3036;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:48px minmax(0,1fr) 26px;background:var(--bg);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent);text-decoration:none}
+.sp{flex:1}
+.muted{color:var(--mut)}
+.mono{font-family:'JetBrains Mono',monospace}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* header */
+.top{display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--head);color:var(--headink)}
+.badge{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:600 11px/1 'JetBrains Mono',monospace;color:#fff;background:linear-gradient(135deg,#4B5EE4,#21A38B)}
+.brand{font-weight:600;white-space:nowrap}
+.brand small{font-weight:500;color:#9CA3AF;margin-left:6px}
+.q{flex:1;max-width:460px;height:30px;margin:0 10px;padding:0 12px;border:1px solid #34363D;border-radius:7px;background:#22242A;color:#EDEEF2;outline:none}
+.q::placeholder{color:#8B909A}
+.q:focus{border-color:#6B78F0;box-shadow:0 0 0 2px rgba(107,120,240,.25)}
+.xlink{color:#B9BDC7;font-size:12px;padding:5px 8px;border-radius:6px}
+.xlink:hover{background:#2A2C33;color:#fff}
+.ibtn{height:30px;min-width:30px;display:inline-grid;place-items:center;border:0;border-radius:6px;background:none;color:#C6C9D1}
+.ibtn:hover{background:#2A2C33;color:#fff}
+.avatar-btn{width:30px;height:30px;border-radius:50%;border:0;background:linear-gradient(135deg,#4B5EE4,#21A38B);color:#fff;font-weight:600;display:grid;place-items:center}
+.btn{height:30px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 11px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);color:var(--ink);white-space:nowrap}
+.btn:hover{background:var(--hov)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.pri:hover{filter:brightness(1.05);background:var(--accent)}
+.btn.ghost{border-color:transparent;background:none}
+.btn.ghost:hover{background:var(--hov)}
+.link{border:0;background:none;color:var(--accent);padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* shell */
+.shell{display:grid;grid-template-columns:216px minmax(0,1fr) 304px;min-height:0}
+.side{display:flex;flex-direction:column;gap:2px;padding:8px 8px 10px;background:var(--panel);border-right:1px solid var(--line);overflow:auto}
+.nav-item{display:flex;align-items:center;gap:10px;height:34px;padding:0 9px;border:0;border-radius:7px;background:none;color:var(--ink);text-align:left;white-space:nowrap}
+.nav-item svg{flex:none;color:var(--mut)}
+.nav-item:hover{background:var(--hov)}
+.nav-item.on{background:var(--sel);color:var(--accent);font-weight:600}
+.nav-item.on svg{color:var(--accent)}
+.nav-cap{padding:12px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+
+/* content */
+#view{overflow:auto;padding:22px 26px 44px;min-height:0}
+h1{font-size:21px;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:16px;margin:0}
+h3{font-size:13px;margin:0 0 8px}
+.page-head{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px;margin-bottom:12px;border:0;border-radius:6px;background:none;color:var(--mut)}
+.back:hover{background:var(--hov);color:var(--ink)}
+.pill{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;font-size:11px;font-weight:600;background:var(--hov);color:var(--mut)}
+.pill.ok{background:rgba(31,132,90,.14);color:var(--ok)}
+.empty{padding:34px 8px;text-align:center;color:var(--mut);border:1px dashed var(--line2);border-radius:10px;margin-top:12px}
+
+/* issue list */
+.filter{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:8px;background:var(--sel);border-radius:8px;font-size:12px}
+.row{display:grid;grid-template-columns:68px minmax(0,1fr) 86px 96px 58px 26px;gap:10px;align-items:center;width:100%;padding:9px 10px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer}
+.row:hover{background:var(--hov)}
+.row.head{cursor:default;color:var(--mut);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid var(--line2)}
+.row.head:hover{background:none}
+.row .sum{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .id{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mut)}
+.chip{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font-size:11px;font-weight:600;background:var(--hov);color:var(--mut);white-space:nowrap}
+.chip.high{background:rgba(197,48,48,.14);color:var(--bad)}
+.chip.normal{background:rgba(75,94,228,.14);color:var(--accent)}
+.chip.low{background:rgba(31,132,90,.14);color:var(--ok)}
+.chip.crit{background:rgba(183,121,31,.18);color:var(--warn)}
+.chip.state{background:transparent;border:1px solid var(--line2);color:var(--ink)}
+.ava{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:10px;font-weight:600;color:#fff;background:linear-gradient(135deg,#4B5EE4,#21A38B)}
+.ava.lg{width:32px;height:32px;font-size:13px}
+.ava.sm{width:18px;height:18px;font-size:9px}
+
+/* issue detail */
+.issue-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.issue-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:26px;margin-top:18px;align-items:start}
+.desc{color:var(--ink);max-width:70ch;margin:8px 0 22px;white-space:pre-line}
+.meta{color:var(--mut);font-size:12px;margin-bottom:10px}
+.comment{padding:10px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;background:var(--panel)}
+.comment b{font-size:12px}
+.comment p{margin:4px 0 0;white-space:pre-line}
+textarea{width:100%;min-height:74px;padding:9px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);resize:vertical;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--accent)}
+.inline{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.inline.end{justify-content:flex-end}
+.fields{padding:14px}
+.fields label,.field{display:grid;gap:4px;margin-bottom:12px;font-size:12px;color:var(--mut)}
+.fields select,.field select,.field input{height:30px;padding:0 8px;border:1px solid var(--line2);border-radius:7px;background:var(--bg);color:var(--ink);outline:none}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+
+/* cards / projects / admin / profile */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.pcard{display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;gap:2px 10px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-align:left}
+.pcard:hover{border-color:var(--line2);background:var(--hov)}
+.pcard .kb{grid-row:1/3;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font:600 11px/1 'JetBrains Mono',monospace;color:#fff;background:linear-gradient(135deg,#4B5EE4,#21A38B)}
+.pcard small{color:var(--mut)}
+.kb{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font:600 10px/1 'JetBrains Mono',monospace;color:#fff;background:linear-gradient(135deg,#4B5EE4,#21A38B);flex:none}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 18px}
+.tab{height:34px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--mut)}
+.tab:hover{color:var(--ink)}
+.tab.on{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{font-size:13px}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.card-head h3{margin:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+.field-inline{height:32px;padding:0 10px;border:1px solid var(--line2);border-radius:7px;background:var(--bg);outline:none;min-width:180px}
+.checkrow{display:flex;align-items:center;gap:9px;font-size:13px;margin:10px 0}
+.checkrow input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.line{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.profile-card{max-width:560px}
+.profile-card label{display:block;margin-bottom:14px;font-size:12px;color:var(--mut)}
+.profile-card input[type=text]{display:block;width:100%;height:32px;margin-top:5px;padding:0 10px;border:1px solid var(--line2);border-radius:7px;background:var(--bg);outline:none}
+.article-body{max-width:76ch;white-space:pre-line;margin:14px 0 26px;font-size:14px;line-height:1.65}
+
+/* speedrun HUD */
+.hud{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.ph{height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;font-weight:600;border-bottom:1px solid var(--line)}
+.ph .btn{height:24px;min-width:24px;padding:0}
+.goal{padding:4px 14px 12px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.goal h2{margin:0;font:600 16px/1.3 Inter,sans-serif;text-wrap:balance}
+.meter{display:flex;gap:16px;font:600 21px/1 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.meter small{display:block;font:500 11px/1.4 Inter,sans-serif;color:var(--mut);margin-top:3px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.pbtn{height:34px;padding:0 13px;border-radius:7px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.pbtn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pbtn[disabled]{opacity:.45;cursor:default}
+.glist{overflow:auto;padding:6px 0 12px;flex:1}
+.gi{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:32px;padding:5px 14px;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink)}
+.gi:hover{background:var(--hov)}
+.gi.on{background:var(--sel)}
+.gi .b{color:var(--mut);font:10px 'JetBrains Mono',monospace}
+.gi .d{color:var(--ok);font-weight:600}
+.opt{display:flex;align-items:center;gap:8px;padding:8px 14px;color:var(--mut);font-size:12px;border-top:1px solid var(--line)}
+.opt input{accent-color:var(--accent)}
+.hud-close{display:none}
+
+/* status + mobile bar */
+.status{display:flex;align-items:center;gap:14px;padding:0 12px;border-top:1px solid var(--line);color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;background:var(--panel)}
+.status .sp{flex:1}
+.mbhud{display:none}
+.mbhud .m{font:600 14px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+
+/* avatar menu */
+.menu{position:fixed;top:44px;right:10px;z-index:60;min-width:200px;padding:5px;background:var(--panel);border:1px solid var(--line2);border-radius:9px;box-shadow:0 12px 34px rgba(0,0,0,.28);display:none}
+.menu.on{display:block}
+.msep{height:1px;background:var(--line);margin:4px 6px}
+.mlabel{padding:6px 10px 3px;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.mi{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border:0;border-radius:6px;background:none;text-align:left;color:var(--ink)}
+.mi:hover{background:var(--sel)}
+.mi[disabled]{opacity:.45;cursor:default}
+.mi .ck{margin-left:auto;color:var(--accent)}
+
+/* modal, balloon, toast */
+.modal{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(0,0,0,.34);padding:14px}
+.modal.on{display:grid}
+.dialog{width:min(460px,100%);max-height:calc(100dvh - 28px);background:var(--panel);border:1px solid var(--line2);border-radius:11px;box-shadow:0 20px 60px rgba(0,0,0,.4);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.dhead{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.dhead h3{margin:0;font-size:14px;flex:1}
+.dhead .btn{padding:0 8px}
+.dbody{padding:16px;overflow:auto}
+.dfoot{display:flex;justify-content:flex-end;gap:8px;padding:12px 14px;border-top:1px solid var(--line);background:var(--bg)}
+.dfoot .sp{flex:1}
+.bal{position:fixed;right:16px;bottom:38px;z-index:80;width:min(410px,calc(100vw - 32px));padding:14px 16px;background:var(--panel);border:1px solid var(--line2);border-radius:11px;box-shadow:0 12px 34px rgba(0,0,0,.3);display:none}
+.bal.on{display:block;animation:pop .22s ease-out}
+.bal h3{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:7px}
+.bal p{margin:0 0 8px;color:var(--mut)}
+.bal code{font:11px 'JetBrains Mono',monospace;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:38px;transform:translateX(-50%);z-index:90;padding:9px 14px;background:var(--panel);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.25);display:none;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.on{display:block}
+@keyframes pop{from{transform:translateY(10px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.bal.on{animation:none}}
+
+/* responsive */
+@media(max-width:1150px){
+  .shell{grid-template-columns:60px minmax(0,1fr) 288px}
+  .nav-label,.brand small{display:none}
+  .side{padding:8px 5px;overflow:visible}
+  .nav-item{justify-content:center;padding:0}
+  .nav-cap{display:none}
+}
+@media(max-width:840px){
+  .shell{grid-template-columns:60px minmax(0,1fr)}
+  .hud{display:none}
+  body.hudOpen .hud{display:flex;position:fixed;inset:48px 0 26px 0;z-index:50;border-left:0;box-shadow:0 -10px 30px rgba(0,0,0,.3)}
+  .hud-close{display:inline-flex}
+  .mbhud{display:flex;position:fixed;left:0;right:0;bottom:26px;height:52px;z-index:40;align-items:center;gap:10px;padding:0 12px;background:var(--panel);border-top:1px solid var(--line2)}
+  .mbhud h2{flex:1;margin:0;font:600 13px/1.25 Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #view{padding:16px 16px 78px}
+  .issue-grid{grid-template-columns:minmax(0,1fr)}
+  .q{max-width:none}
+  .brand{display:none}
+  .row{grid-template-columns:64px minmax(0,1fr) 80px}
+  .row .prio,.row .state,.row .est,.row .who{display:none}
+  .hide-sm{display:none}
+}
+@media(max-width:520px){
+  .row{grid-template-columns:58px minmax(0,1fr)}
+  .row .prio{display:none}
+  .page-head h1{font-size:18px}
+  .dfoot{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="badge" aria-hidden="true">YT</span>
+  <span class="brand">YouTrack <small>wiki-run</small></span>
+  <input id="q" class="q" placeholder="Search issues…" autocomplete="off" aria-label="Search issues">
+  <button class="ibtn" id="bell" title="Notifications" aria-label="Notifications">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 6.5a4 4 0 0 1 8 0c0 3 1.2 4 1.2 4H2.8S4 9.5 4 6.5Z"/><path d="M6.5 12.5a1.6 1.6 0 0 0 3 0"/></svg>
+  </button>
+  <a class="xlink hide-sm" href="index.html" title="Open the IntelliJ replica">IntelliJ demo</a>
+  <button class="btn pri" data-act="newIssue">Create issue</button>
+  <button class="avatar-btn" id="avatarBtn" title="Your profile" aria-label="Your profile">A</button>
+</header>
+
+<div class="shell">
+  <nav class="side" id="side" aria-label="Main navigation"></nav>
+  <main id="view" tabindex="-1"></main>
+  <aside class="hud" id="hud" aria-label="Speedrun">
+    <div class="ph">Speedrun <span class="sp"></span>
+      <button class="btn hud-close" id="hudClose" aria-label="Close tasks">✕</button>
+    </div>
+    <div class="goal">
+      <span class="muted" id="gstate">Target</span>
+      <h2 id="gtitle"></h2>
+      <div class="meter">
+        <div><span id="clock">00:00.0</span><small>time</small></div>
+        <div><span id="clicks">0</span><small>clicks · par <span id="par"></span></small></div>
+      </div>
+      <div class="acts">
+        <button class="pbtn pri" data-act="start" id="start">▶ Start run</button>
+        <button class="pbtn" data-act="giveup" id="giveup" disabled>Give up</button>
+      </div>
+    </div>
+    <div class="glist" id="glist"></div>
+    <label class="opt"><input type="checkbox" id="lock" checked> Lock search (+15 s)</label>
+  </aside>
+</div>
+
+<div class="mbhud" id="mbhud">
+  <h2 id="gtitleS"></h2>
+  <span class="m" id="clockS">00:00.0</span>
+  <span class="m hide-sm" id="clicksS">0</span>
+  <button class="pbtn pri" data-act="start" id="startS">▶</button>
+  <button class="pbtn" id="mTasks">Tasks</button>
+</div>
+
+<footer class="status">
+  <span id="statusText"></span>
+  <span class="sp"></span>
+  <span class="hide-sm">Demo replica · not the real product</span>
+</footer>
+
+<div class="menu" id="avmenu" role="menu">
+  <button class="mi" data-nav="profile">Profile</button>
+  <div class="msep"></div>
+  <div class="mlabel">Appearance</div>
+  <button class="mi" data-act="themeLight">Light <span class="ck" id="ckLight">✓</span></button>
+  <button class="mi" data-act="themeDark">Dark <span class="ck" id="ckDark"></span></button>
+  <div class="msep"></div>
+  <button class="mi" disabled>Log out</button>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="dialog">
+    <div class="dhead"><h3 id="mt"></h3><button class="btn ghost" data-act="closeModal" aria-label="Close">✕</button></div>
+    <div class="dbody" id="mb"></div>
+    <div class="dfoot" id="mf"></div>
+  </div>
+</div>
+
+<div class="bal" id="bal" role="status"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+/* ---------------------------------------------------------------- challenge data */
+
+const GO = [
+  { id:'est', t:'Add an estimation to a task', r:['Issues','WR-1','Estimation','4h'],
+    f:'Estimation is a custom field. Add it to the issue-list columns to compare estimates across a sprint.',
+    c:s => s.issues.some(i => i.estimation) },
+  { id:'prio', t:'Create a new priority value', r:['Projects','Wiki Run','Fields','Priority','Add value'],
+    f:'Priority is a per-project custom field. New values appear instantly on every issue in that project.',
+    c:s => s.priorityValues.length > 3 },
+  { id:'helpdesk', t:'Create a Helpdesk project named “Helpdesk” (HD)', r:['Projects','New project','Helpdesk','Name','Key','Create'],
+    f:'A Helpdesk project turns reporter requests into issues and gives reporters a support portal instead of the full tracker.',
+    c:s => s.projects.some(p => p.type === 'Helpdesk' && p.name.toLowerCase() === 'helpdesk' && p.key === 'HD') },
+  { id:'kb', t:'Comment on a knowledge base article', r:['Knowledge Base','Getting started','Add comment','Submit'],
+    f:'Knowledge base articles can be linked from issues and projects; comments stay in the article activity stream.',
+    c:s => s.articles.some(a => a.comments.length > 0) },
+  { id:'issue', t:'Create a new issue', r:['Create issue','Summary','Create'],
+    f:'Press C anywhere in YouTrack to open the new-issue dialog without leaving the page you are on.',
+    c:s => s.issues.some(i => i.created) },
+  { id:'status', t:'Disable “Show my status”', r:['Avatar','Profile','Show my status','Save'],
+    f:'“Show my status” controls whether teammates see you as online. It is a profile setting, not a project permission.',
+    c:s => !s.showStatus },
+  { id:'role', t:'Create a new role', r:['Administration','Roles','New role','Name','Create'],
+    f:'Roles bundle permissions and are assigned per project. A role with no permissions is harmless but useless.',
+    c:s => s.roles.some(r => r.created) },
+  { id:'user', t:'Change your username', r:['Avatar','Profile','Username','Save'],
+    f:'@mentions use the username. YouTrack keeps existing mentions working after a rename.',
+    c:s => s.username.trim() !== 'alex' && s.username.trim() !== '' },
+  { id:'theme', t:'Switch YouTrack to the dark theme', r:['Avatar','Theme','Dark'],
+    f:'Appearance lives in your profile, so every teammate can pick their own theme.',
+    c:s => s.theme === 'dark' },
+  { id:'board', t:'Create a Kanban board', r:['Agile Boards','New board','Kanban','Create'],
+    f:'An agile board is a saved search plus columns mapped to state values. Kanban boards skip the sprint layer.',
+    c:s => s.boards.length > 0 },
+  { id:'time', t:'Enable time tracking for Wiki Run', r:['Projects','Wiki Run','Settings','Enable time tracking'],
+    f:'Time tracking is per project. Turn it on before estimates and spent time show up in reports.',
+    c:s => { const p = s.projects.find(x => x.key === 'WR'); return !!(p && p.timeTracking); } },
+  { id:'comment', t:'Comment on an issue', r:['Issues','WR-1','Add comment','Submit'],
+    f:'Comments support @mentions and show up in the issue activity stream, so decisions stay next to the work.',
+    c:s => s.issues.some(i => i.comments.length > 0) }
+];
+
+/* ---------------------------------------------------------------- state */
+
+const DEF = () => ({
+  theme:'light',
+  username:'alex',
+  showStatus:true,
+  priorityValues:['High','Normal','Low'],
+  projects:[
+    { key:'WR', name:'Wiki Run', type:'YouTrack', desc:'The demo project behind the wiki speedrun.', timeTracking:false }
+  ],
+  issues:[
+    { id:'WR-1', project:'WR', summary:'Set up the speedrun demo', priority:'High', state:'Open', assignee:'alex', estimation:null, comments:[], tags:['demo'] },
+    { id:'WR-2', project:'WR', summary:'Write the YouTrack challenge pack', priority:'Normal', state:'In progress', assignee:'alex', estimation:null, comments:[], tags:[] },
+    { id:'WR-3', project:'WR', summary:'Design the tablet layout', priority:'Low', state:'Open', assignee:'sam', estimation:null, comments:[], tags:['design'] }
+  ],
+  articles:[
+    { id:'kb-1', title:'Getting started with Wiki Run', body:'Wiki Run is the demo project for the IDE Speedrun hackathon.\n\nUse it to try the YouTrack challenge pack: create issues, tune project fields, and open a Helpdesk project for reporter requests.', comments:[] },
+    { id:'kb-2', title:'Release checklist', body:'1. Build the plugin\n2. Publish the web game\n3. Rehearse the demo', comments:[] }
+  ],
+  roles:[{ name:'Developer' }, { name:'Reporter' }],
+  boards:[]
+});
+
+let st = DEF();
+let P = { name:'issues' };
+let S = { query:'' };
+const R = { goal:GO[0], running:false, t0:0, el:0, pen:0, clicks:0, penalized:false, next:null };
+
+const issue = id => st.issues.find(i => i.id === id);
+const project = key => st.projects.find(p => p.key === key) || st.projects[0] || { key:'?', name:'Unknown', type:'YouTrack', desc:'', timeTracking:false };
+const initial = name => (name || '?').trim().charAt(0).toUpperCase();
+const prioClass = p => ['High','Normal','Low'].includes(p) ? p.toLowerCase() : 'crit';
+const ava = (name, cls = '') => `<span class="ava ${cls}">${esc(initial(name))}</span>`;
+
+/* ---------------------------------------------------------------- icons + chrome */
+
+const ICO = {
+  issues:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>',
+  boards:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.8" y="2.5" width="12.4" height="11" rx="1.6"/><path d="M6 5v6M10 5v3.5"/></svg>',
+  kb:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 2.5h7.5a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2z"/><path d="M5.5 5.5h4.5M5.5 8h4.5"/></svg>',
+  projects:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>',
+  admin:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 5h11M2.5 11h11"/><circle cx="6" cy="5" r="1.7" fill="var(--panel)"/><circle cx="10" cy="11" r="1.7" fill="var(--panel)"/></svg>',
+  profile:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="5.5" r="2.6"/><path d="M3 13.2c.6-2.2 2.5-3.4 5-3.4s4.4 1.2 5 3.4"/></svg>'
+};
+
+function renderNav(){
+  const active = P.name === 'issue' ? 'issues'
+    : P.name === 'article' ? 'kb'
+    : P.name === 'project' ? 'projects'
+    : P.name;
+  const item = (id, label) => `<button class="nav-item${active === id ? ' on' : ''}" data-nav="${id}" title="${label}">${ICO[id]}<span class="nav-label">${label}</span></button>`;
+  $('#side').innerHTML =
+    item('issues','Issues') +
+    item('boards','Agile Boards') +
+    item('kb','Knowledge Base') +
+    item('projects','Projects') +
+    item('admin','Administration') +
+    '<div class="sp"></div><div class="nav-cap">Account</div>' +
+    item('profile','Profile');
+}
+
+function renderChrome(){
+  document.documentElement.dataset.theme = st.theme;
+  $('#avatarBtn').textContent = initial(st.username);
+  $('#ckLight').textContent = st.theme === 'light' ? '✓' : '';
+  $('#ckDark').textContent = st.theme === 'dark' ? '✓' : '';
+  $('#statusText').textContent = `YouTrack · ${st.projects.length} projects · ${st.issues.length} issues · signed in as ${st.username}`;
+}
+
+/* ---------------------------------------------------------------- views */
+
+function viewIssues(){
+  const q = S.query.trim().toLowerCase();
+  const list = st.issues.filter(i => !q ||
+    `${i.id} ${i.summary} ${i.priority} ${i.state} ${i.assignee}`.toLowerCase().includes(q));
+  const row = i => `<button class="row" data-issue="${i.id}">
+      <span class="id">${esc(i.id)}</span>
+      <span class="sum">${esc(i.summary)}</span>
+      <span class="prio"><span class="chip ${prioClass(i.priority)}">${esc(i.priority)}</span></span>
+      <span class="state"><span class="chip state">${esc(i.state)}</span></span>
+      <span class="est">${i.estimation ? esc(i.estimation) : '<span class="muted">—</span>'}</span>
+      <span class="who">${ava(i.assignee,'sm')}</span>
+    </button>`;
+  return `<div class="page-head">
+      <h1>Issues</h1><span class="muted">${list.length} shown</span><span class="sp"></span>
+      <button class="btn pri" data-act="newIssue">Create issue</button>
+    </div>
+    ${q ? `<div class="filter">Results for “${esc(S.query)}” <button class="link" data-act="clearSearch">Clear</button></div>` : ''}
+    <div class="row head"><span>ID</span><span>Summary</span><span class="prio">Priority</span><span class="state">State</span><span class="est">Est.</span><span class="who"></span></div>
+    ${list.length ? list.map(row).join('') : '<div class="empty">No issues match this search.</div>'}`;
+}
+
+function viewIssue(){
+  const i = issue(P.id) || st.issues[0];
+  if (!i) return '<div class="empty">This project has no issues yet.</div>';
+  const p = project(i.project);
+  const states = ['Open','In progress','Fixed','Verified'];
+  const assignees = [...new Set([st.username, i.assignee, 'sam', 'unassigned'])];
+  const ests = ['', '1h', '2h', '4h', '1d'];
+  const opts = (arr, cur, dash) => arr.map(v =>
+    `<option value="${esc(v)}"${String(v) === String(cur ?? '') ? ' selected' : ''}>${v === '' ? (dash || '—') : esc(v)}</option>`).join('');
+  const comments = i.comments.length
+    ? i.comments.map(c => `<div class="comment"><b>${esc(c.author)}</b> <span class="muted">· just now</span><p>${esc(c.text)}</p></div>`).join('')
+    : '<p class="muted">No comments yet.</p>';
+  return `<button class="back" data-nav="issues">‹ Issues</button>
+    <div class="issue-head"><h1>${esc(i.summary)}</h1><span class="mono muted">${esc(i.id)}</span></div>
+    <div class="meta">Created in <button class="link" data-project="${p.key}">${esc(p.name)}</button> · assigned to ${esc(i.assignee)}</div>
+    <div class="issue-grid">
+      <section>
+        <div class="tags">${i.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+        <p class="desc">${esc(i.summary)}</p>
+        <h3>Comments</h3>
+        ${comments}
+        <textarea id="ic" placeholder="Add a comment…"></textarea>
+        <div class="inline end"><button class="btn pri" data-act="addIssueComment">Add comment</button></div>
+      </section>
+      <aside class="card fields">
+        <label>State<select data-fld="state" data-id="${i.id}">${opts(states, i.state)}</select></label>
+        <label>Priority<select data-fld="priority" data-id="${i.id}">${opts(st.priorityValues, i.priority)}</select></label>
+        <label>Assignee<select data-fld="assignee" data-id="${i.id}">${opts(assignees, i.assignee)}</select></label>
+        <label>Estimation<select data-fld="estimation" data-id="${i.id}">${opts(ests, i.estimation || '', '—')}</select></label>
+        <div class="muted" style="font-size:11px">Fields are saved immediately.</div>
+      </aside>
+    </div>`;
+}
+
+function viewProjects(){
+  return `<div class="page-head"><h1>Projects</h1><span class="sp"></span>
+      <button class="btn pri" data-act="newProject">New project</button></div>
+    <div class="cards">${st.projects.map(p => {
+      const n = st.issues.filter(i => i.project === p.key).length;
+      return `<button class="pcard" data-project="${p.key}">
+        <span class="kb">${esc(p.key)}</span><b>${esc(p.name)}</b>
+        <small>${esc(p.type)} · ${n} issue${n === 1 ? '' : 's'}</small></button>`;
+    }).join('')}</div>`;
+}
+
+function viewProject(){
+  const p = project(P.key);
+  const issues = st.issues.filter(i => i.project === p.key);
+  const tab = P.tab || 'overview';
+  const tabBtn = (id, label) => `<button class="tab${tab === id ? ' on' : ''}" data-tab="${id}">${label}</button>`;
+  let body;
+  if (tab === 'fields') {
+    body = `<div class="card">
+        <h3>Priority</h3>
+        <p class="muted">Values available for the Priority field in ${esc(p.name)}.</p>
+        <div class="chips">${st.priorityValues.map(v => `<span class="chip ${prioClass(v)}">${esc(v)}</span>`).join('')}</div>
+        <div class="inline"><input id="pv" class="field-inline" placeholder="New priority value"><button class="btn pri" data-act="addPriority">Add value</button></div>
+      </div>`;
+  } else if (tab === 'settings') {
+    body = `<div class="card">
+        <h3>Time tracking</h3>
+        <p class="muted">Estimate and log time on issues in this project.</p>
+        <label class="checkrow"><input type="checkbox" data-toggle="time" ${p.timeTracking ? 'checked' : ''}> Enable time tracking</label>
+      </div>`;
+  } else {
+    body = `<div class="card">
+        <h3>Overview</h3>
+        <p class="desc">${esc(p.desc || 'No description yet.')}</p>
+        <div class="line"><span class="muted">Key</span><b class="mono">${esc(p.key)}</b></div>
+        <div class="line"><span class="muted">Type</span><span class="pill">${esc(p.type)}</span></div>
+        <div class="line"><span class="muted">Issues</span><b>${issues.length}</b></div>
+        <div class="line"><span class="muted">Time tracking</span><b>${p.timeTracking ? 'On' : 'Off'}</b></div>
+      </div>`;
+  }
+  return `<button class="back" data-nav="projects">‹ Projects</button>
+    <div class="page-head"><span class="kb">${esc(p.key)}</span><h1>${esc(p.name)}</h1><span class="pill">${esc(p.type)}</span></div>
+    <div class="tabs">${tabBtn('overview','Overview')}${tabBtn('fields','Fields')}${tabBtn('settings','Settings')}</div>
+    ${body}`;
+}
+
+function viewBoards(){
+  return `<div class="page-head"><h1>Agile Boards</h1><span class="sp"></span>
+      <button class="btn pri" data-act="newBoard">New board</button></div>
+    ${st.boards.length ? `<div class="cards">${st.boards.map(b => `<div class="card">
+        <div class="card-head"><span class="kb">${esc(b.type === 'Scrum' ? 'S' : 'K')}</span><h3>${esc(b.name)}</h3></div>
+        <div class="muted">${esc(b.type)} board · Wiki Run</div>
+      </div>`).join('')}</div>`
+    : '<div class="empty">No boards yet. Create a Kanban board to start.</div>'}`;
+}
+
+function viewKb(){
+  return `<div class="page-head"><h1>Knowledge Base</h1><span class="sp"></span>
+      <span class="pill">Wiki Run</span></div>
+    ${st.articles.map(a => `<button class="row" data-article="${a.id}" style="grid-template-columns:minmax(0,1fr) auto">
+      <span class="sum">${esc(a.title)}</span>
+      <span class="muted">${a.comments.length} comment${a.comments.length === 1 ? '' : 's'}</span>
+    </button>`).join('')}`;
+}
+
+function viewArticle(){
+  const a = st.articles.find(x => x.id === P.id) || st.articles[0];
+  if (!a) return '<div class="empty">No articles.</div>';
+  const comments = a.comments.length
+    ? a.comments.map(c => `<div class="comment"><b>${esc(c.author)}</b> <span class="muted">· just now</span><p>${esc(c.text)}</p></div>`).join('')
+    : '<p class="muted">No comments yet.</p>';
+  return `<button class="back" data-nav="kb">‹ Knowledge Base</button>
+    <h1>${esc(a.title)}</h1>
+    <div class="meta">Wiki Run · updated just now</div>
+    <div class="article-body">${esc(a.body)}</div>
+    <h3>Comments</h3>
+    ${comments}
+    <textarea id="kbc" placeholder="Write a comment…"></textarea>
+    <div class="inline end"><button class="btn pri" data-act="addKbComment">Add comment</button></div>`;
+}
+
+function viewAdmin(){
+  return `<div class="page-head"><h1>Administration</h1></div>
+    <div class="grid2">
+      <section class="card">
+        <div class="card-head"><h3>Roles</h3><span class="sp"></span><button class="btn" data-act="newRole">New role</button></div>
+        ${st.roles.map(r => `<div class="line"><b>${esc(r.name)}</b>${r.created ? '<span class="pill ok">new</span>' : ''}<span class="sp"></span><span class="muted">permissions</span></div>`).join('')}
+      </section>
+      <section class="card">
+        <div class="card-head"><h3>Users</h3></div>
+        <div class="line">${ava(st.username,'lg')}<div><b>${esc(st.username)}</b><div class="muted">${st.showStatus ? 'online' : 'status hidden'}</div></div></div>
+        <div class="line">${ava('sam','lg')}<div><b>sam</b><div class="muted">online</div></div></div>
+      </section>
+    </div>`;
+}
+
+function viewProfile(){
+  return `<div class="page-head"><h1>Profile</h1></div>
+    <div class="card profile-card">
+      <label>Username<input type="text" id="uname" value="${esc(st.username)}"></label>
+      <label class="checkrow"><input type="checkbox" id="showStatus" ${st.showStatus ? 'checked' : ''}> Show my status</label>
+      <p class="muted">Visible to teammates when they look at your profile or mention you.</p>
+      <div class="inline end"><button class="btn pri" data-act="saveProfile">Save changes</button></div>
+    </div>`;
+}
+
+function renderView(){
+  const v = P.name === 'issue' ? viewIssue()
+    : P.name === 'projects' ? viewProjects()
+    : P.name === 'project' ? viewProject()
+    : P.name === 'boards' ? viewBoards()
+    : P.name === 'kb' ? viewKb()
+    : P.name === 'article' ? viewArticle()
+    : P.name === 'admin' ? viewAdmin()
+    : P.name === 'profile' ? viewProfile()
+    : viewIssues();
+  $('#view').innerHTML = v;
+}
+
+function renderHud(){
+  const g = R.goal;
+  $('#gtitle').textContent = g.t;
+  $('#gtitleS').textContent = g.t;
+  $('#par').textContent = g.r.length;
+  $('#clicks').textContent = R.clicks;
+  $('#clicksS').textContent = R.clicks;
+  $('#gstate').textContent = R.running ? 'Running — find it' : 'Target';
+  $('#start').textContent = R.running ? '↺ Restart' : '▶ Start run';
+  $('#startS').textContent = R.running ? '↺' : '▶';
+  $('#giveup').disabled = !R.running;
+  $('#glist').innerHTML = GO.map(x => {
+    const b = store.get('yt-sr:' + x.id);
+    return `<button class="gi${x === R.goal ? ' on' : ''}" data-g="${x.id}">
+      <span class="d">${b ? '✓' : ''}</span>
+      <span>${esc(x.t)}</span>
+      <span class="b">${b ? fmt(b.ms) + ' · ' + b.clicks : 'par ' + x.r.length}</span>
+    </button>`;
+  }).join('');
+}
+
+function render(){
+  renderChrome();
+  renderNav();
+  renderView();
+  renderHud();
+}
+
+/* ---------------------------------------------------------------- timer + scoring */
+
+const fmt = ms => {
+  const t = Math.floor(ms / 100);
+  return String(Math.floor(t / 600)).padStart(2,'0') + ':' +
+    String(Math.floor(t / 10) % 60).padStart(2,'0') + '.' + (t % 10);
+};
+const now = () => (R.running ? R.el + performance.now() - R.t0 : R.el) + R.pen;
+let raf = 0;
+const tick = () => {
+  const text = fmt(now());
+  $('#clock').textContent = text;
+  $('#clockS').textContent = text;
+  if (R.running) raf = requestAnimationFrame(tick);
+};
+
+function startRun(){
+  closeModal();
+  closeMenu();
+  $('#bal').classList.remove('on');
+  $('#avmenu').classList.remove('on');
+  document.body.classList.remove('hudOpen');
+  st = DEF();
+  S = { query:'' };
+  $('#q').value = '';
+  P = { name:'issues' };
+  Object.assign(R, { running:true, t0:performance.now(), el:0, pen:0, clicks:0, penalized:false });
+  render();
+  cancelAnimationFrame(raf);
+  tick();
+}
+
+function check(){
+  if (R.running && R.goal.c(st)) stopRun(true);
+}
+
+function stopRun(win){
+  if (!R.running) return;
+  R.el += performance.now() - R.t0;
+  R.running = false;
+  cancelAnimationFrame(raf);
+  tick();
+
+  const g = R.goal;
+  const ms = now();
+  if (win) {
+    const b = store.get('yt-sr:' + g.id);
+    if (!b || ms < b.ms) store.set('yt-sr:' + g.id, { ms, clicks:R.clicks });
+  }
+
+  R.next = GO[(GO.indexOf(g) + 1) % GO.length];
+  const route = g.r.map(esc).join(' › ');
+  const head = win
+    ? `<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="var(--ok)"/><path d="m4.8 8.2 2.1 2.1 4.3-4.6" stroke="#fff" stroke-width="1.6" fill="none"/></svg> Found it`
+    : 'Run abandoned';
+  const body = win
+    ? `<p><b style="color:var(--ink)">${fmt(ms)}</b> · ${R.clicks} clicks (par ${g.r.length})${R.pen ? ` · includes ${R.pen / 1000} s search penalty` : ''}</p>
+       <p>Fastest route: <code>${route}</code></p><p>${esc(g.f)}</p>`
+    : `<p>Fastest route: <code>${route}</code></p><p>${esc(g.f)}</p>`;
+  $('#bal').innerHTML = `<h3>${head}</h3>${body}
+    <div class="acts">
+      <button class="pbtn pri" data-act="next">Next: ${esc(R.next.t)}</button>
+      <button class="pbtn" data-act="retry">Retry</button>
+      <button class="pbtn" data-act="closeBal">Close</button>
+    </div>`;
+  $('#bal').classList.add('on');
+  renderHud();
+}
+
+function selectChallenge(id){
+  const g = GO.find(x => x.id === id);
+  if (!g) return;
+  R.goal = g;
+  if (R.running) startRun(); else renderHud();
+}
+
+/* ---------------------------------------------------------------- overlays */
+
+let toastTimer = 0;
+function toast(text){
+  const el = $('#toast');
+  el.textContent = text;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 1800);
+}
+
+function openModal(title, body, foot){
+  $('#mt').textContent = title;
+  $('#mb').innerHTML = body;
+  $('#mf').innerHTML = foot;
+  $('#modal').classList.add('on');
+  setTimeout(() => {
+    const first = $('#modal').querySelector('input,select,textarea');
+    if (first) first.focus();
+  }, 0);
+}
+function closeModal(){ $('#modal').classList.remove('on'); }
+function closeMenu(){ $('#avmenu').classList.remove('on'); }
+
+function openNewIssue(){
+  const opts = st.projects.map(p => `<option value="${esc(p.key)}">${esc(p.name)} (${esc(p.key)})</option>`).join('');
+  openModal('Create issue',
+    `<label class="field">Project<select id="f-project">${opts}</select></label>
+     <label class="field">Summary<input id="f-summary" placeholder="Short, descriptive summary"></label>`,
+    `<span class="sp"></span><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="createIssue">Create</button>`);
+}
+
+function openNewProject(){
+  openModal('New project',
+    `<label class="field">Name<input id="f-pname" placeholder="e.g. Helpdesk"></label>
+     <label class="field">Key<input id="f-pkey" placeholder="e.g. HD" maxlength="5"></label>
+     <label class="field">Type<select id="f-ptype"><option value="YouTrack">YouTrack project</option><option value="Helpdesk">Helpdesk project</option></select></label>`,
+    `<span class="sp"></span><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="createProject">Create</button>`);
+}
+
+function openNewRole(){
+  openModal('New role',
+    `<label class="field">Role name<input id="f-role" placeholder="e.g. Release Manager"></label>`,
+    `<span class="sp"></span><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="createRole">Create</button>`);
+}
+
+function openNewBoard(){
+  openModal('New board',
+    `<label class="field">Board name<input id="f-board" value="Wiki Run board"></label>
+     <label class="field">Board type<select id="f-btype"><option>Kanban</option><option>Scrum</option></select></label>`,
+    `<span class="sp"></span><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="createBoard">Create</button>`);
+}
+
+/* ---------------------------------------------------------------- actions */
+
+function nextIssueId(key){
+  const nums = st.issues.filter(i => i.id.startsWith(key + '-'))
+    .map(i => parseInt(i.id.split('-')[1], 10) || 0);
+  return key + '-' + (Math.max(0, ...nums) + 1);
+}
+
+function createIssue(){
+  const summary = $('#f-summary').value.trim();
+  const key = $('#f-project').value;
+  if (!summary) { toast('Enter a summary first'); return; }
+  if (!st.projects.some(p => p.key === key)) { toast('Pick a project'); return; }
+  const id = nextIssueId(key);
+  st.issues.unshift({ id, project:key, summary, priority:'Normal', state:'Open', assignee:st.username, estimation:null, comments:[], tags:[], created:true });
+  closeModal();
+  P = { name:'issue', id };
+  render();
+  check();
+  toast('Created ' + id);
+}
+
+function createProject(){
+  const name = $('#f-pname').value.trim();
+  const key = $('#f-pkey').value.trim().toUpperCase();
+  const type = $('#f-ptype').value;
+  if (!name) { toast('Enter a project name'); return; }
+  if (!/^[A-Z]{2,5}$/.test(key)) { toast('Key must be 2–5 letters'); return; }
+  if (st.projects.some(p => p.key === key)) { toast('That project key is already used'); return; }
+  st.projects.push({ key, name, type, desc:'', timeTracking:false, created:true });
+  closeModal();
+  P = { name:'project', key, tab:'overview' };
+  render();
+  check();
+  toast('Project ' + key + ' created');
+}
+
+function createRole(){
+  const name = $('#f-role').value.trim();
+  if (!name) { toast('Enter a role name'); return; }
+  if (st.roles.some(r => r.name.toLowerCase() === name.toLowerCase())) { toast('That role already exists'); return; }
+  st.roles.push({ name, created:true });
+  closeModal();
+  render();
+  check();
+  toast('Role created');
+}
+
+function createBoard(){
+  const name = $('#f-board').value.trim();
+  const type = $('#f-btype').value;
+  if (!name) { toast('Enter a board name'); return; }
+  st.boards.push({ name, type, created:true });
+  closeModal();
+  P = { name:'boards' };
+  render();
+  check();
+  toast('Board created');
+}
+
+function doAct(a, el){
+  switch (a) {
+    case 'start': startRun(); break;
+    case 'giveup': stopRun(false); break;
+    case 'retry': startRun(); break;
+    case 'next': if (R.next) { R.goal = R.next; startRun(); } break;
+    case 'closeBal': $('#bal').classList.remove('on'); break;
+    case 'newIssue': openNewIssue(); break;
+    case 'createIssue': createIssue(); break;
+    case 'newProject': openNewProject(); break;
+    case 'createProject': createProject(); break;
+    case 'newRole': openNewRole(); break;
+    case 'createRole': createRole(); break;
+    case 'newBoard': openNewBoard(); break;
+    case 'createBoard': createBoard(); break;
+    case 'addPriority': {
+      const input = $('#pv');
+      const value = input ? input.value.trim() : '';
+      if (!value) { toast('Type a value first'); break; }
+      if (st.priorityValues.includes(value)) { toast('That value already exists'); break; }
+      st.priorityValues.push(value);
+      render();
+      check();
+      toast('Priority value added');
+      break;
+    }
+    case 'addKbComment': {
+      const area = $('#kbc');
+      const text = area ? area.value.trim() : '';
+      if (!text) { toast('Write a comment first'); break; }
+      const a = st.articles.find(x => x.id === P.id) || st.articles[0];
+      a.comments.push({ author:st.username, text });
+      render();
+      check();
+      toast('Comment added');
+      break;
+    }
+    case 'addIssueComment': {
+      const area = $('#ic');
+      const text = area ? area.value.trim() : '';
+      if (!text) { toast('Write a comment first'); break; }
+      const i = issue(P.id) || st.issues[0];
+      i.comments.push({ author:st.username, text });
+      render();
+      check();
+      toast('Comment added');
+      break;
+    }
+    case 'saveProfile': {
+      const name = $('#uname');
+      if (!name) break;
+      st.username = name.value.trim() || st.username;
+      st.showStatus = $('#showStatus').checked;
+      render();
+      check();
+      toast('Profile saved');
+      break;
+    }
+    case 'themeLight':
+    case 'themeDark':
+      st.theme = a === 'themeDark' ? 'dark' : 'light';
+      closeMenu();
+      render();
+      check();
+      break;
+    case 'clearSearch':
+      S.query = '';
+      $('#q').value = '';
+      render();
+      break;
+    case 'closeModal': closeModal(); break;
+    default: break;
+  }
+}
+
+/* ---------------------------------------------------------------- events */
+
+document.addEventListener('click', e => {
+  const nav = e.target.closest('[data-nav]');
+  if (nav) { closeMenu(); P = { name:nav.dataset.nav }; render(); return; }
+
+  const iss = e.target.closest('[data-issue]');
+  if (iss) { closeMenu(); P = { name:'issue', id:iss.dataset.issue }; render(); return; }
+
+  const proj = e.target.closest('[data-project]');
+  if (proj) { closeMenu(); P = { name:'project', key:proj.dataset.project, tab:'overview' }; render(); return; }
+
+  const art = e.target.closest('[data-article]');
+  if (art) { closeMenu(); P = { name:'article', id:art.dataset.article }; render(); return; }
+
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { P.tab = tab.dataset.tab; render(); return; }
+
+  const goal = e.target.closest('[data-g]');
+  if (goal) { closeMenu(); selectChallenge(goal.dataset.g); return; }
+
+  const act = e.target.closest('[data-act]');
+  if (act) { doAct(act.dataset.act, act); return; }
+
+  if (!e.target.closest('#avmenu,#avatarBtn')) closeMenu();
+});
+
+document.addEventListener('change', e => {
+  const fld = e.target.closest('[data-fld]');
+  if (fld) {
+    const i = issue(fld.dataset.id);
+    if (!i) return;
+    if (fld.dataset.fld === 'estimation') {
+      i.estimation = fld.value || null;
+    } else {
+      i[fld.dataset.fld] = fld.value;
+    }
+    check();
+    return;
+  }
+  const tt = e.target.closest('[data-toggle="time"]');
+  if (tt) {
+    const p = project(P.key);
+    p.timeTracking = tt.checked;
+    check();
+  }
+});
+
+$('#avatarBtn').addEventListener('click', () => $('#avmenu').classList.toggle('on'));
+$('#bell').addEventListener('click', () => toast('No new notifications'));
+$('#mTasks').addEventListener('click', () => document.body.classList.toggle('hudOpen'));
+$('#hudClose').addEventListener('click', () => document.body.classList.remove('hudOpen'));
+
+$('#q').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (R.running && $('#lock').checked && !R.penalized) {
+    R.penalized = true;
+    R.pen += 15000;
+    toast('Search used — +15 s penalty');
+  }
+  S.query = e.target.value;
+  P = { name:'issues' };
+  closeMenu();
+  render();
+});
+
+$('#modal').addEventListener('click', e => {
+  if (e.target === $('#modal')) closeModal();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if ($('#modal').classList.contains('on')) closeModal();
+    else if ($('#avmenu').classList.contains('on')) closeMenu();
+    else if (document.body.classList.contains('hudOpen')) document.body.classList.remove('hudOpen');
+  }
+  if (e.key === 'c' || e.key === 'C') {
+    if (e.target.closest('input,textarea,select')) return;
+    if ($('#modal').classList.contains('on')) return;
+    e.preventDefault();
+    openNewIssue();
+  }
+});
+
+/* Count clicks outside our own HUD. Capture phase so rows and buttons both register. */
+document.addEventListener('pointerdown', e => {
+  if (!R.running) return;
+  if (e.target.closest('#hud, #bal, #toast, #mbhud')) return;
+  if (e.target.closest('button,a,select,input,textarea,label.checkrow,[data-nav],[data-issue],[data-project],[data-article],[data-tab],.row')) {
+    R.clicks++;
+    $('#clicks').textContent = R.clicks;
+    $('#clicksS').textContent = R.clicks;
+  }
+}, true);
+
+/* ---------------------------------------------------------------- boot */
+
+render();
+tick();
+}
+</script>
+</body>
+</html>
