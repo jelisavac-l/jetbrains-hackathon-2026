@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IDE Speedrun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a real-feeling IDE; the game is knowing where every hidden switch lives.
+   IDEA: speedrun through menus, Settings and Marketplace to a target feature, like a wiki race through the IDE.
+   PICTURE: the IDE window itself, with a Speedrun tool window keeping time, clicks and par.
+   COLOUR and TYPE: neutral IDE greys, one blue accent, syntax colours; Inter UI + JetBrains Mono code.
+   LAYOUT: toolbar / stripe / project / editor / Speedrun panel; on tablets portrait the panel drops to a bottom bar. */
+:root{color-scheme:light dark;
+--win:light-dark(#F7F8FA,#2B2D30);--ed:light-dark(#FFFFFF,#1E1F22);--line:light-dark(#EBECF0,#1E1F22);--line2:light-dark(#DFE1E5,#43454A);
+--ink:light-dark(#1E1F22,#DFE1E5);--mut:light-dark(#6C707E,#868A91);--gut:light-dark(#AEB3C2,#4B5059);
+--hov:light-dark(#DFE1E5,#393B40);--sel:light-dark(#D5E1FF,#2E436E);--acc:#3574F0;--pop:light-dark(#FFFFFF,#2B2D30);
+--kw:light-dark(#0033B3,#CF8E6D);--fn:light-dark(#00627A,#56A8F5);--str:light-dark(#067D17,#6AAB73);--cmt:light-dark(#8C8C8C,#7A7E85);--num:light-dark(#1750EB,#2AACB8);
+--ok:light-dark(#208A3C,#5FB865);--err:light-dark(#E55765,#F75464);--warn:light-dark(#A46704,#F2C55C);
+--tb:40px;--row:26px;--btn:28px;--fs:13px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media(pointer:coarse){:root{--tb:50px;--row:38px;--btn:40px}}
+body.compact{--tb:32px;--row:22px;--btn:24px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:auto var(--tb) minmax(0,1fr) auto 26px;background:var(--win);color:var(--ink);font:var(--fs)/1.4 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+svg{flex:none}
+.btn{height:var(--btn);min-width:var(--btn);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 7px;border:0;border-radius:6px;background:none;cursor:pointer;white-space:nowrap}
+.btn:hover,.btn.open{background:var(--hov)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.sp{flex:1}
+.mbar{grid-row:1}.top{grid-row:2}.main{grid-row:3}.mbarS{grid-row:4}.status{grid-row:5}
+/* toolbar */
+.mbar{display:none;gap:2px;padding:2px 6px;border-bottom:1px solid var(--line);overflow-x:auto}
+body.sepmenu .mbar{display:flex}
+.top{display:flex;align-items:center;gap:4px;padding:0 6px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}
+.badge{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:600 10px/1 'JetBrains Mono',monospace;color:#fff;background:linear-gradient(135deg,#7F52FF,#E24462)}
+.dd{font-weight:600}.dd::after{content:" ▾";color:var(--mut);font-weight:400}
+.muted{color:var(--mut)}
+/* main */
+.main{display:grid;grid-template-columns:40px var(--pw,230px) minmax(0,1fr) var(--hw,300px) 40px;min-height:0}
+.stripe{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-right:1px solid var(--line)}
+.stripe.r{border-right:0;border-left:1px solid var(--line)}
+.stripe .btn{width:var(--btn)}.stripe .btn.on{background:var(--sel)}
+.ai{font:600 10px/1 'JetBrains Mono',monospace;color:#fff;background:linear-gradient(135deg,#7F52FF,#3574F0);border-radius:5px;padding:4px 3px}
+.proj{border-right:1px solid var(--line);overflow:auto}
+.main.pOff{--pw:0px}.main.pOff .proj{display:none}
+.ph{height:34px;display:flex;align-items:center;padding:0 12px;font-weight:600;gap:6px}
+.ptree div{height:var(--row);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.fi{width:15px;height:15px;border-radius:4px;display:grid;place-items:center;font:600 7px/1 'JetBrains Mono',monospace;color:#fff;background:#7F52FF}
+/* editor */
+.edw{display:grid;grid-template-rows:34px auto minmax(0,1fr);background:var(--ed);min-height:0;position:relative}
+.edw.tbottom{grid-template-rows:auto minmax(0,1fr) 34px}.edw.tbottom .tabs{order:3;border-top:1px solid var(--line2);border-bottom:0}
+.edw.tnone .tabs{display:none}.edw.tnone{grid-template-rows:auto minmax(0,1fr)}
+.tabs{display:flex;border-bottom:1px solid var(--line2);background:var(--win)}
+.tab{display:flex;align-items:center;gap:6px;padding:0 12px;position:relative}
+.tab.on{background:var(--ed)}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--acc)}
+.sticky{display:none;font:var(--efs,14px)/1.6 'JetBrains Mono',monospace;border-bottom:1px solid var(--line2);background:var(--ed);padding:2px 0}
+.sticky.on{display:block}
+.code{overflow:auto;padding:8px 0 30px;font:var(--efs,14px)/1.6 'JetBrains Mono',monospace;font-variant-ligatures:none;position:relative}
+.code.lig{font-variant-ligatures:normal;font-feature-settings:"calt" 1,"liga" 1}
+.cl{display:grid;grid-template-columns:48px minmax(0,1fr);padding-right:16px;white-space:pre}
+.code.wrap .cl{white-space:pre-wrap;overflow-wrap:anywhere}
+.code.nonum .cl{grid-template-columns:14px minmax(0,1fr)}.code.nonum .no{visibility:hidden}
+.no{color:var(--gut);text-align:right;padding-right:16px;user-select:none}
+.kw{color:var(--kw)}.st{color:var(--str)}.cm{color:var(--cmt);font-style:italic}.nu{color:var(--num)}.ws{color:var(--gut)}
+.bgimg{position:absolute;inset:0;pointer-events:none;opacity:.18;display:none}
+.edw.hasbg .bgimg{display:block}
+/* speedrun panel */
+.hud{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--win)}
+.goal{padding:4px 14px 12px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.goal h2{margin:0;font:600 17px/1.25 Inter,sans-serif;text-wrap:balance}
+.meter{display:flex;gap:16px;font:600 22px/1 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.meter small{display:block;font:500 11px/1.4 Inter,sans-serif;color:var(--mut);margin-top:3px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.pbtn{height:36px;padding:0 14px;border-radius:7px;border:1px solid var(--line2);background:var(--ed);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.pbtn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.pbtn[disabled]{opacity:.45;cursor:default}
+.glist{overflow:auto;padding:6px 0 12px;flex:1}
+.gi{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:calc(var(--row) + 8px);padding:4px 14px;border:0;background:none;text-align:left;cursor:pointer}
+.gi:hover{background:var(--hov)}.gi.on{background:var(--sel)}
+.gi .b{color:var(--mut);font:11px 'JetBrains Mono',monospace}
+.gi .d{color:var(--ok);font-weight:600}
+.opt{display:flex;align-items:center;gap:8px;padding:8px 14px;color:var(--mut);font-size:12px;border-top:1px solid var(--line)}
+.main.hOff{--hw:0px}.main.hOff .hud{display:none}
+.mbarS{display:none}
+/* status */
+.status{display:flex;align-items:center;gap:12px;padding:0 10px;border-top:1px solid var(--line);color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden}
+.ps{display:none;color:var(--warn)}body.power .ps{display:inline}
+/* menus */
+.menu{position:fixed;z-index:30;min-width:220px;max-width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;background:var(--pop);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:5px}
+.mi{display:flex;align-items:center;gap:8px;height:var(--row);min-height:28px;padding:0 10px;border-radius:5px;cursor:pointer;white-space:nowrap}
+.mi:hover,.mi.open{background:var(--sel)}
+.mi .ck{width:14px;color:var(--acc);font-weight:600}
+.mi .k{margin-left:auto;padding-left:18px;color:var(--mut);font-size:12px}
+.mi .ar{margin-left:auto;padding-left:18px;color:var(--mut)}
+.sepl{height:1px;background:var(--line2);margin:4px 6px}
+/* modal */
+.modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(0,0,0,.32);padding:12px}
+.modal.on{display:grid}
+.win{background:var(--win);border:1px solid var(--line2);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.4);display:grid;grid-template-rows:42px minmax(0,1fr) 54px;overflow:hidden}
+.sw{width:min(1000px,100%);height:min(700px,calc(100dvh - 24px))}
+.wh{display:flex;align-items:center;padding:0 8px 0 16px;font-weight:600;border-bottom:1px solid var(--line)}
+.wf{display:flex;align-items:center;gap:8px;padding:0 14px;border-top:1px solid var(--line)}
+.sb{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:0}
+.sl{border-right:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.sf{padding:8px}.sf button{width:100%;height:32px;border:1px solid var(--line2);border-radius:6px;background:var(--ed);text-align:left;padding:0 10px;color:var(--mut);cursor:pointer}
+.stree{overflow:auto;padding-bottom:10px}
+.node{display:flex;align-items:center;gap:4px;height:var(--row);min-height:28px;padding-right:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node:hover{background:var(--hov)}.node.on{background:var(--sel)}
+.node .tw{width:14px;color:var(--mut);text-align:center;flex:none}
+.sr{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;background:var(--ed)}
+.scr{display:flex;align-items:center;gap:8px;padding:12px 20px 8px;font-weight:600;font-size:14px}
+.scr .bk{display:none}
+.spg{overflow:auto;padding:4px 20px 20px;display:grid;align-content:start;gap:4px}
+.gh{margin:14px 0 4px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:10px}.gh::after{content:"";flex:1;height:1px;background:var(--line2)}
+.gh:first-child{margin-top:4px}
+.ctl{display:flex;align-items:center;gap:10px;min-height:calc(var(--row) + 4px);cursor:pointer}
+.ctl input[type=checkbox]{width:16px;height:16px;accent-color:var(--acc);margin:0}
+@media(pointer:coarse){.ctl input[type=checkbox]{width:20px;height:20px}}
+.ctl select,.ctl input[type=number]{height:30px;border:1px solid var(--line2);border-radius:6px;background:var(--win);padding:0 8px;font-size:14px}
+.ctl input[type=number]{width:80px}
+.txt{color:var(--mut);max-width:60ch}
+.pl{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.pl .ic{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;color:#fff;font:600 13px/1 'JetBrains Mono',monospace}
+.pl b{display:block}.pl small{color:var(--mut)}
+.ptabs{display:flex;gap:4px;margin-bottom:6px}
+.ptabs .btn.on{background:var(--sel)}
+.bar{height:6px;width:96px;border-radius:3px;background:var(--line2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width 1.4s linear}
+body.nyan .bar i{background:linear-gradient(90deg,#f33,#f93,#fe3,#3d3,#39f,#93f)}
+.dlg{width:min(460px,100%);grid-template-rows:42px auto 54px}
+.dlgb{padding:16px 18px;display:grid;gap:10px}
+.sw2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sw2 button{aspect-ratio:4/3;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.sw2 button.on{border-color:var(--acc)}
+.se{position:fixed;z-index:25;left:50%;top:12vh;transform:translateX(-50%);width:min(620px,calc(100vw - 24px));background:var(--pop);border:1px solid var(--line2);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.4);display:none}
+.se.on{display:block}
+.se input{width:100%;height:46px;border:0;border-bottom:1px solid var(--line2);background:none;padding:0 16px;font-size:16px;outline:none}
+.ser{max-height:50vh;overflow:auto;padding:4px}
+.ser div{padding:8px 12px;border-radius:6px;cursor:pointer;display:flex;gap:10px}.ser div:hover{background:var(--sel)}
+.ser small{color:var(--mut);margin-left:auto;text-align:right}
+/* balloons */
+.bal{position:fixed;right:16px;bottom:40px;width:min(400px,calc(100vw - 32px));background:var(--pop);border:1px solid var(--line2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:14px 16px;display:none;z-index:40}
+.bal.on{display:block;animation:pop .25s ease-out}
+.bal h3{margin:0 0 6px;font-size:14px;display:flex;gap:8px;align-items:center}
+.bal p{margin:0 0 8px;color:var(--mut)}.bal code{font:12px 'JetBrains Mono',monospace;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:var(--pop);border:1px solid var(--line2);border-radius:8px;padding:8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:45;display:none;max-width:calc(100vw - 32px)}
+.toast.on{display:block}
+@keyframes pop{from{transform:translateY(12px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.bal.on{animation:none}.bar i{transition:none}}
+/* zen / presentation */
+body.zen .top,body.zen .mbar,body.zen .stripe,body.zen .proj,body.zen .status,body.zen .hud,body.zen .mbarS,body.zen .tabs{display:none!important}
+body.zen .main{grid-template-columns:minmax(0,1fr)}
+body.zen .code{padding:6vh max(6vw,16px)}
+body.present{--efs:24px}
+.zx{position:fixed;top:10px;right:10px;z-index:35;display:none}
+body.zen .zx{display:inline-flex}
+/* responsive */
+@media(max-width:1100px){.main{--pw:0px}.proj{display:none}}
+@media(max-width:860px){
+ .main{grid-template-columns:40px minmax(0,1fr) 0 40px}.main .hud{display:none}.stripe.r{display:none}.main{grid-template-columns:40px minmax(0,1fr)}
+ .mbarS{display:flex;align-items:center;gap:10px;padding:6px 10px;border-top:1px solid var(--line2);background:var(--win)}
+ .mbarS h2{margin:0;font:600 14px/1.25 Inter,sans-serif;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mbarS .m{font:600 15px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+ body.hudOpen .main .hud{display:flex;position:fixed;inset:auto 0 26px 0;height:min(70dvh,560px);z-index:15;border:1px solid var(--line2);border-radius:12px 12px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+ .hide-s{display:none}
+ .sb{grid-template-columns:minmax(0,1fr)}.sr{display:none}.sb.page .sl{display:none}.sb.page .sr{display:grid}.scr .bk{display:inline-flex}
+}
+@media(max-width:480px){.hide-xs{display:none}.cl{grid-template-columns:34px minmax(0,1fr)}.no{padding-right:8px}.mbarS .hide-xs{display:none}}
+</style>
+</head>
+<body>
+<div class="mbar" id="mbar"></div>
+<header class="top">
+  <button class="btn" id="mm" title="Main Menu" aria-label="Main menu"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
+  <span class="badge">WR</span>
+  <button class="btn dd" id="projBtn">wiki-run</button>
+  <button class="btn dd muted hide-s" id="brBtn">⑂ main</button>
+  <span class="sp"></span>
+  <button class="btn dd hide-xs" id="cfgBtn">Main</button>
+  <button class="btn" id="runBtn" title="Run 'Main'" aria-label="Run"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z" fill="var(--ok)"/></svg></button>
+  <button class="btn hide-xs" id="dbgBtn" title="Debug 'Main'" aria-label="Debug"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--ok)" stroke-width="1.3"><ellipse cx="8" cy="9" rx="3.5" ry="4.5"/><path d="M8 4.5V13M2.5 9h2M11.5 9h2M3.5 5l2 1.5M12.5 5l-2 1.5"/></svg></button>
+  <button class="btn" id="seBtn" title="Search Everywhere (Double Shift)" aria-label="Search everywhere"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg></button>
+  <button class="btn" id="gear" title="IDE and Project Settings" aria-label="IDE and project settings"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg></button>
+</header>
+
+<div class="main" id="main">
+  <nav class="stripe">
+    <button class="btn on" id="tProj" title="Project" aria-label="Project"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 3.5h4.5l1.5 1.5h7v8h-13z"/></svg></button>
+    <button class="btn" title="Commit" aria-label="Commit" data-x="Commit"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="2.5"/><path d="M1.5 8h4M10.5 8h4"/></svg></button>
+    <button class="btn" title="Terminal" aria-label="Terminal" data-x="Terminal"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="m4.5 6 2 2-2 2M8 10.5h3.5"/></svg></button>
+    <button class="btn" title="Problems" aria-label="Problems" data-x="Problems"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6"/><path d="M8 4.5v4.5M8 11v.5"/></svg></button>
+  </nav>
+  <aside class="proj">
+    <div class="ph">Project</div>
+    <div class="ptree" id="ptree"></div>
+  </aside>
+  <section class="edw" id="edw">
+    <div class="tabs"><div class="tab on"><span class="fi">Kt</span>Main.kt</div><div class="tab muted hide-xs"><span class="fi">Kt</span>Challenge.kt</div></div>
+    <div class="sticky" id="sticky"></div>
+    <div class="code" id="code"></div>
+    <div class="bgimg" id="bgimg"></div>
+  </section>
+  <aside class="hud" id="hud">
+    <div class="ph">Speedrun <span class="sp"></span><button class="btn" id="hudX" aria-label="Close" title="Close">✕</button></div>
+    <div class="goal">
+      <span class="muted" id="gstate">Target</span>
+      <h2 id="gtitle"></h2>
+      <div class="meter"><div><span id="clock">00:00.0</span><small>time</small></div><div><span id="clicks">0</span><small>clicks · par <span id="par"></span></small></div></div>
+      <div class="acts"><button class="pbtn pri" id="start">▶ Start run</button><button class="pbtn" id="giveup" disabled>Give up</button></div>
+    </div>
+    <div class="glist" id="glist"></div>
+    <label class="opt"><input type="checkbox" id="hard" checked> Lock search (Search Everywhere costs +15 s)</label>
+  </aside>
+  <nav class="stripe r">
+    <button class="btn on" id="tHud" title="Speedrun" aria-label="Speedrun panel"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="9" r="5.5"/><path d="M8 9V6M6.5 1.5h3"/></svg></button>
+    <button class="btn" id="aiBtn" title="AI Assistant" aria-label="AI Assistant" style="display:none"><span class="ai">AI</span></button>
+  </nav>
+</div>
+
+<div class="mbarS" id="mbarS"><h2 id="gtitleS"></h2><span class="m" id="clockS">00:00.0</span><span class="m hide-xs" id="clicksS">0</span><button class="pbtn pri" id="startS">▶</button><button class="pbtn" id="hudOpen">Runs</button></div>
+
+<footer class="status">
+  <span id="crumb">wiki-run › src › Main.kt</span>
+  <span class="sp"></span>
+  <span class="ps">◐ Power Save Mode</span>
+  <span class="hide-xs">12:5</span><span class="hide-s">LF</span><span class="hide-xs">UTF-8</span><span class="hide-s">4 spaces</span><span id="km" class="hide-s">Windows keymap</span>
+</footer>
+
+<div class="modal" id="set"><div class="win sw" role="dialog" aria-label="Settings">
+  <div class="wh">Settings<span class="sp"></span><button class="btn" id="setX" aria-label="Close">✕</button></div>
+  <div class="sb" id="sb">
+    <div class="sl"><div class="sf"><button id="setSearch">⌕ Search settings</button></div><div class="stree" id="stree"></div></div>
+    <div class="sr"><div class="scr"><button class="btn bk" id="setBack">‹</button><span id="scr"></span></div><div class="spg" id="spg"></div></div>
+  </div>
+  <div class="wf"><span class="muted hide-xs">Changes apply after OK or Apply</span><span class="sp"></span><button class="pbtn pri" id="ok">OK</button><button class="pbtn" id="cancel">Cancel</button><button class="pbtn" id="apply">Apply</button></div>
+</div></div>
+<div class="modal" id="dm"><div class="win dlg" role="dialog"><div class="wh" id="dt"></div><div class="dlgb" id="db"></div><div class="wf" id="df"></div></div></div>
+<div class="se" id="se"><input id="seIn" placeholder="Search actions and settings" autocomplete="off"><div class="ser" id="ser"></div></div>
+<button class="pbtn zx" id="zx">Exit Zen Mode (Esc)</button>
+<div class="bal" id="bal" role="status"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+/* ---------- IDE state ---------- */
+const DEF=()=>({theme:null,compact:false,separateMenu:false,ligatures:false,whitespace:false,softwrap:false,lineNumbers:true,breadcrumbs:true,zen:false,present:false,powerSave:false,sticky:true,fullLine:true,keymap:'Windows',bg:null,fontSize:14,presentSize:24,font:'JetBrains Mono',tabs:'Top',plugins:{},seen:{},misc:{}});
+let st=DEF();
+const scheme=()=>{if(st.theme)return st.theme;const d=document.documentElement.dataset.theme;if(d)return d==='dark'?'Dark':'Light';return matchMedia('(prefers-color-scheme: dark)').matches?'Dark':'Light'};
+
+/* ---------- Main menu (approximation of a 2025-era IDE, edit freely) ---------- */
+const sub=(l,c)=>({l,c}),it=(l,a,k,chk)=>({l,a,k,chk}),S_='-';
+const MENU=[
+ sub('File',[sub('New',[it('Project…'),it('Module…'),it('Kotlin Class/File'),it('Scratch File','',"Ctrl+Alt+Shift+Insert")]),it('Open…'),sub('Recent Projects',[it('wiki-run'),it('hackathon-2026')]),it('Close Project'),S_,it('Settings…','settings','Ctrl+Alt+S'),it('Project Structure…','','Ctrl+Alt+Shift+S'),sub('File Properties',[it('File Encoding'),it('Line Separators'),it('Make File Read-Only')]),S_,it('Power Save Mode','toggle:powerSave','','powerSave'),it('Invalidate Caches…'),S_,it('Exit')]),
+ sub('Edit',[it('Undo','','Ctrl+Z'),it('Redo','','Ctrl+Shift+Z'),S_,it('Cut','','Ctrl+X'),it('Copy','','Ctrl+C'),it('Paste','','Ctrl+V'),S_,sub('Find',[it('Find…','','Ctrl+F'),it('Replace…','','Ctrl+R'),it('Find in Files…','','Ctrl+Shift+F'),it('Search Everywhere','search','Double Shift')]),it('Column Selection Mode','','Alt+Shift+Insert'),it('Select All','','Ctrl+A')]),
+ sub('View',[sub('Tool Windows',[it('Project','','Alt+1'),it('Commit','','Alt+0'),it('Terminal','','Alt+F12'),it('Problems','','Alt+6'),it('Services','','Alt+8'),it('Bookmarks','','Alt+2')]),
+   sub('Appearance',[it('Enter Presentation Mode','present'),it('Enter Distraction-Free Mode'),it('Enter Full Screen'),it('Enter Zen Mode','zen'),S_,it('Compact Mode','toggle:compact','','compact'),it('Main Menu as Separate Toolbar','toggle:separateMenu','','separateMenu'),it('Status Bar','','',''),sub('Navigation Bar',[it('Top'),it('In Status Bar'),it("Don't Show")]),it('Tool Window Bars')]),
+   sub('Active Editor',[it('Soft-Wrap','toggle:softwrap','','softwrap'),it('Show Whitespaces','toggle:whitespace','','whitespace'),it('Show Line Numbers','toggle:lineNumbers','','lineNumbers')]),
+   S_,it('Quick Definition','','Ctrl+Shift+I'),it('Quick Documentation','','Ctrl+Q'),it('Recent Files','','Ctrl+E'),it('Compare With…')]),
+ sub('Navigate',[it('Back','','Ctrl+Alt+Left'),it('Forward','','Ctrl+Alt+Right'),S_,it('Class…','','Ctrl+N'),it('File…','','Ctrl+Shift+N'),it('Symbol…','','Ctrl+Alt+Shift+N'),S_,it('Declaration or Usages','','Ctrl+B'),it('Implementation(s)','','Ctrl+Alt+B'),sub('Bookmarks',[it('Toggle Bookmark','','F11'),it('Show All Bookmarks','','Shift+F11')])]),
+ sub('Code',[it('Generate…','','Alt+Insert'),it('Override Methods…','','Ctrl+O'),S_,it('Reformat Code','','Ctrl+Alt+L'),it('Optimize Imports','','Ctrl+Alt+O'),it('Inspect Code…'),sub('Code Completion',[it('Basic','','Ctrl+Space'),it('Type-Matching','','Ctrl+Shift+Space')]),sub('Folding',[it('Expand','','Ctrl+='),it('Collapse','','Ctrl+-')])]),
+ sub('Refactor',[it('Rename…','','Shift+F6'),it('Change Signature…','','Ctrl+F6'),sub('Extract/Introduce',[it('Variable…','','Ctrl+Alt+V'),it('Constant…','','Ctrl+Alt+C'),it('Function…','','Ctrl+Alt+M')]),it('Move…','','F6'),it('Safe Delete…','','Alt+Delete')]),
+ sub('Build',[it('Build Project','','Ctrl+F9'),it('Rebuild Project'),it('Recompile')]),
+ sub('Run',[it("Run 'Main'",'','Shift+F10'),it("Debug 'Main'",'','Shift+F9'),it('Edit Configurations…'),it('Stop','','Ctrl+F2')]),
+ sub('Tools',[{l:'AI Assistant',c:[it('Open Chat'),it('Explain Code'),it('Generate Commit Message')],need:'ai'},it('Generate KDoc…'),it('IDE Scripting Console'),sub('Kotlin',[it('Kotlin REPL'),it('Show Kotlin Bytecode')]),it('Create Command-line Launcher…'),sub('Tasks & Contexts',[it('Open Task…'),it('Save Context…')])]),
+ sub('Git',[it('Commit…','','Ctrl+K'),it('Push…','','Ctrl+Shift+K'),it('Pull…'),it('Branches…'),it('Show Git Log')]),
+ sub('Window',[sub('Editor Tabs',[it('Split Right'),it('Split Down'),it('Close All Tabs')]),it('Restore Default Layout','','Shift+F12'),it('Store Current Layout as Default'),it('Next Project Window')]),
+ sub('Help',[it('Find Action…','search','Ctrl+Shift+A'),it('Tip of the Day','dlg:tip'),it('My Productivity','dlg:prod'),it('Keyboard Shortcuts PDF'),it('Learn IDE Features'),S_,it('Submit a Bug Report…'),it('Check for Updates…'),it('About','dlg:about')])
+];
+const THEMES=['Dark','Light','Darcula','High Contrast'],KEYMAPS=['Windows','macOS','Visual Studio','Eclipse','NetBeans','Sublime Text','Emacs','GNOME','KDE'];
+const GEAR=[it('Settings…','settings','Ctrl+Alt+S'),it('Plugins…','settings:Plugins'),S_,sub('Theme',THEMES.map(t=>it(t,'set:theme:'+t,'','=theme:'+t))),sub('Keymap',KEYMAPS.slice(0,5).map(t=>it(t,'set:keymap:'+t,'','=keymap:'+t))),sub('View Mode',[it('Enter Zen Mode','zen'),it('Enter Presentation Mode','present'),it('Enter Distraction-Free Mode'),it('Enter Full Screen')]),S_,it('Check for Updates…')];
+
+/* ---------- Settings tree ---------- */
+const N=(l,p,c)=>({l,p:p||null,c:c||null});
+const ST=[
+ N('Appearance & Behavior',null,[
+  N('Appearance',[['g','Theme'],['s','Theme','theme',THEMES],['c','Sync with OS','',0],['g','UI Options'],['c','Compact mode','compact'],['c','Show main menu in a separate toolbar','separateMenu'],['c','Show tree indent guides','',0],['c','Use smaller indents in trees','',0],['b','Background Image…','dlg:bg'],['g','Accessibility'],['c','Support screen readers','',0],['c','Use contrast scrollbars','',0],['g','Presentation Mode'],['n','Font size','presentSize']]),
+  N('Menus and Toolbars',[['t','Customize the main menu, the main toolbar and context menus.']]),
+  N('System Settings',[['g','Project'],['c','Reopen projects on startup','',1],['c','Confirm before exiting the IDE','',1],['s','Open project in','',['New window','Current window','Ask']],['g','Synchronization'],['c','Save files when switching to a different application','',1],['c','Save files if the IDE is idle for 15 seconds','',0]],[
+    N('Updates',[['c','Check IDE updates for Stable Releases','',1],['c','Check for plugin updates','',1]]),N('Data Sharing',[['c','Send usage statistics','',0]]),
+    N('Passwords',[['s','Save passwords','',['In native Keychain','In KeePass','Do not save, forget on restart']]]),N('Date Formats',[['c','Use pretty formatting','',1]])]),
+  N('File Colors'),N('Scopes'),N('Notifications',[['c','Display balloon notifications','',1],['c','Enable system notifications','',1]]),N('Quick Lists'),N('Path Variables')]),
+ N('Keymap',[['s','Keymap','keymap',KEYMAPS],['t','Shortcuts for every action, searchable by name or by keystroke.']]),
+ N('Editor',[['t','Fonts, colors, code style, inspections and editor behaviour.']],[
+  N('General',[['c','Change font size with Ctrl+Mouse Wheel','',0],['c',"Enable Drag'n'Drop functionality in editor",'',1],['g','Scrolling'],['c','Enable smooth scrolling','',1]],[
+    N('Appearance',[['c','Show line numbers','lineNumbers'],['c','Show whitespaces','whitespace'],['c','Show method separators','',0],['c','Show indent guides','',1],['c','Show hard wrap and visual guides','',1]]),
+    N('Breadcrumbs',[['c','Show breadcrumbs','breadcrumbs']]),
+    N('Code Completion',[['c','Show suggestions as you type','',1],['c','Match case','',1]]),
+    N('Inline Completion',[['c','Enable local Full Line completion suggestions','fullLine'],['c','Show inline completion suggestions as you type','',1]]),
+    N('Soft Wraps',[['c','Soft-wrap these files: *','softwrap'],['c',"Use original line's indent for wrapped parts",'',1]]),
+    N('Sticky Lines',[['c','Show sticky lines when scrolling','sticky'],['n','Maximum number of lines','',5]]),
+    N('Smart Keys',[['c','Insert pair bracket','',1],['c','Insert pair quote','',1]]),
+    N('Editor Tabs',[['s','Tab placement','tabs',['Top','Bottom','None']]]),
+    N('Code Folding',[['c','Show code folding outline','',1]]),N('Postfix Completion',[['c','Enable postfix completion','',1]])]),
+  N('Font',[['s','Font','font',['JetBrains Mono','Fira Code','Consolas']],['n','Size','fontSize'],['n','Line height','',1.2],['c','Enable ligatures','ligatures']]),
+  N('Color Scheme',[['s','Scheme','',['Dark','Light','Darcula','High contrast']]]),
+  N('Code Style',[['s','Scheme','',['Default','Project']],['n','Hard wrap at','',120]]),
+  N('Inspections',[['s','Profile','',['Project Default','Default']],['t','Hundreds of inspections, grouped by language.']]),
+  N('File and Code Templates'),N('File Encodings',[['s','Global encoding','',['UTF-8','ISO-8859-1']]]),N('Live Templates'),N('File Types'),
+  N('Inlay Hints',[['c','Show parameter name hints','',1],['c','Show type hints','',1]]),
+  N('Reader Mode',[['c','Enable Reader mode for read-only and vendored files','',1],['c','Show rendered documentation comments','',1]])]),
+ N('Plugins','PLUGINS'),
+ N('Version Control',[['t','Directory mappings and VCS-wide options.']],[N('Git',[['s','Path to Git executable','',['git (auto-detected)']],['c','Use credential helper','',1]]),N('GitHub'),N('Commit',[['c','Use non-modal commit interface','',1],['c','Analyze code before commit','',0]])]),
+ N('Build, Execution, Deployment',[['t','Build tools, compiler, debugger and deployment.']],[N('Build Tools',null,[N('Gradle',[['s','Build and run using','',['Gradle','IntelliJ IDEA']]])]),N('Compiler',[['c','Build project automatically','',0]]),N('Debugger',[['c','Show debug window on breakpoint','',1]])]),
+ N('Languages & Frameworks',[['t','Language-specific settings.']],[N('Kotlin',[['s','Update channel','',['Stable','Early Access Preview']]]),N('Markdown',[['c','Show problems in code fences','',1]])]),
+ N('Tools',[['t','External tools and integrations.']],[N('AI Assistant',[['c','Enable inline code completion','',1],['c','Generate commit messages','',1]]),N('Terminal',[['s','Shell path','',['powershell.exe','cmd.exe','bash']]]),N('Actions on Save',[['c','Reformat code','',0],['c','Optimize imports','',0]]),N('Server Certificates'),N('Tasks')]),
+ N('Advanced Settings',[['c','Show memory indicator in status bar','',0],['c','Allow merging buttons on dialogs','',1],['c','Show all actions in Find Action','',0]])
+];
+const PL=[{id:'ai',n:'AI Assistant',v:'JetBrains',d:'Chat, code generation, explanations and commit messages.',c:'linear-gradient(135deg,#7F52FF,#3574F0)',t:'AI'},
+ {id:'nyan',n:'Nyan Progress Bar',v:'Community',d:'Progress bars get a rainbow trail. A classic easter egg.',c:'linear-gradient(90deg,#f33,#fe3,#3d3,#39f)',t:'≈'},
+ {id:'rainbow',n:'Rainbow Brackets',v:'Community',d:'Colors matching brackets by nesting depth.',c:'#E2711D',t:'()'},
+ {id:'kpx',n:'Key Promoter X',v:'Community',d:'Shows the shortcut every time you click a menu item.',c:'#2B9F5A',t:'⌘'},
+ {id:'pm',n:'Power Mode II',v:'Community',d:'Sparks and screen shake while you type.',c:'#E0305A',t:'⚡'},
+ {id:'ign',n:'.ignore',v:'Community',d:'Support for .gitignore and friends.',c:'#6C707E',t:'.i'},
+ {id:'sm',n:'String Manipulation',v:'Community',d:'Case switching, sorting, escaping and more.',c:'#1E88C8',t:'Aa'}];
+const BUNDLED=['Git','Kotlin','Gradle','Markdown','Terminal','Maven'];
+
+/* ---------- Challenges ---------- */
+const GO=[
+ {id:'zen',t:'Enter Zen Mode',r:['≡','View','Appearance','Enter Zen Mode'],f:'Zen Mode is Distraction-Free plus Full Screen. Ctrl+` (Quick Switch Scheme) gets you there from the keyboard.',c:s=>s.zen},
+ {id:'ai',t:'Install the AI Assistant plugin',r:['⚙','Plugins…','Install'],f:'The gear in the top-right corner jumps straight to Plugins, no need to open Settings first.',c:s=>s.plugins.ai},
+ {id:'lig',t:'Turn on font ligatures',r:['⚙','Settings…','Editor','Font','Enable ligatures','OK'],f:'Ligatures draw != -> >= as single glyphs. Watch the code in the editor change.',c:s=>s.ligatures},
+ {id:'power',t:'Turn on Power Save Mode',r:['≡','File','Power Save Mode'],f:'Power Save Mode pauses background inspections and auto-popups. Handy on battery.',c:s=>s.powerSave},
+ {id:'ws',t:'Show whitespace characters',r:['≡','View','Active Editor','Show Whitespaces'],f:'The same switch lives in Settings › Editor › General › Appearance.',c:s=>s.whitespace},
+ {id:'prod',t:'Find your personal productivity stats',r:['≡','Help','My Productivity'],f:'My Productivity shows which features you use and how much typing they saved you.',c:s=>s.seen.prod},
+ {id:'keymap',t:'Switch the keymap to Visual Studio',r:['⚙','Keymap','Visual Studio'],f:'Coming from another editor? Ready-made keymaps sit right in the gear menu.',c:s=>s.keymap==='Visual Studio'},
+ {id:'light',t:'Switch the IDE to a light theme',r:['⚙','Theme','Light'],f:'Turn on “Sync with OS” in Appearance to follow the system theme automatically.',c:s=>s.theme==='Light'},
+ {id:'compact',t:'Switch the UI to Compact Mode',r:['≡','View','Appearance','Compact Mode'],f:'Compact Mode shrinks toolbars and tree rows: more code on small screens.',c:s=>s.compact},
+ {id:'menu',t:'Bring back the classic menu bar',r:['≡','View','Appearance','Main Menu as Separate Toolbar'],f:'The classic menu bar still exists in the new UI, one toggle away.',c:s=>s.separateMenu},
+ {id:'bg',t:'Set a background image for the IDE',r:['⚙','Settings…','Background Image…','pick an image','OK'],f:'Find Action › “Set Background Image” is the hidden shortcut to this dialog.',c:s=>s.bg!=null},
+ {id:'sticky',t:'Turn off sticky lines in the editor',r:['⚙','Settings…','Editor','General','Sticky Lines','uncheck','OK'],f:'You can also right-click the sticky lines at the top of the editor to configure them.',c:s=>!s.sticky},
+ {id:'fl',t:'Disable local Full Line completion',r:['⚙','Settings…','Editor','General','Inline Completion','uncheck','OK'],f:'Full Line completion runs a small model locally, on your own machine.',c:s=>!s.fullLine},
+ {id:'nyan',t:'Easter egg: make progress bars rainbow',r:['⚙','Plugins…','Install (Nyan Progress Bar)'],f:'Community plugins like Nyan Progress Bar and Power Mode II are the classic IDE easter eggs.',c:s=>s.plugins.nyan},
+ {id:'pres',t:'Enter Presentation Mode for a demo',r:['≡','View','Appearance','Enter Presentation Mode'],f:'Set the presentation font size in Settings › Appearance › Presentation Mode.',c:s=>s.present}
+];
+const R={goal:GO[0],running:false,t0:0,el:0,pen:0,clicks:0,unlocked:false};
+
+/* ---------- Editor ---------- */
+const SRC=`package wiki.run
+
+import kotlin.time.measureTime
+
+data class Challenge(val goal: String, val par: Int)
+
+fun main() {
+    val runs = listOf(Challenge("Zen Mode", 4), Challenge("Ligatures", 6))
+    val elapsed = measureTime {
+        runs.filter { it.par >= 3 && it.goal != "" }
+            .forEach { println("Find: \${it.goal} -> par \${it.par}") }
+    }
+    // Real speedrunners never touch Search Everywhere: they know where every checkbox lives in the Settings tree, every submenu of View, and which plugin hides an easter egg.
+    println("Done in $elapsed")
+}`;
+const KW=/(\/\/.*$)|("(?:[^"\\]|\\.)*")|\b(package|import|data|class|val|fun|it)\b|\b(\d+)\b/g;
+function hl(line){
+  const t=(s,c)=>{let h=esc(s);if(st.whitespace)h=h.replace(/ /g,'<span class="ws">·</span>');return c?`<span class="${c}">${h}</span>`:h};
+  let o='',i=0,m;KW.lastIndex=0;
+  while(m=KW.exec(line)){o+=t(line.slice(i,m.index));o+=t(m[0],m[1]?'cm':m[2]?'st':m[3]?'kw':'nu');i=KW.lastIndex}
+  return o+t(line.slice(i));
+}
+function renderCode(){
+  const L=SRC.split('\n');
+  $('#code').innerHTML=L.map((l,i)=>`<div class="cl"><span class="no">${i+1}</span><span>${hl(l)||' '}</span></div>`).join('');
+  $('#sticky').innerHTML=`<div class="cl"><span class="no">7</span><span>${hl(L[6])}</span></div>`;
+}
+$('#ptree').innerHTML=[['▾ wiki-run',0],['▾ src',1],['Main.kt',2,1],['Challenge.kt',2,1],['▸ build.gradle.kts',1],['README.md',1]].map(([n,d,k])=>`<div style="padding-left:${12+d*16}px">${k?'<span class="fi">Kt</span>':''}${esc(n)}</div>`).join('');
+
+/* ---------- Apply state to the replica ---------- */
+const BGS=['radial-gradient(circle at 70% 30%,#ff8a5b,transparent 55%),linear-gradient(160deg,#3a1c71,#d76d77)','linear-gradient(135deg,#0f766e,#22d3ee)','repeating-linear-gradient(45deg,#3574F0 0 12px,transparent 12px 24px)','radial-gradient(circle at 30% 70%,#fde047,transparent 50%),linear-gradient(200deg,#1e3a8a,#9333ea)'];
+function applyState(){
+  const b=document.body,root=document.documentElement;
+  if(st.theme)root.style.colorScheme=st.theme==='Light'?'light':'dark';else root.style.removeProperty('color-scheme');
+  b.classList.toggle('compact',st.compact);b.classList.toggle('sepmenu',st.separateMenu);b.classList.toggle('power',st.powerSave);
+  b.classList.toggle('zen',st.zen||st.present);b.classList.toggle('present',st.present);b.classList.toggle('nyan',!!st.plugins.nyan);
+  $('#zx').textContent=st.present?'Exit Presentation Mode (Esc)':'Exit Zen Mode (Esc)';
+  root.style.setProperty('--efs',(st.present?st.presentSize:st.fontSize)+'px');
+  const c=$('#code');c.classList.toggle('lig',st.ligatures);c.classList.toggle('wrap',st.softwrap);c.classList.toggle('nonum',!st.lineNumbers);
+  c.style.fontFamily=`'${st.font}','JetBrains Mono',monospace`;
+  $('#sticky').classList.toggle('on',st.sticky);
+  const e=$('#edw');e.classList.toggle('hasbg',st.bg!=null);$('#bgimg').style.background=st.bg!=null?BGS[st.bg]:'';
+  e.classList.toggle('tbottom',st.tabs==='Bottom');e.classList.toggle('tnone',st.tabs==='None');
+  $('#crumb').style.visibility=st.breadcrumbs?'visible':'hidden';
+  $('#km').textContent=st.keymap+' keymap';$('#aiBtn').style.display=st.plugins.ai?'':'none';
+  $('#mbar').innerHTML=MENU.map((m,i)=>`<button class="btn" data-mb="${i}">${esc(m.l)}</button>`).join('');
+  renderCode();check();
+}
+
+/* ---------- Menus ---------- */
+const layer=[];
+const vis=items=>items.filter(x=>!(x&&x.need&&!st.plugins[x.need]));
+const checked=x=>{if(!x.chk)return false;if(x.chk[0]==='='){const[k,v]=x.chk.slice(1).split(':');return(k==='theme'?scheme():st[k])===v}return!!st[x.chk]};
+function closeMenus(from=0){while(layer.length>from){const m=layer.pop();m.el.remove();m.btn&&m.btn.classList.remove('open')}}
+function openMenu(items,anchor,level,btn){
+  closeMenus(level);items=vis(items);
+  const el=document.createElement('div');el.className='menu';el.setAttribute('role','menu');
+  el.innerHTML=items.map((x,i)=>x===S_?'<div class="sepl"></div>':`<div class="mi" role="menuitem" tabindex="-1" data-i="${i}"><span class="ck">${checked(x)?'✓':''}</span>${esc(x.l)}${x.c?'<span class="ar">›</span>':x.k?`<span class="k">${esc(x.k)}</span>`:''}</div>`).join('');
+  document.body.appendChild(el);
+  const r=anchor.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
+  let x=level?r.right+2:r.left,y=level?r.top-5:r.bottom+4;
+  if(x+w>innerWidth-8)x=level?Math.max(8,r.left-w-2):innerWidth-w-8;
+  if(level&&x<8)x=Math.min(r.left+24,innerWidth-w-8);
+  if(level&&r.left-w-2<8&&r.right+2+w>innerWidth-8)y=r.bottom;
+  if(y+h>innerHeight-8)y=Math.max(8,innerHeight-h-8);
+  el.style.left=x+'px';el.style.top=y+'px';
+  btn&&btn.classList.add('open');layer.push({el,items,btn});
+  el.addEventListener('click',ev=>{const mi=ev.target.closest('.mi');if(!mi)return;const x2=items[+mi.dataset.i];
+    if(x2.c){el.querySelectorAll('.mi.open').forEach(n=>n.classList.remove('open'));mi.classList.add('open');openMenu(x2.c,mi,level+1)}else{closeMenus();act(x2.a,x2.l)}});
+  if(matchMedia('(pointer:fine)').matches)el.addEventListener('mouseover',ev=>{const mi=ev.target.closest('.mi');if(!mi||mi.classList.contains('open'))return;const x2=items[+mi.dataset.i];el.querySelectorAll('.mi.open').forEach(n=>n.classList.remove('open'));
+    clearTimeout(el._t);el._t=setTimeout(()=>{if(x2.c){mi.classList.add('open');openMenu(x2.c,mi,level+1)}else closeMenus(level+1)},140)});
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.menu,#mm,#gear,[data-mb]'))closeMenus()});
+$('#mm').onclick=e=>layer.length&&layer[0].btn===e.currentTarget?closeMenus():openMenu(MENU,e.currentTarget,0,e.currentTarget);
+$('#gear').onclick=e=>layer.length&&layer[0].btn===e.currentTarget?closeMenus():openMenu(GEAR,e.currentTarget,0,e.currentTarget);
+$('#mbar').onclick=e=>{const b=e.target.closest('[data-mb]');if(b)openMenu(MENU[+b.dataset.mb].c,b,0,b)};
+
+/* ---------- Actions ---------- */
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
+function act(a,label){
+  if(!a){toast(`“${label}” isn't part of this run`);return}
+  const[p,q,v]=a.split(':');
+  if(p==='settings')openSettings(q);
+  else if(p==='toggle'){st[q]=!st[q];applyState()}
+  else if(p==='set'){st[q]=v;applyState()}
+  else if(p==='zen'){st.zen=true;applyState()}
+  else if(p==='present'){st.present=true;applyState()}
+  else if(p==='dlg')dialog(q);
+  else if(p==='search')openSearch();
+}
+['#projBtn','#brBtn','#cfgBtn','#runBtn','#dbgBtn'].forEach(s=>$(s).onclick=()=>toast(`“${$(s).title||$(s).textContent.trim()}” isn't part of this run`));
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>toast(`“${b.dataset.x}” isn't part of this run`));
+$('#aiBtn').onclick=()=>toast('AI Assistant chat would open here');
+$('#zx').onclick=()=>{st.zen=false;st.present=false;applyState()};
+
+/* ---------- Settings dialog ---------- */
+let pend=null,cur=null,open=new Set(['Appearance & Behavior']);
+const flat=[];(function walk(ns,path){ns.forEach(n=>{n.path=[...path,n.l];n.key=n.path.join('/');flat.push(n);n.c&&walk(n.c,n.path)})})(ST,[]);
+const byKey=k=>flat.find(n=>n.key===k||n.l===k);
+function openSettings(target){
+  pend=structuredClone(st);if(!pend.theme)pend.theme=null;
+  const n=byKey(target||'Appearance & Behavior/Appearance');n.path.slice(0,-1).forEach((_,i)=>open.add(n.path.slice(0,i+1).join('/')));
+  cur=n;$('#sb').classList.toggle('page',!!target);$('#set').classList.add('on');renderTree();renderPage();
+}
+function renderTree(){
+  const rows=[];(function walk(ns,d){ns.forEach(n=>{if(n.l==='AI Assistant'&&!st.plugins.ai)return;const has=!!n.c,o=open.has(n.key);
+    rows.push(`<div class="node${cur===n?' on':''}" data-k="${esc(n.key)}" style="padding-left:${8+d*16}px"><span class="tw">${has?(o?'▾':'▸'):''}</span>${esc(n.l)}</div>`);if(has&&o)walk(n.c,d+1)})})(ST,0);
+  $('#stree').innerHTML=rows.join('');
+}
+const mk=(n,c)=>n.key+'|'+c[1];
+const val=(n,c)=>c[2]?(c[2]==='theme'?(pend.theme||scheme()):pend[c[2]]):(pend.misc[mk(n,c)]??c[3]);
+function renderPage(){
+  const n=cur;$('#scr').textContent=n.path.join(' › ');
+  if(n.p==='PLUGINS'){renderPlugins();return}
+  const P=n.p||[['t',n.c?'Select a section on the left.':'Nothing to configure here for this run.']];
+  $('#spg').innerHTML=P.map((c,i)=>{const id='c'+i,v=val(n,c);
+    if(c[0]==='g')return`<div class="gh">${esc(c[1])}</div>`;
+    if(c[0]==='t')return`<p class="txt">${esc(c[1])}</p>`;
+    if(c[0]==='c')return`<label class="ctl"><input type="checkbox" data-c="${i}" ${v?'checked':''}> ${esc(c[1])}</label>`;
+    if(c[0]==='s')return`<label class="ctl">${esc(c[1])}: <select data-c="${i}">${c[3].map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+    if(c[0]==='n')return`<label class="ctl">${esc(c[1])}: <input type="number" data-c="${i}" value="${esc(v)}"></label>`;
+    if(c[0]==='b')return`<div class="ctl"><button class="pbtn" data-b="${esc(c[2])}">${esc(c[1])}</button></div>`;
+  }).join('');
+}
+function renderPlugins(tab){
+  const t=tab||renderPlugins.t||'m';renderPlugins.t=t;
+  const card=p=>{const s=st.plugins[p.id]?'done':(installing[p.id]?'busy':'');return`<div class="pl"><div class="ic" style="background:${p.c}">${esc(p.t)}</div><div><b>${esc(p.n)}</b><small>${esc(p.v)} · ${esc(p.d)}</small></div><div>${s==='done'?'<button class="pbtn" data-rs>Restart IDE</button>':s==='busy'?`<div class="bar"><i id="bar-${p.id}"></i></div>`:`<button class="pbtn pri" data-ins="${p.id}">Install</button>`}</div></div>`};
+  $('#spg').innerHTML=`<div class="ptabs"><button class="btn${t==='m'?' on':''}" data-pt="m">Marketplace</button><button class="btn${t==='i'?' on':''}" data-pt="i">Installed</button></div>`+
+   (t==='m'?PL.map(card).join(''):PL.filter(p=>st.plugins[p.id]).map(card).join('')+BUNDLED.map(b=>`<div class="pl"><div class="ic" style="background:#6C707E">${esc(b.slice(0,2))}</div><div><b>${esc(b)}</b><small>Bundled</small></div><div><label class="ctl"><input type="checkbox" checked disabled></label></div></div>`).join(''));
+}
+const installing={};
+function install(id){installing[id]=1;renderPlugins();requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('#bar-'+id);if(b)b.style.width='100%'}));
+  setTimeout(()=>{delete installing[id];st.plugins[id]=true;if(pend)pend.plugins[id]=true;if($('#set').classList.contains('on')&&cur.p==='PLUGINS')renderPlugins();applyState()},1500)}
+$('#stree').onclick=e=>{const d=e.target.closest('.node');if(!d)return;const n=byKey(d.dataset.k);if(n.c){open.has(n.key)&&cur===n?open.delete(n.key):open.add(n.key)}cur=n;renderTree();renderPage();if(!n.c||n.p)$('#sb').classList.add('page')};
+$('#setBack').onclick=()=>$('#sb').classList.remove('page');
+$('#spg').addEventListener('change',e=>{const i=e.target.dataset.c;if(i==null)return;const c=cur.p[+i];const v=c[0]==='c'?e.target.checked:c[0]==='n'?+e.target.value:e.target.value;if(c[2])pend[c[2]]=v;else pend.misc[mk(cur,c)]=v});
+$('#spg').addEventListener('click',e=>{const b=e.target.closest('[data-b],[data-ins],[data-pt],[data-rs]');if(!b)return;
+  if(b.dataset.b)act(b.dataset.b);if(b.dataset.ins)install(b.dataset.ins);if(b.dataset.pt)renderPlugins(b.dataset.pt);if(b.hasAttribute('data-rs'))toast('IDE restarted (simulated)')});
+const commit=()=>{const keep={plugins:st.plugins,bg:st.bg,seen:st.seen,zen:st.zen,present:st.present};st=Object.assign(structuredClone(pend),keep);applyState()};
+$('#ok').onclick=()=>{commit();$('#set').classList.remove('on')};$('#apply').onclick=()=>{commit();renderPage()};
+$('#cancel').onclick=$('#setX').onclick=()=>$('#set').classList.remove('on');
+$('#setSearch').onclick=()=>openSearch();
+
+/* ---------- Dialogs ---------- */
+function dialog(kind){
+  const d={about:['About',`<b>IDE Speedrun</b><span class="muted">Replica of an IDE interface for a hackathon prototype. Menus and settings are approximations: generate the real tree from the IDE with the companion plugin.</span>`,[['Close','x']]],
+   tip:['Tip of the Day',`<span id="tipT">${esc(GO[Math.random()*GO.length|0].f)}</span>`,[['Next Tip','tip'],['Close','x']]],
+   prod:['My Productivity',`<span class="muted">Sample data</span><div>Code completion saved you <b>41,382</b> keystrokes</div><div>Most used: <b>Search Everywhere</b>, <b>Reformat Code</b>, <b>Rename</b></div><div>Features you have not tried: <b>Postfix completion</b>, <b>Multiple carets</b></div>`,[['Close','x']]],
+   bg:['Background Image',`<span class="muted">Choose an image for the editor and tool windows</span><div class="sw2">${BGS.map((g,i)=>`<button data-bg="${i}" style="background:${g}" aria-label="Image ${i+1}"></button>`).join('')}</div>`,[['OK','bgok'],['Cancel','x']]],
+   lock:['Search is locked',`<span>Speedruns are about knowing where things live. Unlock Search Everywhere and settings search for this run?</span><b style="color:var(--warn)">+15 seconds penalty</b>`,[['Unlock (+15 s)','unlock'],['Cancel','x']]]}[kind];
+  if(kind==='prod'){st.seen.prod=true}
+  $('#dt').textContent=d[0];$('#db').innerHTML=d[1];$('#df').innerHTML='<span class="sp"></span>'+d[2].map(([l,a],i)=>`<button class="pbtn${i?'':' pri'}" data-d="${a}">${esc(l)}</button>`).join('');
+  $('#dm').classList.add('on');$('#dm').dataset.k=kind;dialog.bg=null;
+  if(kind==='prod')check();
+}
+$('#dm').addEventListener('click',e=>{
+  const s=e.target.closest('[data-bg]');if(s){$('#db').querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('on',x===s));dialog.bg=+s.dataset.bg;return}
+  const b=e.target.closest('[data-d]');if(!b)return;const a=b.dataset.d;
+  if(a==='tip'){$('#tipT').textContent=GO[Math.random()*GO.length|0].f;return}
+  if(a==='bgok'){if(dialog.bg==null){toast('Pick an image first');return}st.bg=dialog.bg;if(pend)pend.bg=dialog.bg;applyState()}
+  if(a==='unlock'){R.unlocked=true;R.pen+=15000;$('#dm').classList.remove('on');openSearch();return}
+  $('#dm').classList.remove('on');
+});
+
+/* ---------- Search Everywhere (locked during runs) ---------- */
+const IDX=[];(function walk(items,path){items.forEach(x=>{if(x===S_)return;if(x.c)walk(x.c,[...path,x.l]);else if(x.a&&x.a!=='search')IDX.push({l:x.l,p:path.join(' › '),a:x.a})})})(MENU,[]);
+flat.forEach(n=>(Array.isArray(n.p)?n.p:[]).forEach(c=>{if(['c','s','n','b'].includes(c[0]))IDX.push({l:c[1],p:'Settings › '+n.path.join(' › '),a:'settings:'+n.key})}));
+PL.forEach(p=>IDX.push({l:p.n+' (plugin)',p:'Settings › Plugins',a:'settings:Plugins'}));
+function openSearch(){
+  if(R.running&&$('#hard').checked&&!R.unlocked){dialog('lock');return}
+  $('#set').classList.remove('on');$('#se').classList.add('on');$('#seIn').value='';renderSearch();$('#seIn').focus();
+}
+function renderSearch(){const q=$('#seIn').value.trim().toLowerCase();const r=q?IDX.filter(x=>x.l.toLowerCase().includes(q)).slice(0,30):IDX.slice(0,10);
+  $('#ser').innerHTML=r.map((x,i)=>`<div data-s="${IDX.indexOf(x)}">${esc(x.l)}<small>${esc(x.p)}</small></div>`).join('')||'<div class="muted">Nothing found</div>'}
+$('#seIn').oninput=renderSearch;
+$('#ser').onclick=e=>{const d=e.target.closest('[data-s]');if(!d)return;$('#se').classList.remove('on');const x=IDX[+d.dataset.s];act(x.a,x.l)};
+$('#seBtn').onclick=openSearch;
+document.addEventListener('pointerdown',e=>{if($('#se').classList.contains('on')&&!e.target.closest('#se'))$('#se').classList.remove('on')});
+
+/* ---------- Speedrun ---------- */
+const fmt=ms=>{const t=Math.floor(ms/100);return String(Math.floor(t/600)).padStart(2,'0')+':'+String(Math.floor(t/10)%60).padStart(2,'0')+'.'+(t%10)};
+const now=()=>(R.running?R.el+performance.now()-R.t0:R.el)+R.pen;
+let raf=0;const tick=()=>{$('#clock').textContent=$('#clockS').textContent=fmt(now());if(R.running)raf=requestAnimationFrame(tick)};
+function hud(){
+  const g=R.goal;$('#gtitle').textContent=$('#gtitleS').textContent=g.t;$('#par').textContent=g.r.length;
+  $('#clicks').textContent=R.clicks;$('#clicksS').textContent=R.clicks+' clicks';
+  $('#gstate').textContent=R.running?'Running — find it':'Target';
+  $('#start').textContent=R.running?'↺ Restart':'▶ Start run';$('#startS').textContent=R.running?'↺':'▶';$('#giveup').disabled=!R.running;
+  $('#glist').innerHTML=GO.map(x=>{const b=store.get('ide-sr:'+x.id);return`<button class="gi${x===R.goal?' on':''}" data-g="${x.id}"><span class="d">${b?'✓':''}</span><span>${esc(x.t)}</span><span class="b">${b?fmt(b.ms)+' · '+b.clicks:'par '+x.r.length}</span></button>`}).join('');
+}
+function startRun(){
+  closeMenus();$('#set').classList.remove('on');$('#dm').classList.remove('on');$('#se').classList.remove('on');$('#bal').classList.remove('on');document.body.classList.remove('hudOpen');
+  st=DEF();if(R.goal.id==='light')st.theme='Dark';applyState();
+  Object.assign(R,{running:true,t0:performance.now(),el:0,pen:0,clicks:0,unlocked:false});cancelAnimationFrame(raf);tick();hud();
+}
+function stopRun(win){
+  R.el=R.el+performance.now()-R.t0;R.running=false;cancelAnimationFrame(raf);tick();
+  const g=R.goal,ms=now(),route=g.r.map(esc).join(' › ');
+  let head,body;
+  if(win){const k='ide-sr:'+g.id,b=store.get(k),best=!b||ms<b.ms;if(best)store.set(k,{ms,clicks:R.clicks});
+    head=`<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="var(--ok)"/><path d="m4.8 8.2 2.1 2.1 4.3-4.6" stroke="#fff" stroke-width="1.6" fill="none"/></svg>Found it${best?' · new best':''}`;
+    body=`<p><b style="color:var(--ink)">${fmt(ms)}</b> · ${R.clicks} clicks (par ${g.r.length})${R.pen?` · includes ${R.pen/1000} s search penalty`:''}</p><p>Fastest route: <code>${route}</code></p><p>${esc(g.f)}</p>`;
+  }else{head='Run abandoned';body=`<p>Fastest route: <code>${route}</code></p><p>${esc(g.f)}</p>`}
+  const nx=GO[(GO.indexOf(g)+1)%GO.length];
+  $('#bal').innerHTML=`<h3>${head}</h3>${body}<div class="acts"><button class="pbtn pri" id="bNext">Next: ${esc(nx.t)}</button><button class="pbtn" id="bRetry">Retry</button><button class="pbtn" id="bClose">Close</button></div>`;
+  $('#bal').classList.add('on');
+  $('#bNext').onclick=()=>{R.goal=nx;startRun()};$('#bRetry').onclick=startRun;$('#bClose').onclick=()=>$('#bal').classList.remove('on');
+  hud();
+}
+function check(){if(R.running&&R.goal.c(st))stopRun(true)}
+document.addEventListener('pointerdown',e=>{if(!R.running)return;if(e.target.closest('.hud,.mbarS,.bal,.toast'))return;
+  if(e.target.closest('button,.mi,.node,label.ctl,input,select,.gi,[data-bg]')){R.clicks++;$('#clicks').textContent=R.clicks;$('#clicksS').textContent=R.clicks+' clicks'}},true);
+$('#start').onclick=$('#startS').onclick=startRun;$('#giveup').onclick=()=>stopRun(false);
+$('#glist').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;R.goal=GO.find(x=>x.id===b.dataset.g);if(R.running)startRun();else hud()};
+$('#hudOpen').onclick=()=>document.body.classList.toggle('hudOpen');
+$('#hudX').onclick=()=>{if(innerWidth<=860)document.body.classList.remove('hudOpen');else{$('#main').classList.add('hOff');$('#tHud').classList.remove('on')}};
+$('#tHud').onclick=()=>{$('#main').classList.toggle('hOff');$('#tHud').classList.toggle('on')};
+$('#tProj').onclick=()=>{$('#main').classList.toggle('pOff');$('#tProj').classList.toggle('on')};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(layer.length)closeMenus();else if($('#se').classList.contains('on'))$('#se').classList.remove('on');else if($('#dm').classList.contains('on'))$('#dm').classList.remove('on');else if($('#set').classList.contains('on'))$('#set').classList.remove('on');else if(st.zen||st.present){st.zen=st.present=false;applyState()}}
+  if(e.ctrlKey&&e.altKey&&(e.key==='s'||e.key==='S')){e.preventDefault();openSettings()}
+  if(e.ctrlKey&&e.shiftKey&&(e.key==='a'||e.key==='A')){e.preventDefault();openSearch()}
+});
+applyState();hud();
+}
+</script>
+</body>
+</html>
