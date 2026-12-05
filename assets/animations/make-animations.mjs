@@ -1,6 +1,6 @@
 // Builds the mascot animations from the four pixel-art mascots.
 // Reads the original SVGs (assets/*.svg), rebuilds every frame on the same pixel grid,
-// and writes, for each mascot and animation (<anim> is walk, happy or impatient):
+// and writes, for each mascot and animation (<anim> is walk, happy, sad or impatient):
 //   <name>-<anim>.svg               animated SVG, loops by itself (use it as <img>)
 //   <name>-<anim>-sheet.svg         the frames of one cycle side by side
 //   png/<name>-<anim>-sheet.png     the same sheet as PNG, 1 px per art pixel (scale it up without smoothing)
@@ -11,11 +11,13 @@
 // and embeds the SVGs in preview.html and in the web game (web/index.html), so those pages work on their own.
 // walk:  one walk cycle; the animated loop repeats it and blinks about every 3 s.
 // happy: a short reaction that starts and ends standing; the animated loop adds a short standing pause.
+// sad:   a short, very exaggerated reaction to a wrong step (a startled jump, then sobbing under a storm cloud);
+//        like happy, it starts and ends standing.
 // impatient: standing and tapping a foot with annoyed eyes and a ticking clock, a loop to show while time runs short.
 // Every animation uses the same frame size and the same spot for the mascot, so they can be swapped in place.
 // Usage: node assets/animations/make-animations.mjs [assetsDir] [outDir]
 // (defaults: the folder above this script, and this script's folder). Needs only Node, no packages.
-// Set ASCII=1 (or ASCII=walk, ASCII=happy, ASCII=impatient) to print frames as letters, one per pixel, for checking edits.
+// Set ASCII=1 (or ASCII=walk, ASCII=happy, ASCII=sad, ASCII=impatient) to print frames as letters, one per pixel, for checking edits.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -116,6 +118,16 @@ const EFFECTS = {
   clock1: ['..ppp..', '.pwwwp.', 'pwwwwwp', 'pwwkrrp', 'pwwwwwp', '.pwwwp.', '..ppp..'],
   clock2: ['..ppp..', '.pwwwp.', 'pwwwwwp', 'pwwkwwp', 'pwwrwwp', '.pwrwp.', '..ppp..'],
   clock3: ['..ppp..', '.pwwwp.', 'pwwwwwp', 'prrkwwp', 'pwwwwwp', '.pwwwp.', '..ppp..'],
+  // for the sad reaction: a red "!", a storm cloud (small while it gathers) with rain and lightning, a puddle of tears
+  bang: ['rr', 'rr', 'rr', '..', 'rr'],
+  cloudS: ['.GGG.', 'GGGGG'],
+  cloud: ['..GGG....', '.GGGGGGG.', 'GGGGGGGGG', '.GGGGGGG.'],
+  rain0: ['.c...c...', '...c...c.', '.c...c...'],
+  rain1: ['...c...c.', '.c...c...', '...c...c.'],
+  bolt: ['.yy', 'yy.', 'yyy', '.y.', 'y..'],
+  puddle1: ['cccccc'],
+  puddle2: ['cccccccccccc'],
+  puddle3: ['cccccccccccccccccc'],
 };
 const fx = items => items.map(([name, r, c]) => [rowsGrid(EFFECTS[name]), r, c]);
 
@@ -124,10 +136,61 @@ const fx = items => items.map(([name, r, c]) => [rowsGrid(EFFECTS[name]), r, c])
 const TAP = [0, 1, 0, 0, 0, 1, 0, 0];
 const clock = (i, r, c) => [`clock${i >> 1}`, r, c + (i & 1)];
 
+// Sad reaction, shared by all mascots (23 frames). The mascot jumps, startled, with a "!" over its head, lands,
+// and sobs: it shakes from side to side, tears spray from the eye in two arcs, a storm cloud rains on it
+// (with lightning) and a puddle of tears spreads under its feet. Then the cloud leaves and it stands up again.
+//   body: the standing art; stand(g, lift): that art on the frame, `lift` rows above the ground
+//   shocked, crying: the art with wide eyes / with eyes squeezed shut; squash, stretch: one row shorter / taller
+//   eye: [row, col] of the eye on the frame when standing; cloudC: left column of the cloud; puddleC: middle of the puddle
+const TEAR = [[-1, -1], [-2, -2], [-3, -3], [-3, -4], [-2, -5], [-1, -6], [1, -6], [3, -6]]; // one arc, as offsets from the eye
+function sadFrames({ body, stand, shocked, crying, squash, stretch, eye: [er, ec], cloudC, puddleC }) {
+  const dots = pts => { const g = new Grid(); for (const [r, c] of pts) if (r >= 0 && r < H && c >= 0 && c < W) g.set(r, c, 'c'); return [g, 0, 0]; };
+  // every second point of both arcs; the two phases alternate, so the tears seem to fly
+  const tears = (phase, r, c) => dots(TEAR.flatMap(([dr, dc], k) => (k % 2 === phase ? [[r + dr, c + dc], [r + dr, c - dc]] : [])));
+  // lift: rows above the ground; dx: shake; low: 1 when squashed (the eye sits one row lower); tear, rain: phase 0 or 1;
+  // cloud: 1 small, 2 big; puddle: size 1 to 3; drop: a last tear on the cheek
+  const frame = (g, { lift = 0, dx = 0, low = 0, tear = -1, cloud = 0, rain = -1, bolt = false, puddle = 0, bang = false, drop = false } = {}) => {
+    const over = [];
+    if (cloud === 1) over.push(['cloudS', 1, cloudC + 2]);
+    if (cloud === 2) over.push(['cloud', 0, cloudC]);
+    if (rain >= 0) over.push(['rain' + rain, 4, cloudC]);
+    if (bolt) over.push(['bolt', 4, cloudC + 6]);
+    if (bang) over.push(['bang', Math.max(0, er - 9 - lift), ec - 5]);
+    return compose(
+      ...fx(puddle ? [['puddle' + puddle, GROUND, puddleC - 3 * puddle]] : []), // under the feet
+      [stand(g, lift), 0, dx],
+      ...(tear >= 0 ? [tears(tear, er + low, ec + dx)] : []),
+      ...(drop ? [dots([[er + low + 2, ec + dx], [er + low + 3, ec + dx]])] : []),
+      ...fx(over),
+    );
+  };
+  const sob = Array.from({ length: 12 }, (_, i) => {
+    const low = i % 2 ? 0 : 1;
+    return frame(low ? squash(crying) : crying, {
+      dx: i % 2 ? 1 : -1, low, tear: i % 2, cloud: 2, rain: i % 2, bolt: i === 4 || i === 5 || i === 10, puddle: Math.min(3, 1 + (i >> 2)),
+    });
+  });
+  return [
+    frame(body),
+    frame(stretch(shocked), { lift: 1, bang: true }),
+    frame(stretch(shocked), { lift: 3, bang: true }),
+    frame(shocked, { lift: 3, bang: true }),
+    frame(shocked, { lift: 1 }),
+    frame(squash(crying), { low: 1, cloud: 1 }),
+    ...sob,
+    frame(squash(crying), { low: 1, cloud: 2, puddle: 3, drop: true }),
+    frame(crying, { cloud: 1, puddle: 3, drop: true }),
+    frame(crying, { puddle: 2, drop: true }),
+    frame(crying, { puddle: 1 }),
+    frame(body),
+  ];
+}
+
 // ---------- the mascots ----------
 // Each one returns:
 //   walk:      { cycle: [frame(opts)], frameMs }  where opts.blink closes the eyes
 //   happy:     { frames: [Grid], frameMs }        starting and ending in the standing pose
+//   sad:       { frames: [Grid], frameMs }        the same, built by sadFrames
 //   impatient: { cycle: [frame(opts)], frameMs, huffFrames }  standing and tapping a foot, annoyed eyes, a ticking clock;
 //              opts.blink closes the eyes, opts.huff (frog only, on the first huffFrames frames of one cycle) puffs the throat
 
@@ -180,6 +243,14 @@ function patkica(src) {
         stand(src),
       ],
     },
+    sad: {
+      frameMs: 90,
+      frames: sadFrames({
+        body: src, stand, squash, stretch, eye: [10, 9], cloudC: 6, puddleC: 10,
+        shocked: src.clone().paint(['wwww', 'wkww', 'wwww'], 2, 4),
+        crying: src.clone().paint(['yyyy', 'kyyk', 'ykky'], 2, 4),
+      }),
+    },
     impatient: {
       frameMs: 100,
       cycle: TAP.map((up, i) => o => {
@@ -230,6 +301,14 @@ function zabica(src) {
         stand(h),
         stand(src),
       ],
+    },
+    sad: {
+      frameMs: 90,
+      frames: sadFrames({
+        body: src, stand, squash, stretch, eye: [11, 9], cloudC: 5, puddleC: 11,
+        shocked: src.clone().paint(['wwww', 'wkww'], 2, 5),
+        crying: src.clone().paint(['kbbk', 'bkkb'], 2, 5),
+      }),
     },
     impatient: {
       frameMs: 100,
@@ -291,6 +370,14 @@ function lisica(src) {
         stand(body),
       ],
     },
+    sad: {
+      frameMs: 90,
+      frames: sadFrames({
+        body, stand, squash: g => g.delRow(9), stretch: g => g.dupRow(9), eye: [12, 8], cloudC: 4, puddleC: 10,
+        shocked: body.clone().paint(['wwww', 'wkww'], 3, 5),
+        crying: body.clone().paint(['kook', 'okko'], 3, 5),
+      }),
+    },
     impatient: {
       frameMs: 100,
       cycle: TAP.map((up, i) => o => {
@@ -346,6 +433,14 @@ function papagaj(src) {
         stand(h),
         stand(src),
       ],
+    },
+    sad: {
+      frameMs: 90,
+      frames: sadFrames({
+        body: src, stand, squash: g => g.delRow(10), stretch: g => g.dupRow(10), eye: [9, 7], cloudC: 4, puddleC: 10,
+        shocked: src.clone().paint(['ww', 'wk', 'ww'], 1, 4),
+        crying: blink(src),
+      }),
     },
     impatient: {
       frameMs: 100,
@@ -523,6 +618,10 @@ for (const m of MASCOTS) {
   const { frames: happyFrames, frameMs: happyMs } = spec.happy;
   const happyStrip = [...happyFrames.keys(), ...Array(Math.round(1000 / happyMs)).fill(0)];
 
+  // sad: the reaction once, then standing still for about a second before it repeats
+  const { frames: sadFr, frameMs: sadMs } = spec.sad;
+  const sadStrip = [...sadFr.keys(), ...Array(Math.round(1000 / sadMs)).fill(0)];
+
   // impatient: the tapping cycle several times (about 3 s), a huff in the second cycle, a blink at the start of the last
   const { cycle: impCycle, frameMs: impMs, huffFrames = 0 } = spec.impatient, ni = impCycle.length;
   const impCycles = Math.max(1, Math.round(3000 / (ni * impMs)));
@@ -538,6 +637,7 @@ for (const m of MASCOTS) {
     label: m.label,
     walk: writeAnimation(m, 'walk', `${m.label} walking`, { frames: walkFrames, sheetFrames: n, strip: walkStrip, frameMs: walkMs }),
     happy: writeAnimation(m, 'happy', `${m.label} happy`, { frames: happyFrames, sheetFrames: happyFrames.length, strip: happyStrip, frameMs: happyMs }),
+    sad: writeAnimation(m, 'sad', `${m.label} sad`, { frames: sadFr, sheetFrames: sadFr.length, strip: sadStrip, frameMs: sadMs }),
     impatient: writeAnimation(m, 'impatient', `${m.label} impatient`, { frames: impFrames, sheetFrames: ni, strip: impStrip, frameMs: impMs }),
   };
 }
@@ -562,5 +662,5 @@ function embed(file, anims, sheets = false) {
   fs.writeFileSync(file, `${html.slice(0, a + open.length)}\n${embedded}\n${html.slice(b)}`);
   console.log(`${path.relative(process.cwd(), file)}: embedded ${svgs.length} SVGs`);
 }
-embed(path.join(OUT, 'preview.html'), ['walk', 'happy', 'impatient'], true); // every animation and its frames
-embed(path.resolve(SRC, '..', 'web', 'index.html'), ['walk', 'happy', 'impatient']); // the web game: the animated SVGs
+embed(path.join(OUT, 'preview.html'), ['walk', 'happy', 'sad', 'impatient'], true); // every animation and its frames
+embed(path.resolve(SRC, '..', 'web', 'index.html'), ['walk', 'happy', 'sad', 'impatient']); // the web game: the animated SVGs
