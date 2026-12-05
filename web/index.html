@@ -151,6 +151,43 @@ body.nyan .bar i{background:linear-gradient(90deg,#f33,#f93,#fe3,#3d3,#39f,#93f)
 .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:var(--pop);border:1px solid var(--line2);border-radius:8px;padding:8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:45;display:none;max-width:calc(100vw - 32px)}
 .toast.on{display:block}
 @keyframes pop{from{transform:translateY(12px);opacity:0}}
+/* blitz + modes */
+.meter .low{color:var(--err);animation:pulse .5s ease-in-out infinite alternate}
+.mbarS .m.low{color:var(--err)}
+@keyframes pulse{to{opacity:.55}}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mode{display:flex;gap:12px;align-items:center;text-align:left;padding:14px 16px;border:2px solid var(--line2);border-radius:14px;background:var(--ed);cursor:pointer;min-height:76px}
+.mode:hover{border-color:var(--gut)}
+.mode.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.mode b{display:block;font-size:15px}.mode small{display:block;color:var(--mut);font-size:12px;margin-top:2px;line-height:1.4}
+.mi1{font-size:26px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--win);flex:none}
+.chs.pool .ch{cursor:default}.chs.pool .ch.on{border-color:var(--line2);background:var(--ed)}
+@media(max-width:640px){.modes{grid-template-columns:minmax(0,1fr)}}
+.cel.quick,.cel.c3.quick,.cel.c4.quick{top:30%;animation:celIn .35s cubic-bezier(.2,1.6,.4,1) both,celOut .3s ease-in .8s forwards}
+.cel.quick .cl1{font-size:clamp(32px,7vw,72px)}
+/* celebration */
+.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+.cel{position:fixed;left:50%;top:38%;z-index:71;pointer-events:none;text-align:center;transform:translate(-50%,-50%);animation:celIn .5s cubic-bezier(.2,1.6,.4,1) both,celOut .45s ease-in 1.45s forwards}
+.cel.c3,.cel.c4{animation:celIn .55s cubic-bezier(.2,1.6,.4,1) both,celOut .5s ease-in 2.1s forwards}
+.cl1{font:800 clamp(40px,9vw,96px)/1 Inter,system-ui,sans-serif;letter-spacing:-.02em;color:#fff;-webkit-text-stroke:2px rgba(0,0,0,.15);text-shadow:0 6px 0 rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.35)}
+.cl2{margin-top:10px;display:inline-block;font:600 clamp(13px,2vw,17px)/1.3 Inter,sans-serif;color:#fff;background:rgba(20,20,28,.72);padding:6px 14px;border-radius:99px;backdrop-filter:blur(6px)}
+.cel::before{content:"";position:absolute;left:50%;top:50%;width:150%;height:260%;transform:translate(-50%,-50%);z-index:-1;background:radial-gradient(closest-side,rgba(10,10,16,.62),rgba(10,10,16,.35) 55%,transparent);border-radius:50%}
+.c3 .cl1,.c4 .cl1,.c2 .cl1{filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 10px 24px rgba(0,0,0,.5))}
+.c0 .cl1{font-size:clamp(30px,6vw,56px)}
+.c1 .cl1{color:#7FD1FF}.c2 .cl1{background:linear-gradient(90deg,#5FB865,#2AACB8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.c3 .cl1,.c4 .cl1{background:linear-gradient(100deg,#FFF2B3 0%,#F2C55C 35%,#E8A93A 50%,#FFD86B 65%,#FFF2B3 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.2s linear infinite}
+.c4 .cl1{font-size:clamp(46px,11vw,120px);filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 28px rgba(242,197,92,.6))}
+@keyframes celIn{from{transform:translate(-50%,-50%) scale(.3) rotate(-8deg);opacity:0}}
+@keyframes celOut{to{transform:translate(-50%,-60%) scale(1.08);opacity:0}}
+@keyframes shine{to{background-position:-200% 0}}
+.flash{position:fixed;inset:0;z-index:69;pointer-events:none;background:radial-gradient(circle at 50% 40%,rgba(255,236,170,.55),transparent 60%);animation:flash .7s ease-out forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+.grade{font-weight:700;padding:2px 9px;border-radius:99px;font-size:12px;letter-spacing:.02em;color:#fff;background:var(--mut)}
+.grade.g1{background:#2E86C1}.grade.g2{background:linear-gradient(90deg,#208A3C,#2AACB8)}.grade.g3,.grade.g4{background:linear-gradient(90deg,#E8A93A,#F2C55C);color:#3a2a00}
+.grade.g4{box-shadow:0 0 0 3px rgba(242,197,92,.3)}
+.pb{font-size:12px;font-weight:600;color:var(--warn)}
+.bal.on .grade{animation:pop .4s .15s cubic-bezier(.2,1.6,.4,1) both}
+@media(prefers-reduced-motion:reduce){.cel,.cel.c3,.cel.c4{animation:celOut .3s ease-in 1.4s forwards}.c3 .cl1,.c4 .cl1{animation:none}.flash{display:none}}
 @media(prefers-reduced-motion:reduce){.bal.on{animation:none}.bar i{transition:none}}
 /* zen / presentation */
 body.zen .top,body.zen .mbar,body.zen .stripe,body.zen .proj,body.zen .status,body.zen .hud,body.zen .mbarS,body.zen .tabs{display:none!important}
@@ -168,8 +205,67 @@ body.zen .zx{display:inline-flex}
  .mbarS .m{font:600 15px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
  body.hudOpen .main .hud{display:flex;position:fixed;inset:auto 0 26px 0;height:min(70dvh,560px);z-index:15;border:1px solid var(--line2);border-radius:12px 12px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
  .hide-s{display:none}
+ .bal{bottom:calc(26px + 64px)}
  .sb{grid-template-columns:minmax(0,1fr)}.sr{display:none}.sb.page .sl{display:none}.sb.page .sr{display:grid}.scr .bk{display:inline-flex}
 }
+/* start screen */
+.home{position:fixed;inset:0;z-index:50;background:var(--win);overflow:auto;display:none}
+.home.on{display:block}
+.hw{max-width:1040px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) clamp(16px,4vw,40px) 0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.hh{display:flex;gap:14px;align-items:center}
+.hh h1{margin:0;font:600 26px/1.2 Inter,sans-serif}.hh p{margin:2px 0 0;color:var(--mut)}
+.logo{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;color:#fff;font:600 15px/1 'JetBrains Mono',monospace;background:linear-gradient(135deg,#3574F0,#7F52FF);flex:none}
+.hs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
+.card{border:1px solid var(--line2);border-radius:12px;background:var(--ed);padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
+.card>small{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.fin{flex:1 1 0;min-width:0;height:44px;border:1px solid var(--line2);border-radius:8px;background:var(--win);padding:0 12px;font-size:15px;width:100%}
+.srow{display:flex;gap:8px;align-items:center}.srow .pbtn{white-space:nowrap;height:44px;padding:0 14px;flex:none}
+.smeta{color:var(--mut);font-size:12px}
+.hl{margin:6px 0 -4px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.envs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.env{border:2px solid var(--line2);border-radius:14px;background:var(--ed);padding:12px;text-align:left;cursor:pointer;display:grid;gap:8px;align-content:start}
+.env:hover{border-color:var(--gut)}
+.env.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.env svg{width:100%;height:auto;border-radius:8px;display:block}
+.env .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.env .d{color:var(--mut);font-size:12px;line-height:1.4}
+.env .lead{font-size:12px;font-weight:500;margin-top:2px}
+.env .info{display:grid;gap:4px}
+.env .soon{margin-left:auto;font-size:11px;font-weight:500;color:var(--mut);border:1px solid var(--line2);border-radius:99px;padding:1px 8px}
+.env.off svg{filter:grayscale(.7);opacity:.75}
+.eb{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:600 10px/1 'JetBrains Mono',monospace;color:#fff;flex:none}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:8px}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:8px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--ed);cursor:pointer;text-align:left}
+.ch:hover{background:var(--hov)}.ch.on{border-color:var(--acc);background:var(--sel)}
+.ch[disabled]{cursor:default;opacity:.6;background:var(--ed)}
+.ch small{color:var(--mut);font:11px 'JetBrains Mono',monospace;text-align:right}
+.ch small b{color:var(--ok);font-weight:600}
+.hf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;z-index:1;background:var(--win);padding:14px 0 max(18px,env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:4px;box-shadow:0 -12px 16px -12px rgba(0,0,0,.35)}
+.hf label{display:flex;align-items:center;gap:8px;color:var(--mut)}
+.pbtn.big{height:46px;padding:0 24px;font-size:15px}
+@media(max-width:900px) and (orientation:portrait){.envs{gap:10px}.env{padding:10px}}
+@media(max-width:640px){.hs{grid-template-columns:minmax(0,1fr)}.envs{grid-template-columns:minmax(0,1fr)}.env{grid-template-columns:110px minmax(0,1fr);align-items:center}.hh h1{font-size:22px}.hf .sp{display:none}.hf label{flex-basis:100%}.hf .pbtn{flex:1;justify-content:center}}
+/* leaderboard */
+#lb{z-index:60}
+.lbw{width:min(720px,100%);max-height:calc(100dvh - 24px)}
+.lbw{grid-template-rows:42px minmax(0,1fr) 58px}
+.lbb{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0}
+.lbtabs{display:flex;gap:4px;padding:12px 16px 0;overflow-x:auto}
+.lbtabs .btn{height:40px;flex:none;padding:0 12px;font-weight:500}.lbtabs .btn.on{background:var(--sel)}
+.lbc{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px 12px;border-bottom:1px solid var(--line)}
+.lbc select{height:40px;flex:1 1 220px;min-width:0;border:1px solid var(--line2);border-radius:6px;background:var(--ed);padding:0 8px;max-width:100%}
+.lbt{overflow:auto;padding:4px 10px 12px;min-height:200px}
+.lbt table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lbt th{text-align:left;color:var(--mut);font-weight:500;font-size:12px;padding:8px}
+.lbt td{padding:9px 8px;border-top:1px solid var(--line)}
+.lbt td.m{font-family:'JetBrains Mono',monospace}
+.lbt td.rk{width:40px;font-weight:600;color:var(--mut)}
+.lbt tr.top1 td.rk{color:var(--warn)}
+.lbt tr.me td{background:var(--sel)}
+.lbt .empty{padding:40px 8px;text-align:center;color:var(--mut)}
+.danger{color:var(--err)}
+.pbtn.del{background:var(--err);border-color:var(--err);color:#fff}
+@media(max-width:600px){.lbt .hide-xs,#lbF .hide-xs{display:none}.lbtabs .btn{padding:0 10px}}
 @media(max-width:480px){.hide-xs{display:none}.cl{grid-template-columns:34px minmax(0,1fr)}.no{padding-right:8px}.mbarS .hide-xs{display:none}}
 </style>
 </head>
@@ -206,11 +302,11 @@ body.zen .zx{display:inline-flex}
     <div class="bgimg" id="bgimg"></div>
   </section>
   <aside class="hud" id="hud">
-    <div class="ph">Speedrun <span class="sp"></span><button class="btn" id="hudX" aria-label="Close" title="Close">✕</button></div>
+    <div class="ph">Speedrun <span class="sp"></span><button class="btn" id="homeBtn" title="Home: player, environment, leaderboard" aria-label="Home">⌂ Home</button><button class="btn" id="hudX" aria-label="Close" title="Close">✕</button></div>
     <div class="goal">
       <span class="muted" id="gstate">Target</span>
       <h2 id="gtitle"></h2>
-      <div class="meter"><div><span id="clock">00:00.0</span><small>time</small></div><div><span id="clicks">0</span><small>clicks · par <span id="par"></span></small></div></div>
+      <div class="meter"><div><span id="clock">00:00.0</span><small id="clockL">time</small></div><div><span id="clicks">0</span><small id="clicksL">clicks · par <span id="par"></span></small></div></div>
       <div class="acts"><button class="pbtn pri" id="start">▶ Start run</button><button class="pbtn" id="giveup" disabled>Give up</button></div>
     </div>
     <div class="glist" id="glist"></div>
@@ -222,7 +318,7 @@ body.zen .zx{display:inline-flex}
   </nav>
 </div>
 
-<div class="mbarS" id="mbarS"><h2 id="gtitleS"></h2><span class="m" id="clockS">00:00.0</span><span class="m hide-xs" id="clicksS">0</span><button class="pbtn pri" id="startS">▶</button><button class="pbtn" id="hudOpen">Runs</button></div>
+<div class="mbarS" id="mbarS"><button class="pbtn" id="homeS" aria-label="Home">⌂</button><h2 id="gtitleS"></h2><span class="m" id="clockS">00:00.0</span><span class="m hide-xs" id="clicksS">0</span><button class="pbtn" id="skipS" hidden>Skip ⏭</button><button class="pbtn pri" id="startS">▶</button><button class="pbtn" id="hudOpen">Runs</button></div>
 
 <footer class="status">
   <span id="crumb">wiki-run › src › Main.kt</span>
@@ -244,6 +340,39 @@ body.zen .zx{display:inline-flex}
 <button class="pbtn zx" id="zx">Exit Zen Mode (Esc)</button>
 <div class="bal" id="bal" role="status"></div>
 <div class="toast" id="toast" role="status"></div>
+
+<div class="home on" id="home">
+  <div class="hw">
+    <header class="hh"><span class="logo">SR</span><div><h1>IDE Speedrun</h1><p>Find the hidden switch: fewest clicks, fastest time. Search is locked.</p></div></header>
+    <section class="hs">
+      <label class="card"><small>Player</small><input class="fin" id="pname" maxlength="20" placeholder="Your name" autocomplete="off"></label>
+      <div class="card"><small>Session</small>
+        <div class="srow"><input class="fin" id="sname" maxlength="32" aria-label="Session name" autocomplete="off"><button class="pbtn" id="sessNew" title="Start a fresh leaderboard; older sessions stay in All time">New session</button></div>
+        <span class="smeta" id="smeta"></span>
+      </div>
+    </section>
+    <h3 class="hl">Environment</h3>
+    <div class="envs" id="envs"></div>
+    <h3 class="hl">Mode</h3>
+    <div class="modes" id="modes">
+      <button class="mode" data-mode="blitz"><span class="mi1">⏱</span><span><b>60-second Blitz</b><small>One minute, random tasks: find as many as you can. Skip is free.</small></span></button>
+      <button class="mode" data-mode="single"><span class="mi1">🎯</span><span><b>Single task</b><small>Pick one task and beat its par and your best time.</small></span></button>
+    </div>
+    <h3 class="hl" id="chHead">Challenge</h3>
+    <div class="chs" id="chs"></div>
+    <div class="hf"><label><input type="checkbox" id="hardH" checked> Lock search (+15 s to unlock)</label><label><input type="checkbox" id="sound" checked> Sound</label><span class="sp"></span><button class="pbtn big" id="lbOpen">Leaderboard</button><button class="pbtn pri big" id="go">▶ Start</button></div>
+  </div>
+</div>
+
+<div class="modal" id="lb"><div class="win lbw" role="dialog" aria-label="Leaderboard">
+  <div class="wh">Leaderboard<span class="sp"></span><button class="btn" id="lbX" aria-label="Close">✕</button></div>
+  <div class="lbb">
+    <div class="lbtabs" id="lbEnv" role="group" aria-label="Environment"></div>
+    <div class="lbc"><select id="lbCh" aria-label="Challenge"></select><select id="lbSc" aria-label="Scope"></select></div>
+    <div class="lbt" id="lbT"></div>
+  </div>
+  <div class="wf" id="lbF"></div>
+</div></div>
 
 <script>
 {
@@ -526,48 +655,295 @@ document.addEventListener('pointerdown',e=>{if($('#se').classList.contains('on')
 /* ---------- Speedrun ---------- */
 const fmt=ms=>{const t=Math.floor(ms/100);return String(Math.floor(t/600)).padStart(2,'0')+':'+String(Math.floor(t/10)%60).padStart(2,'0')+'.'+(t%10)};
 const now=()=>(R.running?R.el+performance.now()-R.t0:R.el)+R.pen;
-let raf=0;const tick=()=>{$('#clock').textContent=$('#clockS').textContent=fmt(now());if(R.running)raf=requestAnimationFrame(tick)};
+const BLITZ_MS=60000,blitz=()=>R.mode==='blitz';
+let raf=0;const tick=()=>{let v=now();
+  if(blitz()){v=Math.max(0,BLITZ_MS-v);if(R.running&&v<=0){endBlitz();return}
+    const low=R.running&&v<10000;$('#clock').classList.toggle('low',low);$('#clockS').classList.toggle('low',low)}
+  $('#clock').textContent=$('#clockS').textContent=fmt(v);if(R.running)raf=requestAnimationFrame(tick)};
+function paintCounts(){if(blitz()){$('#clicks').textContent=B.finds.length;$('#clicksS').textContent=B.finds.length+' found'}else{$('#clicks').textContent=R.clicks;$('#clicksS').textContent=R.clicks+' clicks'}}
 function hud(){
-  const g=R.goal;$('#gtitle').textContent=$('#gtitleS').textContent=g.t;$('#par').textContent=g.r.length;
-  $('#clicks').textContent=R.clicks;$('#clicksS').textContent=R.clicks+' clicks';
-  $('#gstate').textContent=R.running?'Running — find it':'Target';
-  $('#start').textContent=R.running?'↺ Restart':'▶ Start run';$('#startS').textContent=R.running?'↺':'▶';$('#giveup').disabled=!R.running;
-  $('#glist').innerHTML=GO.map(x=>{const b=store.get('ide-sr:'+x.id);return`<button class="gi${x===R.goal?' on':''}" data-g="${x.id}"><span class="d">${b?'✓':''}</span><span>${esc(x.t)}</span><span class="b">${b?fmt(b.ms)+' · '+b.clicks:'par '+x.r.length}</span></button>`}).join('');
+  const g=R.goal;$('#gtitle').textContent=$('#gtitleS').textContent=g.t;
+  paintCounts();const bz=blitz();
+  $('#clockL').textContent=bz?'time left':'time';
+  $('#clicksL').innerHTML=bz?`found · this one par ${g.r.length}`:`clicks · par <span id="par">${g.r.length}</span>`;
+  $('#gstate').textContent=bz?(R.running?`⏱ Blitz · find #${B.finds.length+1}`:'⏱ Blitz'):R.running?'Running — find it':'Target';
+  $('#start').textContent=R.running?'↺ Restart':bz?'▶ Play Blitz again':'▶ Start run';$('#startS').textContent=R.running?'↺':'▶';
+  $('#giveup').textContent=bz&&R.running?'Skip ⏭':'Give up';$('#giveup').disabled=!R.running;$('#skipS').hidden=!(bz&&R.running);
+  $('#glist').innerHTML=GO.map(x=>{const b=bestOf(player(),'intellij',x.id);return`<button class="gi${x===R.goal?' on':''}" data-g="${x.id}"><span class="d">${b?'✓':''}</span><span>${esc(x.t)}</span><span class="b">${b?fmt(b.ms)+' · '+b.clicks:'par '+x.r.length}</span></button>`}).join('');
 }
 function startRun(){
   closeMenus();$('#set').classList.remove('on');$('#dm').classList.remove('on');$('#se').classList.remove('on');$('#bal').classList.remove('on');document.body.classList.remove('hudOpen');
-  st=DEF();if(R.goal.id==='light')st.theme='Dark';applyState();
+  R.mode='single';st=DEF();if(R.goal.id==='light')st.theme='Dark';applyState();
   Object.assign(R,{running:true,t0:performance.now(),el:0,pen:0,clicks:0,unlocked:false});cancelAnimationFrame(raf);tick();hud();
 }
 function stopRun(win){
   R.el=R.el+performance.now()-R.t0;R.running=false;cancelAnimationFrame(raf);tick();
   const g=R.goal,ms=now(),route=g.r.map(esc).join(' › ');
-  let head,body;
-  if(win){const k='ide-sr:'+g.id,b=store.get(k),best=!b||ms<b.ms;if(best)store.set(k,{ms,clicks:R.clicks});
-    head=`<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="var(--ok)"/><path d="m4.8 8.2 2.1 2.1 4.3-4.6" stroke="#fff" stroke-width="1.6" fill="none"/></svg>Found it${best?' · new best':''}`;
-    body=`<p><b style="color:var(--ink)">${fmt(ms)}</b> · ${R.clicks} clicks (par ${g.r.length})${R.pen?` · includes ${R.pen/1000} s search penalty`:''}</p><p>Fastest route: <code>${route}</code></p><p>${esc(g.f)}</p>`;
+  let head,body,cel=null;
+  if(win){const me=player(),prev=bestOf(me,'intellij',g.id),best=!prev||cmpRun({ms,clicks:R.clicks},prev)<0,ses=curSession();
+    addRun({sid:ses.id,p:me,env:'intellij',ch:g.id,ms,clicks:R.clicks,pen:R.pen,at:Date.now()});
+    const bd=board('intellij',g.id,ses.id),ov=overall('intellij',ses.id),rank=bd.findIndex(r=>samePlayer(r.p,me))+1;
+    cel=grade(R.clicks,g.r.length,{best,top:rank===1&&bd.length>1,pen:R.pen>0});
+    head=`<span class="grade g${cel.tier}">${cel.label}</span>${best?'<span class="pb">personal best</span>':''}`;
+    body=`<p><b style="color:var(--ink)" class="cnt" data-ms="${ms}">${fmt(ms)}</b> · ${R.clicks} clicks (par ${g.r.length})${R.pen?` · includes ${R.pen/1000} s search penalty`:''}</p><p><b style="color:var(--ink)">#${rank}</b> of ${bd.length} on this task${best?'':` (your best ${fmt(prev.ms)})`} · <b style="color:var(--ink)">#${ov.findIndex(o=>samePlayer(o.p,me))+1}</b> in IntelliJ overall · “${esc(ses.name)}”</p><p>Fastest route: <code>${route}</code></p><p>${esc(g.f)}</p>`;
   }else{head='Run abandoned';body=`<p>Fastest route: <code>${route}</code></p><p>${esc(g.f)}</p>`}
   const nx=GO[(GO.indexOf(g)+1)%GO.length];
-  $('#bal').innerHTML=`<h3>${head}</h3>${body}<div class="acts"><button class="pbtn pri" id="bNext">Next: ${esc(nx.t)}</button><button class="pbtn" id="bRetry">Retry</button><button class="pbtn" id="bClose">Close</button></div>`;
+  $('#bal').innerHTML=`<h3>${head}</h3>${body}<div class="acts"><button class="pbtn pri" id="bNext">Next: ${esc(nx.t)}</button><button class="pbtn" id="bRetry">Retry</button><button class="pbtn" id="bLb">Leaderboard</button><button class="pbtn" id="bHome">⌂</button><button class="pbtn" id="bClose" aria-label="Close">✕</button></div>`;
   $('#bal').classList.add('on');
   $('#bNext').onclick=()=>{R.goal=nx;startRun()};$('#bRetry').onclick=startRun;$('#bClose').onclick=()=>$('#bal').classList.remove('on');
+  $('#bLb').onclick=()=>openLb('intellij',g.id,curSession().id);$('#bHome').onclick=showHome;
+  if(cel)celebrate(cel,ms);
   hud();
 }
-function check(){if(R.running&&R.goal.c(st))stopRun(true)}
-document.addEventListener('pointerdown',e=>{if(!R.running)return;if(e.target.closest('.hud,.mbarS,.bal,.toast'))return;
-  if(e.target.closest('button,.mi,.node,label.ctl,input,select,.gi,[data-bg]')){R.clicks++;$('#clicks').textContent=R.clicks;$('#clicksS').textContent=R.clicks+' clicks'}},true);
-$('#start').onclick=$('#startS').onclick=startRun;$('#giveup').onclick=()=>stopRun(false);
-$('#glist').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;R.goal=GO.find(x=>x.id===b.dataset.g);if(R.running)startRun();else hud()};
+function check(){if(R.running&&R.goal.c(st)){if(blitz())blitzFound();else stopRun(true)}}
+
+/* ---------- 60-second Blitz: as many finds as possible in one minute ----------
+   Tasks come in random order; each find celebrates and jumps to the next task with a fresh IDE.
+   Skip is free (costs only time). Unlocking search takes 15 s off the clock. */
+const B={queue:[],finds:[],skips:0,c0:0};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function clearUi(){closeMenus();['#set','#dm','#se','#bal'].forEach(s=>$(s).classList.remove('on'));document.body.classList.remove('hudOpen')}
+function startBlitz(){
+  clearUi();R.mode='blitz';Object.assign(B,{queue:shuffle(CH.intellij.slice()),finds:[],skips:0});
+  Object.assign(R,{running:true,t0:performance.now(),el:0,pen:0,clicks:0});cancelAnimationFrame(raf);nextBlitzTask();tick();
+}
+function nextBlitzTask(){
+  if(!B.queue.length)B.queue=shuffle(CH.intellij.slice());
+  R.goal=B.queue.shift();R.unlocked=false;B.c0=R.clicks;
+  clearUi();st=DEF();if(R.goal.id==='light')st.theme='Dark';applyState();hud();
+}
+function blitzFound(){
+  const g=R.goal,clicks=R.clicks-B.c0,par=g.r.length,pen=R.unlocked;
+  B.finds.push({id:g.id,t:g.t,clicks,par});
+  celebrate(grade(clicks,par,{pen}),null,true);nextBlitzTask();
+}
+function blitzScore(){return{finds:B.finds.length,over:B.finds.reduce((a,f)=>a+Math.max(0,f.clicks-f.par),0),perfect:B.finds.filter(f=>f.clicks<=f.par).length}}
+function endBlitz(){
+  R.el=R.el+performance.now()-R.t0;R.running=false;cancelAnimationFrame(raf);clearUi();st.zen=st.present=false;applyState();
+  const me=player(),ses=curSession(),sc=blitzScore(),prev=blitzBoard('intellij').find(r=>samePlayer(r.p,me));
+  addRun({sid:ses.id,p:me,env:'intellij',ch:'blitz',mode:'blitz',finds:sc.finds,over:sc.over,perfect:sc.perfect,skips:B.skips,clicks:R.clicks,ms:BLITZ_MS,pen:R.pen,at:Date.now()});
+  const bd=blitzBoard('intellij',ses.id),rank=bd.findIndex(r=>samePlayer(r.p,me))+1,best=!prev||cmpBlitz(sc,prev)<0;
+  const t=sc.finds===0?0:(rank===1&&bd.length>1&&sc.finds>=3)?4:sc.finds>=7?4:sc.finds>=5?3:sc.finds>=3?2:1;
+  const label=['Time!','Time! Nice','Time! Great run','Time! Huge run','LEGENDARY BLITZ!'][t];
+  $('#bal').innerHTML=`<h3><span class="grade g${t}">${sc.finds} found</span>${best&&sc.finds?'<span class="pb">personal best</span>':''}</h3>
+    <p><b style="color:var(--ink)" class="cntn" data-n="${sc.finds}">${sc.finds}</b> finds in 60 s · ${sc.perfect} at or under par · ${sc.over} extra clicks${B.skips?` · ${B.skips} skipped`:''}${R.pen?` · −${R.pen/1000} s search`:''}</p>
+    <p><b style="color:var(--ink)">#${rank}</b> of ${bd.length} in IntelliJ Blitz · “${esc(ses.name)}”${best||!prev?'':` · your best ${prev.finds}`}</p>
+    ${B.finds.length?`<p>${B.finds.map(f=>`${f.clicks<=f.par?'⭐':'✓'} ${esc(f.t)} <span class="muted">(${f.clicks}/${f.par})</span>`).join('<br>')}</p>`:'<p>No finds this time. The ≡ menu and the ⚙ gear hide most of them!</p>'}
+    <div class="acts"><button class="pbtn pri" id="bAgain">▶ Play again</button><button class="pbtn" id="bLb">Leaderboard</button><button class="pbtn" id="bHome">⌂ Next player</button><button class="pbtn" id="bClose" aria-label="Close">✕</button></div>`;
+  $('#bal').classList.add('on');
+  $('#bAgain').onclick=startBlitz;$('#bLb').onclick=()=>openLb('intellij','__blitz',ses.id);$('#bHome').onclick=showHome;$('#bClose').onclick=()=>$('#bal').classList.remove('on');
+  hud();celebrate({tier:t,label,sub:`${sc.perfect} perfect · #${rank} this session`,clicks:sc.finds,par:null},null,false);
+}
+document.addEventListener('pointerdown',e=>{if(!R.running)return;if(e.target.closest('.hud,.mbarS,.bal,.toast,#home,#lb'))return;
+  if(e.target.closest('button,.mi,.node,label.ctl,input,select,.gi,[data-bg]')){R.clicks++;paintCounts()}},true);
+$('#start').onclick=$('#startS').onclick=()=>blitz()?startBlitz():startRun();
+$('#giveup').onclick=$('#skipS').onclick=()=>{if(!R.running)return;if(blitz()){B.skips++;toast('Skipped: '+R.goal.t);nextBlitzTask()}else stopRun(false)};
+$('#glist').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||(R.running&&blitz()))return;R.mode='single';R.goal=GO.find(x=>x.id===b.dataset.g);if(R.running)startRun();else hud()};
 $('#hudOpen').onclick=()=>document.body.classList.toggle('hudOpen');
 $('#hudX').onclick=()=>{if(innerWidth<=860)document.body.classList.remove('hudOpen');else{$('#main').classList.add('hOff');$('#tHud').classList.remove('on')}};
 $('#tHud').onclick=()=>{$('#main').classList.toggle('hOff');$('#tHud').classList.toggle('on')};
 $('#tProj').onclick=()=>{$('#main').classList.toggle('pOff');$('#tProj').classList.toggle('on')};
 document.addEventListener('keydown',e=>{
+  if($('#lb').classList.contains('on')){if(e.key==='Escape')closeLb();return}
+  if($('#home').classList.contains('on')){if(e.key==='Enter'&&e.target.id==='pname')$('#go').click();return}
   if(e.key==='Escape'){if(layer.length)closeMenus();else if($('#se').classList.contains('on'))$('#se').classList.remove('on');else if($('#dm').classList.contains('on'))$('#dm').classList.remove('on');else if($('#set').classList.contains('on'))$('#set').classList.remove('on');else if(st.zen||st.present){st.zen=st.present=false;applyState()}}
   if(e.ctrlKey&&e.altKey&&(e.key==='s'||e.key==='S')){e.preventDefault();openSettings()}
   if(e.ctrlKey&&e.shiftKey&&(e.key==='a'||e.key==='A')){e.preventDefault();openSearch()}
 });
-applyState();hud();
+/* ---------- Celebration: confetti scaled by how the route compares to par ----------
+   tier 4 LEGENDARY: under par, or exactly par plus a personal best / #1 on the task
+   tier 3 PERFECT:   exactly par        tier 2 GREAT: up to 1.5x par
+   tier 1 NICE:      up to 2.5x par     tier 0 Found it: worse, or search was unlocked (max tier 1) */
+function grade(clicks,par,{best,top,pen}){
+  const r=clicks/Math.max(par,1);
+  let t=r<1?4:r===1?((best||top)?4:3):r<=1.5?2:r<=2.5?1:0;
+  if(pen)t=Math.min(t,1);
+  const L=[['Found it','Route found. Now trim the clicks!'],['Nice!','Close to par'],['Great route!','Within 1.5× par'],['PERFECT!','Exactly par'],[r<1?'UNDER PAR!':'LEGENDARY!',r<1?'Fewer clicks than the designers':'Par route · '+(top?'#1 on this task':'new personal best')]][t];
+  return{tier:t,label:L[0],sub:L[1],clicks,par};
+}
+const FX=(()=>{
+  const cv=document.createElement('canvas');cv.className='fx';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+  const ctx=cv.getContext('2d');let P=[],raf=0,W=0,H=0;
+  const size=()=>{const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};
+  addEventListener('resize',size);size();
+  const PAL={base:['#3574F0','#7F52FF','#E24462','#2AACB8','#5FB865','#FF8A5B'],gold:['#F2C55C','#FFD86B','#FFF2B3','#E8A93A','#ffffff','#FF8A5B']};
+  function burst(x,y,n,o={}){const{angle=-Math.PI/2,spread=Math.PI*2,speed=13,colors=PAL.base,stars=0}=o;
+    for(let i=0;i<n;i++){const a=angle+(Math.random()-.5)*spread,v=speed*(.35+Math.random()*.85),k=Math.random();
+      P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,w:7+Math.random()*7,h:4+Math.random()*5,
+        c:colors[Math.random()*colors.length|0],s:k<stars?'star':k<stars+.18?'dot':'rect',t:0,max:140+Math.random()*90,sw:Math.random()*6.28})}
+    if(!raf)raf=requestAnimationFrame(loop)}
+  function rain(n,colors){for(let i=0;i<n;i++)setTimeout(()=>burst(Math.random()*W,-20,1,{angle:Math.PI/2,spread:.6,speed:4,colors,stars:.3}),i*14)}
+  function star(x,y,r){ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}ctx.closePath();ctx.fill()}
+  function loop(){ctx.clearRect(0,0,W,H);
+    P=P.filter(p=>p.t<p.max&&p.y<H+40);
+    for(const p of P){p.t++;p.vx*=.985;p.vy=p.vy*.985+.28;p.sw+=.12;p.x+=p.vx+Math.sin(p.sw)*.6;p.y+=p.vy;p.r+=p.vr;
+      ctx.globalAlpha=Math.min(1,(p.max-p.t)/30);ctx.fillStyle=p.c;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      if(p.s==='star')star(0,0,p.w*.8);else if(p.s==='dot'){ctx.beginPath();ctx.arc(0,0,p.h*.7,0,6.28);ctx.fill()}else{ctx.scale(1,Math.cos(p.sw*1.7));ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h)}
+      ctx.restore()}
+    ctx.globalAlpha=1;raf=P.length?requestAnimationFrame(loop):0}
+  return{burst,rain,PAL,get W(){return W},get H(){return H}};
+})();
+let AC=null;
+function chime(tier){if(!$('#sound').checked)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();
+  const notes=[[523,659],[523,659,784],[523,659,784,1047],[523,659,784,1047,1319],[523,659,784,1047,1319,1568,2093]][tier],t0=AC.currentTime+.02;
+  notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=i<4?'triangle':'sine';o.frequency.value=f;
+    const t=t0+i*(tier>3?.075:.09);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.015);g.gain.exponentialRampToValueAtTime(.0008,t+(i===notes.length-1?.9:.35));
+    o.connect(g).connect(AC.destination);o.start(t);o.stop(t+1)})}catch{}}
+function celebrate(c,ms,quick){
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,W=FX.W,H=FX.H,t=c.tier;
+  chime(t);try{navigator.vibrate&&navigator.vibrate([[25],[30],[30,60,40],[40,60,40,60,80],[50,50,50,50,50,50,140]][t])}catch{}
+  /* banner */
+  document.querySelectorAll('.cel').forEach(n=>n.remove());
+  const b=document.createElement('div');b.className='cel c'+t+(quick?' quick':'');b.setAttribute('aria-hidden','true');
+  b.innerHTML=`<div class="cl1">${esc(c.label)}</div><div class="cl2">${c.par==null?esc(c.sub):`${c.clicks} click${c.clicks===1?'':'s'} · par ${c.par} · ${esc(c.sub)}`}</div>`;
+  document.body.appendChild(b);setTimeout(()=>b.remove(),quick?1150:t>=3?2600:1900);
+  if(t>=4){const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),700)}
+  /* time counts up in the balloon */
+  const el=$('#bal .cnt');if(el&&!reduce){const t0=performance.now(),d=Math.min(900,300+t*150);
+    const step=n=>{const k=Math.min(1,(n-t0)/d),e=1-Math.pow(1-k,3);el.textContent=fmt(ms*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+  if(reduce){FX.burst(W/2,H*.45,[10,20,30,40,50][t],{speed:4});return}
+  /* confetti, more and wilder per tier */
+  const bv=$('#bal').classList.contains('on'),bal=$('#bal').getBoundingClientRect(),bx=bv?bal.left+bal.width/2:W/2,by=bv?bal.top+10:H*.62;
+  if(t===0)FX.burst(bx,by,40,{spread:1.6,speed:10});
+  if(t===1)FX.burst(bx,by,90,{spread:1.9,speed:13});
+  if(t===2){FX.burst(0,H,90,{angle:-1.05,spread:.7,speed:20});FX.burst(W,H,90,{angle:-2.09,spread:.7,speed:20});}
+  if(t===3){const o={spread:.6,speed:24,colors:FX.PAL.gold.concat(FX.PAL.base),stars:.12};
+    FX.burst(0,H*.85,130,{...o,angle:-1});FX.burst(W,H*.85,130,{...o,angle:-2.14});
+    setTimeout(()=>FX.burst(W/2,H*.4,120,{speed:15,colors:FX.PAL.gold,stars:.2}),260)}
+  if(t===4){const o={spread:.55,speed:26,colors:FX.PAL.gold.concat(FX.PAL.base),stars:.25};
+    [0,380,760].forEach((d,i)=>setTimeout(()=>{FX.burst(0,H*(.9-i*.12),150,{...o,angle:-1+i*.1});FX.burst(W,H*(.9-i*.12),150,{...o,angle:-2.14-i*.1})},d));
+    setTimeout(()=>FX.burst(W/2,H*.38,200,{speed:18,colors:FX.PAL.gold,stars:.35}),200);
+    setTimeout(()=>FX.rain(quick?70:160,FX.PAL.gold.concat(FX.PAL.base)),500)}
+}
+
+/* ---------- Offline sessions + leaderboard (localStorage, this device only) ----------
+   ide-sr:player   current player name
+   ide-sr:sessions {cur, list:[{id,name,at}]}: a session is one sitting/event with its own board
+   ide-sr:runs     [{sid,p,env,ch,ms,clicks,pen,at}]: every winning run */
+const SK='ide-sr:sessions',RK='ide-sr:runs',PK='ide-sr:player';
+function player(){return(store.get(PK)||'').trim()||'Player'}
+const samePlayer=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+function sessions(){let s=store.get(SK);if(!s||!Array.isArray(s.list)||!s.list.length){const id='s'+Date.now();s={cur:id,list:[{id,name:'Session 1',at:Date.now()}]};store.set(SK,s)}return s}
+function curSession(){const s=sessions();return s.list.find(x=>x.id===s.cur)||s.list[s.list.length-1]}
+function newSession(){const s=sessions(),id='s'+Date.now();s.list.push({id,name:'Session '+(s.list.length+1),at:Date.now()});s.cur=id;store.set(SK,s)}
+function renameSession(n){const s=sessions(),x=s.list.find(x=>x.id===s.cur);if(x&&n.trim()){x.name=n.trim();store.set(SK,s)}}
+const allRuns=()=>store.get(RK)||[];
+function addRun(r){const a=allRuns();a.push(r);store.set(RK,a)}
+const cmpRun=(a,b)=>a.ms-b.ms||a.clicks-b.clicks;
+function board(env,ch,sid){const best=new Map();
+  allRuns().forEach(r=>{if(r.env!==env||r.ch!==ch||(sid&&r.sid!==sid))return;const k=r.p.trim().toLowerCase(),b=best.get(k);if(!b||cmpRun(r,b)<0)best.set(k,r)});
+  return[...best.values()].sort(cmpRun)}
+function bestOf(p,env,ch){return board(env,ch).find(r=>samePlayer(r.p,p))||null}
+/* Environment ranking: each environment has its own tasks, so players are ranked per environment:
+   most tasks solved, then lowest total of best times, then fewest clicks. */
+function overall(env,sid){const m=new Map();
+  CH[env].forEach(c=>board(env,c.id,sid).forEach(r=>{const k=r.p.trim().toLowerCase(),o=m.get(k)||{p:r.p,done:0,ms:0,clicks:0,par:0};o.done++;o.ms+=r.ms;o.clicks+=r.clicks;o.par+=c.r.length;m.set(k,o)}));
+  return[...m.values()].sort((a,b)=>b.done-a.done||a.ms-b.ms||a.clicks-b.clicks)}
+/* Blitz ranking: most finds in 60 s, then fewest extra clicks over par, then earliest */
+const cmpBlitz=(a,b)=>b.finds-a.finds||a.over-b.over||(a.at||0)-(b.at||0);
+function blitzBoard(env,sid){const best=new Map();
+  allRuns().forEach(r=>{if(r.mode!=='blitz'||r.env!==env||(sid&&r.sid!==sid))return;const k=r.p.trim().toLowerCase(),b=best.get(k);if(!b||cmpBlitz(r,b)<0)best.set(k,r)});
+  return[...best.values()].sort(cmpBlitz)}
+const when=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+
+/* ---------- Environments ---------- */
+const ART={
+ intellij:`<svg viewBox="0 0 120 68" aria-hidden="true"><rect width="120" height="68" fill="#1E1F22"/><rect width="120" height="9" fill="#2B2D30"/><circle cx="6" cy="4.5" r="1.6" fill="#868A91"/><rect x="12" y="3" width="16" height="3" rx="1.5" fill="#868A91"/><rect x="104" y="2.5" width="4" height="4" rx="1" fill="#5FB865"/><rect x="111" y="2.5" width="4" height="4" rx="1" fill="#868A91"/><rect y="9" width="26" height="59" fill="#2B2D30"/><g fill="#868A91"><rect x="4" y="14" width="16" height="2.5" rx="1.2"/><rect x="8" y="20" width="14" height="2.5" rx="1.2"/><rect x="8" y="26" width="12" height="2.5" rx="1.2"/><rect x="4" y="32" width="15" height="2.5" rx="1.2"/></g><g><rect x="32" y="15" width="10" height="2.5" rx="1.2" fill="#CF8E6D"/><rect x="44" y="15" width="22" height="2.5" rx="1.2" fill="#DFE1E5"/><rect x="32" y="22" width="8" height="2.5" rx="1.2" fill="#CF8E6D"/><rect x="42" y="22" width="14" height="2.5" rx="1.2" fill="#56A8F5"/><rect x="38" y="29" width="30" height="2.5" rx="1.2" fill="#6AAB73"/><rect x="38" y="36" width="20" height="2.5" rx="1.2" fill="#DFE1E5"/><rect x="60" y="36" width="12" height="2.5" rx="1.2" fill="#2AACB8"/><rect x="38" y="43" width="36" height="2.5" rx="1.2" fill="#7A7E85"/><rect x="32" y="50" width="4" height="2.5" rx="1.2" fill="#DFE1E5"/></g><rect x="88" y="9" width="32" height="59" fill="#2B2D30"/><rect x="92" y="14" width="22" height="3" rx="1.5" fill="#DFE1E5"/><rect x="92" y="21" width="12" height="5" rx="1" fill="#3574F0"/><g fill="#868A91"><rect x="92" y="31" width="20" height="2.5" rx="1.2"/><rect x="92" y="37" width="17" height="2.5" rx="1.2"/><rect x="92" y="43" width="21" height="2.5" rx="1.2"/></g></svg>`,
+ teamcity:`<svg viewBox="0 0 120 68" aria-hidden="true"><rect width="120" height="68" fill="#F4F5F7"/><rect width="120" height="11" fill="#16161D"/><g fill="#B9BCC5"><rect x="5" y="4" width="12" height="3" rx="1.5"/><rect x="21" y="4" width="12" height="3" rx="1.5"/><rect x="37" y="4" width="10" height="3" rx="1.5"/></g><circle cx="113" cy="5.5" r="3" fill="#9B6BF2"/><rect y="11" width="30" height="57" fill="#E8E9ED"/><g fill="#6C707E"><rect x="4" y="16" width="20" height="2.5" rx="1.2"/><rect x="8" y="22" width="14" height="2.5" rx="1.2"/><rect x="8" y="28" width="14" height="2.5" rx="1.2"/><rect x="8" y="34" width="14" height="2.5" rx="1.2"/></g><g><rect x="35" y="16" width="80" height="11" rx="2" fill="#fff"/><rect x="38" y="19.5" width="4" height="4" rx="2" fill="#208A3C"/><rect x="46" y="20" width="30" height="3" rx="1.5" fill="#1E1F22"/><rect x="100" y="19" width="12" height="5" rx="1" fill="#3574F0"/><rect x="35" y="30" width="80" height="11" rx="2" fill="#fff"/><rect x="38" y="33.5" width="4" height="4" rx="2" fill="#E55765"/><rect x="46" y="34" width="24" height="3" rx="1.5" fill="#1E1F22"/><rect x="100" y="33" width="12" height="5" rx="1" fill="#3574F0"/><rect x="35" y="44" width="80" height="11" rx="2" fill="#fff"/><rect x="38" y="47.5" width="4" height="4" rx="2" fill="#208A3C"/><rect x="46" y="48" width="34" height="3" rx="1.5" fill="#1E1F22"/><rect x="100" y="47" width="12" height="5" rx="1" fill="#3574F0"/></g></svg>`,
+ youtrack:`<svg viewBox="0 0 120 68" aria-hidden="true"><rect width="120" height="68" fill="#F7F8FA"/><rect width="14" height="68" fill="#2B2D30"/><g fill="#868A91"><rect x="4" y="6" width="6" height="6" rx="1.5" fill="#E24462"/><rect x="4" y="18" width="6" height="2.5" rx="1"/><rect x="4" y="25" width="6" height="2.5" rx="1"/><rect x="4" y="32" width="6" height="2.5" rx="1"/><rect x="4" y="39" width="6" height="2.5" rx="1"/></g><circle cx="7" cy="61" r="3" fill="#9B6BF2"/><rect x="20" y="6" width="34" height="4" rx="2" fill="#1E1F22"/><g><rect x="20" y="15" width="30" height="49" rx="3" fill="#EBECF0"/><rect x="53" y="15" width="30" height="49" rx="3" fill="#EBECF0"/><rect x="86" y="15" width="30" height="49" rx="3" fill="#EBECF0"/><g fill="#fff"><rect x="23" y="19" width="24" height="12" rx="2"/><rect x="23" y="34" width="24" height="12" rx="2"/><rect x="56" y="19" width="24" height="12" rx="2"/><rect x="89" y="19" width="24" height="12" rx="2"/><rect x="89" y="34" width="24" height="12" rx="2"/><rect x="89" y="49" width="24" height="12" rx="2"/></g><g><rect x="23" y="19" width="2" height="12" fill="#E55765"/><rect x="23" y="34" width="2" height="12" fill="#F2C55C"/><rect x="56" y="19" width="2" height="12" fill="#3574F0"/><rect x="89" y="19" width="2" height="12" fill="#208A3C"/><rect x="89" y="34" width="2" height="12" fill="#208A3C"/><rect x="89" y="49" width="2" height="12" fill="#208A3C"/></g></g></svg>`};
+const ENVS=[
+ {id:'intellij',n:'IntelliJ IDE',b:'IJ',g:'linear-gradient(135deg,#7F52FF,#E24462)',d:'Main menu, Settings tree, Marketplace, view modes.',ready:true},
+ {id:'teamcity',n:'TeamCity',b:'TC',g:'linear-gradient(135deg,#16161D,#3574F0)',d:'Build configurations, triggers, tokens, versioned settings.',ready:false,
+  plan:['Add a VCS trigger to Build','Pause the Deploy configuration','Create an access token','Store versioned settings in Kotlin DSL','Fail Tests after 30 minutes','Put a custom build at the queue top','Switch to the dark theme']},
+ {id:'youtrack',n:'YouTrack',b:'YT',g:'linear-gradient(135deg,#E24462,#F2C55C)',d:'Issues, agile boards, project settings, profile.',ready:false,
+  plan:['Switch to the dark theme','Enable time tracking','Create a Kanban board','Turn on two-factor authentication','Add a “Story points” field','Enable the helpdesk','Attach the Auto-assign workflow']}];
+const CH={intellij:GO,teamcity:[],youtrack:[]};
+const envOf=id=>ENVS.find(e=>e.id===id);
+
+/* ---------- Start screen ---------- */
+const H={env:envOf(location.hash.slice(1))?location.hash.slice(1):'intellij',ch:GO[0].id,mode:store.get('ide-sr:mode')==='single'?'single':'blitz'};
+function renderHome(){
+  const ses=curSession(),rs=allRuns().filter(r=>r.sid===ses.id),ps=new Set(rs.map(r=>r.p.trim().toLowerCase()));
+  if(document.activeElement!==$('#sname'))$('#sname').value=ses.name;
+  $('#smeta').textContent=`Started ${when(ses.at)} · ${rs.length} run${rs.length===1?'':'s'} · ${ps.size} player${ps.size===1?'':'s'}`;
+  document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===H.mode);b.setAttribute('aria-pressed',b.dataset.mode===H.mode)});
+  $('#chs').classList.toggle('pool',H.mode==='blitz');
+  $('#envs').innerHTML=ENVS.map(e=>{const bl=e.ready&&blitzBoard(e.id,ses.id)[0],lead=e.ready&&overall(e.id,ses.id)[0];
+    return`<button class="env${e.id===H.env?' on':''}${e.ready?'':' off'}" data-env="${e.id}" aria-pressed="${e.id===H.env}">${ART[e.id]}<div class="info"><div class="t"><span class="eb" style="background:${e.g}">${e.b}</span>${esc(e.n)}${e.ready?'':'<span class="soon">Coming soon</span>'}</div><div class="d">${esc(e.d)}</div><div class="lead">${e.ready?`${CH[e.id].length} tasks · ${bl?`⏱ ${esc(bl.p)} · ${bl.finds} found`:lead?`🏆 ${esc(lead.p)} · ${lead.done}/${CH[e.id].length}`:'no runs this session'}`:`${e.plan.length} tasks planned`}</div></div></button>`}).join('');
+  const e=envOf(H.env),me=player();
+  if(e.ready){
+    $('#chHead').textContent=H.mode==='blitz'?`Task pool · ${CH[e.id].length} in ${e.n}, random order`:`Challenge · ${CH[e.id].length} in ${e.n}`;
+    $('#chs').innerHTML=CH[e.id].map(c=>{const b=bestOf(me,e.id,c.id),top=board(e.id,c.id,ses.id)[0];
+      return`<button class="ch${c.id===H.ch?' on':''}" data-ch="${c.id}"><span>${esc(c.t)}</span><small>${b?`<b>✓ ${fmt(b.ms)}</b>`:'par '+c.r.length}${top?`<br>🏆 ${esc(top.p)} ${fmt(top.ms)}`:''}</small></button>`}).join('');
+  }else{
+    $('#chHead').textContent=`Planned for ${e.n}`;
+    $('#chs').innerHTML=e.plan.map(t=>`<button class="ch" disabled><span>${esc(t)}</span><small>soon</small></button>`).join('');
+  }
+  $('#go').disabled=!e.ready;$('#go').textContent=!e.ready?'Not playable yet':H.mode==='blitz'?'▶ Start 60 s Blitz':'▶ Start';
+}
+function showHome(){
+  if(R.running){R.running=false;cancelAnimationFrame(raf)}
+  closeMenus();['#set','#dm','#se','#bal'].forEach(s=>$(s).classList.remove('on'));document.body.classList.remove('hudOpen');
+  st=DEF();applyState();hud();
+  $('#pname').value=store.get(PK)||'';$('#hardH').checked=$('#hard').checked;
+  if(R.goal&&CH.intellij.includes(R.goal)&&!blitz())H.ch=R.goal.id;R.mode='single';$('#clock').classList.remove('low');$('#clockS').classList.remove('low');hud();
+  $('#home').classList.add('on');renderHome();
+}
+$('#envs').onclick=e=>{const b=e.target.closest('[data-env]');if(!b)return;H.env=b.dataset.env;history.replaceState(null,'','#'+H.env);renderHome()};
+$('#chs').onclick=e=>{const b=e.target.closest('[data-ch]');if(!b)return;H.ch=b.dataset.ch;H.mode='single';store.set('ide-sr:mode','single');renderHome()};
+$('#modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;H.mode=b.dataset.mode;store.set('ide-sr:mode',H.mode);renderHome()};
+$('#chs').ondblclick=e=>{if(e.target.closest('[data-ch]'))$('#go').click()};
+$('#pname').oninput=()=>{store.set(PK,$('#pname').value.trim());renderHome()};
+$('#sname').onchange=()=>{renameSession($('#sname').value);renderHome()};
+$('#sessNew').onclick=()=>{newSession();renderHome();$('#sname').focus();$('#sname').select()};
+$('#hardH').onchange=()=>{$('#hard').checked=$('#hardH').checked};
+$('#go').onclick=()=>{
+  if(!envOf(H.env).ready)return;
+  if(!(store.get(PK)||'').trim()){$('#pname').focus();toast('Enter your name for the leaderboard');return}
+  $('#hard').checked=$('#hardH').checked;$('#home').classList.remove('on');
+  if(H.mode==='blitz'){startBlitz();return}
+  R.goal=CH[H.env].find(c=>c.id===H.ch)||CH[H.env][0];startRun();
+};
+$('#lbOpen').onclick=()=>openLb(H.env,H.mode==='blitz'?'__blitz':'',curSession().id);
+$('#homeBtn').onclick=$('#homeS').onclick=showHome;
+
+/* ---------- Leaderboard dialog ---------- */
+const L={env:'intellij',ch:'',sid:'',confirm:false};
+function openLb(env,ch,sid){Object.assign(L,{env,ch,sid,confirm:false});$('#lb').classList.add('on');renderLb()}
+function closeLb(){$('#lb').classList.remove('on');if($('#home').classList.contains('on'))renderHome()}
+function renderLb(){
+  const chs=CH[L.env],e=envOf(L.env);if(L.ch&&L.ch!=='__blitz'&&!chs.find(c=>c.id===L.ch))L.ch='';
+  const s=sessions();if(L.sid&&!s.list.find(x=>x.id===L.sid))L.sid='';
+  $('#lbEnv').innerHTML=ENVS.map(x=>`<button class="btn${x.id===L.env?' on':''}" data-lbe="${x.id}" aria-pressed="${x.id===L.env}"><span class="eb" style="background:${x.g}">${x.b}</span>${esc(x.n)}</button>`).join('');
+  $('#lbCh').innerHTML=`<option value="__blitz"${L.ch==='__blitz'?' selected':''}>⏱ 60-second Blitz</option><option value=""${L.ch?'':' selected'}>Overall: all ${chs.length} tasks</option>`+chs.map(c=>`<option value="${c.id}"${c.id===L.ch?' selected':''}>${esc(c.t)}</option>`).join('');
+  $('#lbCh').disabled=!chs.length;
+  $('#lbSc').innerHTML=s.list.slice().reverse().map(x=>`<option value="${x.id}"${x.id===L.sid?' selected':''}>${x.id===s.cur?'This session: ':''}${esc(x.name)}</option>`).join('')+`<option value=""${L.sid?'':' selected'}>All time on this device</option>`;
+  const me=player(),rk=i=>`<td class="rk">${i?i+1:'🏆'}</td>`,cls=(i,p)=>`${i?'':'top1'}${samePlayer(p,me)?' me':''}`;
+  let html='';
+  if(!chs.length)html=`<div class="empty">${esc(e.n)} is coming soon: its tasks and leaderboard arrive with the replica.</div>`;
+  else if(L.ch==='__blitz'){const rows=blitzBoard(L.env,L.sid).slice(0,10);
+    html=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th>Found</th><th>Extra clicks</th><th class="hide-xs">When</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${cls(i,r.p)}">${rk(i)}<td>${esc(r.p)}</td><td class="m"><b>${r.finds}</b> <span class="muted">${r.perfect?'⭐'+r.perfect:''}</span></td><td class="m">+${r.over}</td><td class="muted hide-xs">${when(r.at)}</td></tr>`).join('')}</tbody></table>`:''}
+  else if(!L.ch){const rows=overall(L.env,L.sid).slice(0,10);
+    html=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th>Tasks</th><th>Total time</th><th class="hide-xs">Clicks / par</th></tr></thead><tbody>${rows.map((o,i)=>`<tr class="${cls(i,o.p)}">${rk(i)}<td>${esc(o.p)}</td><td class="m">${o.done} <span class="muted">/ ${chs.length}</span></td><td class="m">${fmt(o.ms)}</td><td class="m hide-xs">${o.clicks} <span class="muted">/ ${o.par}</span></td></tr>`).join('')}</tbody></table>`:''}
+  else{const rows=board(L.env,L.ch,L.sid).slice(0,10),par=chs.find(c=>c.id===L.ch).r.length;
+    html=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th>Time</th><th>Clicks</th><th class="hide-xs">When</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${cls(i,r.p)}">${rk(i)}<td>${esc(r.p)}</td><td class="m">${fmt(r.ms)}${r.pen?` <span class="muted" title="includes search penalty">+${r.pen/1000}s</span>`:''}</td><td class="m">${r.clicks} <span class="muted">/ ${par}</span></td><td class="muted hide-xs">${when(r.at)}</td></tr>`).join('')}</tbody></table>`:''}
+  $('#lbT').innerHTML=html||'<div class="empty">No runs yet. Be the first!</div>';
+  const n=lbScopeRuns().length,scope=`${esc(e.n)} run${n===1?"":"s"} from ${L.sid?`“${esc(s.list.find(x=>x.id===L.sid).name)}”`:'all sessions'}`;
+  $('#lbF').innerHTML=L.confirm
+    ?`<span class="danger">Delete ${n} ${scope}? This can't be undone.</span><span class="sp"></span><button class="pbtn" data-lb="no">Cancel</button><button class="pbtn del" data-lb="yes">Delete</button>`
+    :`<span class="muted hide-xs">${L.ch==='__blitz'?'Most finds in 60 s, then fewest extra clicks':L.ch?'Best run per player':'Ranked by tasks solved, then total of best times'} · top 10 · offline</span><span class="sp"></span><button class="pbtn" data-lb="ask"${n?'':' disabled'}>Clear…</button><button class="pbtn pri" data-lb="close">Close</button>`;
+}
+const lbScopeRuns=()=>allRuns().filter(r=>r.env===L.env&&(!L.sid||r.sid===L.sid));
+$('#lbEnv').onclick=e=>{const b=e.target.closest('[data-lbe]');if(!b)return;L.env=b.dataset.lbe;L.ch='';L.confirm=false;renderLb()};
+$('#lbCh').onchange=()=>{L.ch=$('#lbCh').value;renderLb()};
+$('#lbSc').onchange=()=>{L.sid=$('#lbSc').value;L.confirm=false;renderLb()};
+$('#lbX').onclick=closeLb;
+$('#lb').addEventListener('pointerdown',e=>{if(e.target.id==='lb')closeLb()});
+$('#lbF').onclick=e=>{const a=e.target.closest('[data-lb]');if(!a)return;const k=a.dataset.lb;
+  if(k==='close')closeLb();else if(k==='ask'){L.confirm=true;renderLb()}else if(k==='no'){L.confirm=false;renderLb()}
+  else if(k==='yes'){const del=new Set(lbScopeRuns());store.set(RK,allRuns().filter((r,i,a)=>!del.has(r)));L.confirm=false;renderLb();hud()}};
+
+applyState();hud();showHome();
 }
 </script>
 </body>
