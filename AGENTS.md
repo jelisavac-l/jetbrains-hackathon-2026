@@ -51,14 +51,28 @@ block, in this order:
      total time, `blitzBoard(env,sid)` for finds and then extra clicks.
 7. **Environments**: `ENVS` (intellij ready; teamcity and youtrack `ready:false` with `plan` titles), `CH[env]`,
    mini illustrations `ART[env]`. The leaderboard is **per environment**, because each environment has its own tasks.
-8. **Start screen**: `H` holds env, ch and mode. `renderHome()`, `showHome()`. Hash routes `#intellij`, `#teamcity` and `#youtrack`
+8. **Start screen** is a 3-step wizard, with one step on screen at a time:
+   1. **Player**: nickname only, plus "Played this session" chips;
+   2. **Environment**: cards;
+   3. **Mode**: Blitz / Single cards, plus the Lock search and Sound options.
+
+   `H.step`, `STEPS`, `stepOk()`, `renderSteps()` and `goStep()` drive it. Back is bottom-left, and Next / Start is bottom-right.
+   Single starts with the player's next unsolved task. `H` holds step, env, ch and mode. `renderHome()` also renders the mode
+   cards (`MART` illustrations). `showHome()` resets to step 1. Sessions still exist in data, but have no UI on the start screen. Hash routes `#intellij`, `#teamcity` and `#youtrack`
    preselect an environment, so the plugin can open a specific one.
 9. **Leaderboard dialog**: `L`, `openLb(env, ch, sid)`, `renderLb()`. It has environment tabs. The challenge select offers
    `__blitz`, `''` (overall) or a task id. The scope is a session or all time. Clearing asks for an in-page confirm.
 
 ### Design rules
 
-- The **start screen was "unslopped"** with the skill in `.claude/skills/unslop/SKILL.md`. That means:
+- The start screen got a **Framer-style pass** after the unslop:
+  - near-black canvas and a sticky header bar (brand, step pills, Leaderboard);
+  - bold display headings (weight 650, tight tracking), each with one accent word;
+  - a mascot crew on step 1, white pill Next / Start buttons and 24px cards.
+
+  Accents: `#ff45ed` (IntelliJ, best at or under par), `#3dea62` (TeamCity, solved, Single), `#fe2857` (YouTrack, Blitz) and
+  `#3574F0` (selection). Spacing follows an 8-point system.
+- Before that, the **start screen was "unslopped"** with the skill in `.claude/skills/unslop/SKILL.md`. That means:
   - graphite IDE surfaces and one blue accent `#3574F0`;
   - no gradients, glows or emoji;
   - sentence-case labels and a 4px spacing grid;
@@ -100,16 +114,11 @@ A syntax check: `node -e` with `new Function(<script body>)`.
 - Commit message trailer used so far: `Co-Authored-By: <agent>`. Do not commit `build/`, `.gradle/` or `.intellijPlatform/`.
 - The `gh` CLI is installed but **not logged in**. Run `gh auth login` once.
 - The Windows shell is PowerShell, and Git Bash is available.
-- **Uncommitted right now** (at handover time):
-  - the start screen unslop in `web/index.html`;
-  - the skill folder `.claude/skills/unslop/` (CC BY 4.0, keep the credit);
-  - this `AGENTS.md`.
-
-  Commit them on a branch such as `web-unslop-home` and open a PR.
+- Branch `web-unslop-home` holds the unslop, the wizard and the Framer pass, with a PR to `main`.
 
 ## Next steps (in priority order for the deadline)
 
-1. Commit and push the pending work (see above) and merge it.
+1. Review and merge the `web-unslop-home` PR.
 2. **Plugin phase 1**: `runIde`, play the challenges, fix action IDs and getters in `Goals.java`, and confirm the click counter and penalty.
    Without this there is no PC demo.
 3. **Tablet test** of the web game on a real device. Publish it (GitHub Pages from the repo root works: `/web/`).
