@@ -53,6 +53,11 @@ Setting keys known to the plugin (`Goals.java`): `editor.ligatures`, `editor.whi
 
 Status:
 - **Compiles; never run in an IDE.** Tool window, goal detection and export are untested.
+- **2026-12-05: repo plugin implemented** in `plugin/` (Java 21 bytecode, built with the IDE's bundled JBR 25 — `org.gradle.java.home=/usr/share/idea/jbr`). `./gradlew buildPlugin` passes; `runIde` loads the plugin with no exceptions. Exporter not ported (phase 5). Verified on IC-263.7307.353:
+  - Action IDs confirmed: `ToggleZenMode`, `TogglePresentationMode`, `SearchEverywhere`, `GotoAction`, `EditorToggleShowWhitespaces`.
+  - Ligatures moved to `AppEditorFontOptions.getFontPreferences().useLigatures()`; sticky lines getter is `areStickyLinesShown()`; classic menu bar is `UISettings.getMainMenuDisplayMode() == SEPARATE_TOOLBAR`; `PowerSaveMode` is now `com.intellij.ide.PowerSaveMode`.
+  - **Not playable in IDEA Community sandbox:** `prod` (no Productivity Guide action shipped in IC), `fl` (Full Line completion is the ml.llm provider plugin, Ultimate-only), `ai` (needs Marketplace install). These stay for Ultimate; test in the sandbox with the other 12.
+  - Not yet verified interactively: click counter vs tool window, +15 s penalty, per-goal polling (needs a human playthrough per PLAN_RADA phase 1).
 - `verifyPlugin` was skipped on purpose (the user verifies manually). The verifier failed on Marketplace dependency resolution behind the corporate network. `build.gradle.kts` already lists local IDEs (IDEA, PyCharm 2024.2.4, DataGrip 2025.1.3) and passes the trust store to the verifier JVM.
 - Some action IDs are guesses (`ToggleZenMode`, `ShowProductivityPopup`), so `texts` serves as a fallback. Confirm the real IDs with "Record action IDs".
 - Build commands (PowerShell): `$env:JAVA_HOME="C:\Program Files\OpenLogic\jdk21"`, then `.\gradlew.bat buildPlugin`, `runIde`, `runPyCharm`, `runDataGrip`.

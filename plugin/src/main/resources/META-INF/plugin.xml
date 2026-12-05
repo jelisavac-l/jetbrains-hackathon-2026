@@ -1,0 +1,26 @@
+<idea-plugin>
+    <id>dev.idespeedrun</id>
+    <name>IDE Speedrun</name>
+    <vendor>wiki-run</vendor>
+
+    <description><![CDATA[
+        A "wiki speedrun" inside the real IDE: find hidden settings, features and easter eggs
+        as fast as possible, with as few clicks as possible. Search Everywhere is locked
+        (unlocking it costs +15 s).
+    ]]></description>
+
+    <!-- Platform APIs only: the plugin runs in every IntelliJ-based IDE. -->
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="dev.idespeedrun.SpeedrunService"/>
+        <toolWindow id="Speedrun" anchor="right" canCloseContents="false"
+                    factoryClass="dev.idespeedrun.SpeedrunToolWindowFactory"/>
+        <notificationGroup id="IDE Speedrun" displayType="BALLOON"/>
+    </extensions>
+
+    <applicationListeners>
+        <listener class="dev.idespeedrun.SpeedrunActionListener"
+                  topic="com.intellij.openapi.actionSystem.ex.AnActionListener"/>
+    </applicationListeners>
+</idea-plugin>
