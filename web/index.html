@@ -155,14 +155,6 @@ body.nyan .bar i{background:linear-gradient(90deg,#f33,#f93,#fe3,#3d3,#39f,#93f)
 .meter .low{color:var(--err);animation:pulse .5s ease-in-out infinite alternate}
 .mbarS .m.low{color:var(--err)}
 @keyframes pulse{to{opacity:.55}}
-.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.mode{display:flex;gap:12px;align-items:center;text-align:left;padding:14px 16px;border:2px solid var(--line2);border-radius:14px;background:var(--ed);cursor:pointer;min-height:76px}
-.mode:hover{border-color:var(--gut)}
-.mode.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
-.mode b{display:block;font-size:15px}.mode small{display:block;color:var(--mut);font-size:12px;margin-top:2px;line-height:1.4}
-.mi1{font-size:26px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--win);flex:none}
-.chs.pool .ch{cursor:default}.chs.pool .ch.on{border-color:var(--line2);background:var(--ed)}
-@media(max-width:640px){.modes{grid-template-columns:minmax(0,1fr)}}
 .cel.quick,.cel.c3.quick,.cel.c4.quick{top:30%;animation:celIn .35s cubic-bezier(.2,1.6,.4,1) both,celOut .3s ease-in .8s forwards}
 .cel.quick .cl1{font-size:clamp(32px,7vw,72px)}
 /* celebration */
@@ -208,43 +200,64 @@ body.zen .zx{display:inline-flex}
  .bal{bottom:calc(26px + 64px)}
  .sb{grid-template-columns:minmax(0,1fr)}.sr{display:none}.sb.page .sl{display:none}.sb.page .sr{display:grid}.scr .bk{display:inline-flex}
 }
-/* start screen */
-.home{position:fixed;inset:0;z-index:50;background:var(--win);overflow:auto;display:none}
+/* start screen (unslopped: graphite IDE surfaces, one blue accent, split colours, keycaps, pixel mascot mark) */
+.home{--h-ease:cubic-bezier(.22,1,.36,1);--h-gold:#E2B54C;--h-green:#5FB865;position:fixed;inset:0;z-index:50;background:var(--win);overflow:auto;display:none}
 .home.on{display:block}
-.hw{max-width:1040px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) clamp(16px,4vw,40px) 0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-.hh{display:flex;gap:14px;align-items:center}
-.hh h1{margin:0;font:600 26px/1.2 Inter,sans-serif}.hh p{margin:2px 0 0;color:var(--mut)}
-.logo{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;color:#fff;font:600 15px/1 'JetBrains Mono',monospace;background:linear-gradient(135deg,#3574F0,#7F52FF);flex:none}
-.hs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
-.card{border:1px solid var(--line2);border-radius:12px;background:var(--ed);padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
-.card>small{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
-.fin{flex:1 1 0;min-width:0;height:44px;border:1px solid var(--line2);border-radius:8px;background:var(--win);padding:0 12px;font-size:15px;width:100%}
-.srow{display:flex;gap:8px;align-items:center}.srow .pbtn{white-space:nowrap;height:44px;padding:0 14px;flex:none}
-.smeta{color:var(--mut);font-size:12px}
-.hl{margin:6px 0 -4px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
-.envs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.env{border:2px solid var(--line2);border-radius:14px;background:var(--ed);padding:12px;text-align:left;cursor:pointer;display:grid;gap:8px;align-content:start}
+.hw{max-width:1040px;margin:0 auto;padding:max(32px,env(safe-area-inset-top)) clamp(16px,4vw,40px) 0;display:grid;grid-template-columns:minmax(0,1fr)}
+.home section{display:grid;gap:12px;margin-top:32px}
+.home section:first-of-type{margin-top:24px}
+.hh{display:flex;gap:16px;align-items:center}
+.hh h1{margin:0;font:500 28px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.01em}
+.hh p{margin:4px 0 0;color:var(--mut);font-size:14px;line-height:20px;max-width:64ch}
+.mark{width:56px;height:46px;flex:none;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAAASCAMAAADoiOkMAAAALVBMVEUAAAAAAAD///8IfPprV//8+Er9tg38gB3+KFfdEmUh14k96mL/Re0Hw/J9fX1FXPodAAAAAXRSTlMAQObYZgAAALBJREFUeNql0ssOgzAMRNHgx7j//8VVQKCUjGmdesHi6GIRoLWHUVW19ttkLXP1PvZfS1zdRUhdbGdXF9m2Ka601NXMXdjiQkvcIiL6mWHL7eiql9rLznbQQvvh7qMDgFl/Rl1pMzbZvz9uP0GpZWxyqAJjXGsZ9xNb/7UUX1fwNluxa79g+NyV9mHF/i6BWGtTxjGx2uZ8zmqbclyXxZZyRDQaR6LnDfcdxBtR3k7wBuQnDIWnBLs7AAAAAElFTkSuQmCC) 0 0/400% 100% no-repeat;image-rendering:pixelated}
+.hl{margin:0;font:500 14px/20px Inter,sans-serif;color:var(--ink)}
+.hl .muted{font-weight:400}
+.hs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;margin-top:24px}
+.field{display:grid;gap:8px;align-content:start}
+.field>span{font-size:13px;color:var(--mut)}
+.fin{flex:1 1 0;min-width:0;height:44px;border:1px solid var(--line2);border-radius:8px;background:var(--ed);padding:0 12px;font-size:15px;width:100%;transition:border-color .15s var(--h-ease)}
+.fin:hover{border-color:var(--gut)}.fin:focus{outline:none;border-color:var(--acc)}
+.srow{display:flex;gap:8px;align-items:center}
+.srow .pbtn{white-space:nowrap;height:44px;padding:0 16px;flex:none}
+.smeta{color:var(--mut);font:12px/16px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.envs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.env{border:1px solid var(--line2);border-radius:12px;background:var(--ed);padding:8px 8px 16px;text-align:left;cursor:pointer;display:grid;gap:12px;align-content:start;transition:border-color .15s var(--h-ease),background-color .15s var(--h-ease)}
 .env:hover{border-color:var(--gut)}
-.env.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
-.env svg{width:100%;height:auto;border-radius:8px;display:block}
-.env .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
-.env .d{color:var(--mut);font-size:12px;line-height:1.4}
-.env .lead{font-size:12px;font-weight:500;margin-top:2px}
-.env .info{display:grid;gap:4px}
-.env .soon{margin-left:auto;font-size:11px;font-weight:500;color:var(--mut);border:1px solid var(--line2);border-radius:99px;padding:1px 8px}
-.env.off svg{filter:grayscale(.7);opacity:.75}
-.eb{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:600 10px/1 'JetBrains Mono',monospace;color:#fff;flex:none}
+.env.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.env svg{width:100%;height:auto;border-radius:4px;display:block}
+.env .info{display:grid;gap:4px;padding:0 8px}
+.env .t{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px}
+.env .d{color:var(--mut);font-size:13px;line-height:20px}
+.env .lead{font:12px/16px 'JetBrains Mono',monospace;color:var(--mut);margin-top:4px}
+.env .lead b{color:var(--ink);font-weight:500}
+.env .soon{margin-left:auto;font-size:12px;font-weight:400;color:var(--mut)}
+.env.off svg{filter:grayscale(1);opacity:.6}
+.heb{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font:500 10px/1 'JetBrains Mono',monospace;color:var(--ink);background:var(--hov);flex:none}
+.env.on .heb{background:var(--acc);color:#fff}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mode{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:start;text-align:left;padding:16px;border:1px solid var(--line2);border-radius:12px;background:var(--ed);cursor:pointer;transition:border-color .15s var(--h-ease)}
+.mode:hover{border-color:var(--gut)}
+.mode.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.mode svg{color:var(--mut);margin-top:1px}.mode.on svg{color:var(--acc)}
+.mode b{display:block;font-size:15px;font-weight:500;line-height:20px}
+.mode small{display:block;color:var(--mut);font-size:13px;line-height:20px;margin-top:4px}
 .chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:8px}
-.ch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:8px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--ed);cursor:pointer;text-align:left}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:52px;padding:8px 16px;border:1px solid var(--line2);border-radius:8px;background:var(--ed);cursor:pointer;text-align:left;font-size:14px;transition:border-color .15s var(--h-ease),background-color .15s var(--h-ease)}
 .ch:hover{background:var(--hov)}.ch.on{border-color:var(--acc);background:var(--sel)}
-.ch[disabled]{cursor:default;opacity:.6;background:var(--ed)}
-.ch small{color:var(--mut);font:11px 'JetBrains Mono',monospace;text-align:right}
-.ch small b{color:var(--ok);font-weight:600}
-.hf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;z-index:1;background:var(--win);padding:14px 0 max(18px,env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:4px;box-shadow:0 -12px 16px -12px rgba(0,0,0,.35)}
-.hf label{display:flex;align-items:center;gap:8px;color:var(--mut)}
-.pbtn.big{height:46px;padding:0 24px;font-size:15px}
-@media(max-width:900px) and (orientation:portrait){.envs{gap:10px}.env{padding:10px}}
-@media(max-width:640px){.hs{grid-template-columns:minmax(0,1fr)}.envs{grid-template-columns:minmax(0,1fr)}.env{grid-template-columns:110px minmax(0,1fr);align-items:center}.hh h1{font-size:22px}.hf .sp{display:none}.hf label{flex-basis:100%}.hf .pbtn{flex:1;justify-content:center}}
+.ch[disabled]{cursor:default;color:var(--mut);background:none;border-style:dashed}
+.ch small{color:var(--mut);font:12px/16px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.ch small .gold{color:var(--h-gold)}.ch small .green{color:var(--h-green)}
+.chs.pool .ch{cursor:default}.chs.pool .ch:hover{background:var(--ed)}
+.kc{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;font:500 12px/1 'JetBrains Mono',monospace;color:var(--ink);background:var(--ed)}
+.hf{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;bottom:0;z-index:1;background:var(--win);padding:16px 0 max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--line2);margin-top:32px}
+.hf label{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px;min-height:44px}
+.hf input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.pbtn.big{height:48px;padding:0 20px;font-size:15px;transition:background-color .15s var(--h-ease),transform .12s var(--h-ease)}
+.pbtn.big:active{transform:scale(.98)}
+.pbtn.big[disabled]{opacity:1;background:var(--hov);border-color:var(--hov);color:var(--mut)}
+@media(max-width:900px) and (orientation:portrait){.envs{gap:12px}}
+@media(max-width:900px){.hf .sp{flex-basis:100%;height:0}.hf .pbtn{flex:1;justify-content:center}}
+@media(max-width:640px){.hs{grid-template-columns:minmax(0,1fr)}.envs,.modes{grid-template-columns:minmax(0,1fr)}.env{grid-template-columns:112px minmax(0,1fr);align-items:center;padding:8px}.env .info{padding:0 4px}.hh h1{font-size:24px}.mark{width:44px;height:36px}.hf{gap:8px 16px}}
 /* leaderboard */
 #lb{z-index:60}
 .lbw{width:min(720px,100%);max-height:calc(100dvh - 24px)}
@@ -343,24 +356,23 @@ body.zen .zx{display:inline-flex}
 
 <div class="home on" id="home">
   <div class="hw">
-    <header class="hh"><span class="logo">SR</span><div><h1>IDE Speedrun</h1><p>Find the hidden switch: fewest clicks, fastest time. Search is locked.</p></div></header>
-    <section class="hs">
-      <label class="card"><small>Player</small><input class="fin" id="pname" maxlength="20" placeholder="Your name" autocomplete="off"></label>
-      <div class="card"><small>Session</small>
+    <header class="hh"><span class="mark" role="img" aria-label="IDE Speedrun duck"></span><div><h1>IDE Speedrun</h1><p>Find hidden IDE features through menus and Settings, against the clock</p></div></header>
+    <div class="hs">
+      <label class="field"><span>Player</span><input class="fin" id="pname" maxlength="20" placeholder="Your name" autocomplete="off"></label>
+      <div class="field"><span>Session</span>
         <div class="srow"><input class="fin" id="sname" maxlength="32" aria-label="Session name" autocomplete="off"><button class="pbtn" id="sessNew" title="Start a fresh leaderboard; older sessions stay in All time">New session</button></div>
         <span class="smeta" id="smeta"></span>
       </div>
-    </section>
-    <h3 class="hl">Environment</h3>
-    <div class="envs" id="envs"></div>
-    <h3 class="hl">Mode</h3>
-    <div class="modes" id="modes">
-      <button class="mode" data-mode="blitz"><span class="mi1">⏱</span><span><b>60-second Blitz</b><small>One minute, random tasks: find as many as you can. Skip is free.</small></span></button>
-      <button class="mode" data-mode="single"><span class="mi1">🎯</span><span><b>Single task</b><small>Pick one task and beat its par and your best time.</small></span></button>
     </div>
-    <h3 class="hl" id="chHead">Challenge</h3>
-    <div class="chs" id="chs"></div>
-    <div class="hf"><label><input type="checkbox" id="hardH" checked> Lock search (+15 s to unlock)</label><label><input type="checkbox" id="sound" checked> Sound</label><span class="sp"></span><button class="pbtn big" id="lbOpen">Leaderboard</button><button class="pbtn pri big" id="go">▶ Start</button></div>
+    <section><h3 class="hl">Environment</h3><div class="envs" id="envs"></div></section>
+    <section><h3 class="hl">Mode</h3>
+      <div class="modes" id="modes">
+        <button class="mode" data-mode="blitz"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4M12 2v3"/></svg><span><b>60-second Blitz</b><small>Random tasks, one minute, as many finds as you can. Skipping is free</small></span></button>
+        <button class="mode" data-mode="single"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span><b>Single task</b><small>Pick one task and beat its par and your best time</small></span></button>
+      </div>
+    </section>
+    <section><h3 class="hl" id="chHead">Challenge</h3><div class="chs" id="chs"></div></section>
+    <div class="hf"><label><input type="checkbox" id="hardH" checked> Lock Search Everywhere <span class="kc">⇧</span><span class="kc">⇧</span> <span class="hide-xs">· 15 s to unlock</span></label><label><input type="checkbox" id="sound" checked> Sound</label><span class="sp"></span><button class="pbtn big" id="lbOpen">Leaderboard</button><button class="pbtn pri big" id="go">Start</button></div>
   </div>
 </div>
 
@@ -869,17 +881,17 @@ function renderHome(){
   document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===H.mode);b.setAttribute('aria-pressed',b.dataset.mode===H.mode)});
   $('#chs').classList.toggle('pool',H.mode==='blitz');
   $('#envs').innerHTML=ENVS.map(e=>{const bl=e.ready&&blitzBoard(e.id,ses.id)[0],lead=e.ready&&overall(e.id,ses.id)[0];
-    return`<button class="env${e.id===H.env?' on':''}${e.ready?'':' off'}" data-env="${e.id}" aria-pressed="${e.id===H.env}">${ART[e.id]}<div class="info"><div class="t"><span class="eb" style="background:${e.g}">${e.b}</span>${esc(e.n)}${e.ready?'':'<span class="soon">Coming soon</span>'}</div><div class="d">${esc(e.d)}</div><div class="lead">${e.ready?`${CH[e.id].length} tasks · ${bl?`⏱ ${esc(bl.p)} · ${bl.finds} found`:lead?`🏆 ${esc(lead.p)} · ${lead.done}/${CH[e.id].length}`:'no runs this session'}`:`${e.plan.length} tasks planned`}</div></div></button>`}).join('');
+    return`<button class="env${e.id===H.env?' on':''}${e.ready?'':' off'}" data-env="${e.id}" aria-pressed="${e.id===H.env}">${ART[e.id]}<div class="info"><div class="t"><span class="heb">${e.b}</span>${esc(e.n)}${e.ready?'':'<span class="soon">Coming soon</span>'}</div><div class="d">${esc(e.d.replace(/\.$/,''))}</div><div class="lead">${e.ready?`${CH[e.id].length} tasks · ${bl?`Blitz lead <b>${esc(bl.p)}</b> ${bl.finds} found`:lead?`Lead <b>${esc(lead.p)}</b> ${lead.done}/${CH[e.id].length}`:'no runs this session'}`:`${e.plan.length} tasks planned`}</div></div></button>`}).join('');
   const e=envOf(H.env),me=player();
   if(e.ready){
-    $('#chHead').textContent=H.mode==='blitz'?`Task pool · ${CH[e.id].length} in ${e.n}, random order`:`Challenge · ${CH[e.id].length} in ${e.n}`;
+    $('#chHead').innerHTML=H.mode==='blitz'?`Task pool <span class="muted">· ${CH[e.id].length} tasks in random order</span>`:`Challenge <span class="muted">· ${CH[e.id].length} tasks</span>`;
     $('#chs').innerHTML=CH[e.id].map(c=>{const b=bestOf(me,e.id,c.id),top=board(e.id,c.id,ses.id)[0];
-      return`<button class="ch${c.id===H.ch?' on':''}" data-ch="${c.id}"><span>${esc(c.t)}</span><small>${b?`<b>✓ ${fmt(b.ms)}</b>`:'par '+c.r.length}${top?`<br>🏆 ${esc(top.p)} ${fmt(top.ms)}`:''}</small></button>`}).join('');
+      return`<button class="ch${c.id===H.ch&&H.mode!=='blitz'?' on':''}" data-ch="${c.id}"><span>${esc(c.t)}</span><small>${b?`<span class="${b.clicks<=c.r.length?'gold':'green'}" title="${b.clicks<=c.r.length?'Best at or under par':'Best run'}">best ${fmt(b.ms)}</span>`:'par '+c.r.length}${top?`<br>lead ${esc(top.p)} ${fmt(top.ms)}`:''}</small></button>`}).join('');
   }else{
-    $('#chHead').textContent=`Planned for ${e.n}`;
-    $('#chs').innerHTML=e.plan.map(t=>`<button class="ch" disabled><span>${esc(t)}</span><small>soon</small></button>`).join('');
+    $('#chHead').innerHTML=`Planned for ${esc(e.n)} <span class="muted">· not playable yet</span>`;
+    $('#chs').innerHTML=e.plan.map(t=>`<button class="ch" disabled><span>${esc(t)}</span></button>`).join('');
   }
-  $('#go').disabled=!e.ready;$('#go').textContent=!e.ready?'Not playable yet':H.mode==='blitz'?'▶ Start 60 s Blitz':'▶ Start';
+  $('#go').disabled=!e.ready;$('#go').textContent=!e.ready?'Not playable yet':H.mode==='blitz'?'Start 60 s Blitz':'Start task';
 }
 function showHome(){
   if(R.running){R.running=false;cancelAnimationFrame(raf)}
