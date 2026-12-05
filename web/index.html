@@ -168,49 +168,56 @@ body.zen .zx{display:inline-flex}
  .mbarS .m{font:600 15px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
  body.hudOpen .main .hud{display:flex;position:fixed;inset:auto 0 26px 0;height:min(70dvh,560px);z-index:15;border:1px solid var(--line2);border-radius:12px 12px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
  .hide-s{display:none}
+ .bal{bottom:calc(26px + 64px)}
  .sb{grid-template-columns:minmax(0,1fr)}.sr{display:none}.sb.page .sl{display:none}.sb.page .sr{display:grid}.scr .bk{display:inline-flex}
 }
 /* start screen */
 .home{position:fixed;inset:0;z-index:50;background:var(--win);overflow:auto;display:none}
 .home.on{display:block}
-.hw{max-width:1000px;margin:0 auto;padding:clamp(16px,4vw,40px) clamp(14px,4vw,40px) 0;display:grid;gap:14px}
+.hw{max-width:1040px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) clamp(16px,4vw,40px) 0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .hh{display:flex;gap:14px;align-items:center}
 .hh h1{margin:0;font:600 26px/1.2 Inter,sans-serif}.hh p{margin:2px 0 0;color:var(--mut)}
 .logo{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;color:#fff;font:600 15px/1 'JetBrains Mono',monospace;background:linear-gradient(135deg,#3574F0,#7F52FF);flex:none}
 .hs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
-.card{border:1px solid var(--line2);border-radius:12px;background:var(--ed);padding:12px 14px;display:grid;gap:6px;align-content:start}
+.card{border:1px solid var(--line2);border-radius:12px;background:var(--ed);padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
 .card>small{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
-.fin{height:40px;border:1px solid var(--line2);border-radius:8px;background:var(--win);padding:0 12px;font-size:15px;width:100%}
-.srow{display:flex;gap:8px;align-items:center}.srow .pbtn{white-space:nowrap;height:40px}
+.fin{flex:1 1 0;min-width:0;height:44px;border:1px solid var(--line2);border-radius:8px;background:var(--win);padding:0 12px;font-size:15px;width:100%}
+.srow{display:flex;gap:8px;align-items:center}.srow .pbtn{white-space:nowrap;height:44px;padding:0 14px;flex:none}
 .smeta{color:var(--mut);font-size:12px}
-.hl{margin:8px 0 0;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
-.envs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.env{border:2px solid var(--line2);border-radius:12px;background:var(--ed);padding:10px;text-align:left;cursor:pointer;display:grid;gap:8px;align-content:start}
+.hl{margin:6px 0 -4px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.envs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.env{border:2px solid var(--line2);border-radius:14px;background:var(--ed);padding:12px;text-align:left;cursor:pointer;display:grid;gap:8px;align-content:start}
 .env:hover{border-color:var(--gut)}
 .env.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
 .env svg{width:100%;height:auto;border-radius:8px;display:block}
 .env .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
-.env .d{color:var(--mut);font-size:12px}
+.env .d{color:var(--mut);font-size:12px;line-height:1.4}
+.env .lead{font-size:12px;font-weight:500;margin-top:2px}
+.env .info{display:grid;gap:4px}
 .env .soon{margin-left:auto;font-size:11px;font-weight:500;color:var(--mut);border:1px solid var(--line2);border-radius:99px;padding:1px 8px}
 .env.off svg{filter:grayscale(.7);opacity:.75}
 .eb{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:600 10px/1 'JetBrains Mono',monospace;color:#fff;flex:none}
-.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px}
-.ch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:46px;padding:6px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--ed);cursor:pointer;text-align:left}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:8px}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:8px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--ed);cursor:pointer;text-align:left}
 .ch:hover{background:var(--hov)}.ch.on{border-color:var(--acc);background:var(--sel)}
 .ch[disabled]{cursor:default;opacity:.6;background:var(--ed)}
 .ch small{color:var(--mut);font:11px 'JetBrains Mono',monospace;text-align:right}
 .ch small b{color:var(--ok);font-weight:600}
-.hf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--win);padding:14px 0 18px;border-top:1px solid var(--line);margin-top:6px}
+.hf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;z-index:1;background:var(--win);padding:14px 0 max(18px,env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:4px;box-shadow:0 -12px 16px -12px rgba(0,0,0,.35)}
 .hf label{display:flex;align-items:center;gap:8px;color:var(--mut)}
 .pbtn.big{height:46px;padding:0 24px;font-size:15px}
-@media(max-width:760px){.hs{grid-template-columns:minmax(0,1fr)}.envs{grid-template-columns:minmax(0,1fr)}.env{grid-template-columns:120px minmax(0,1fr);align-items:center}.env .info{display:grid;gap:4px}}
+@media(max-width:900px) and (orientation:portrait){.envs{gap:10px}.env{padding:10px}}
+@media(max-width:640px){.hs{grid-template-columns:minmax(0,1fr)}.envs{grid-template-columns:minmax(0,1fr)}.env{grid-template-columns:110px minmax(0,1fr);align-items:center}.hh h1{font-size:22px}.hf .sp{display:none}.hf label{flex-basis:100%}.hf .pbtn{flex:1;justify-content:center}}
 /* leaderboard */
 #lb{z-index:60}
-.lbw{width:min(680px,100%);height:min(640px,calc(100dvh - 24px))}
-.lbb{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
-.lbc{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
-.lbc select{height:36px;border:1px solid var(--line2);border-radius:6px;background:var(--ed);padding:0 8px;max-width:100%}
-.lbt{overflow:auto;padding:4px 10px 10px}
+.lbw{width:min(720px,100%);max-height:calc(100dvh - 24px)}
+.lbw{grid-template-rows:42px minmax(0,1fr) 58px}
+.lbb{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0}
+.lbtabs{display:flex;gap:4px;padding:12px 16px 0;overflow-x:auto}
+.lbtabs .btn{height:40px;flex:none;padding:0 12px;font-weight:500}.lbtabs .btn.on{background:var(--sel)}
+.lbc{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px 12px;border-bottom:1px solid var(--line)}
+.lbc select{height:40px;flex:1 1 220px;min-width:0;border:1px solid var(--line2);border-radius:6px;background:var(--ed);padding:0 8px;max-width:100%}
+.lbt{overflow:auto;padding:4px 10px 12px;min-height:200px}
 .lbt table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .lbt th{text-align:left;color:var(--mut);font-weight:500;font-size:12px;padding:8px}
 .lbt td{padding:9px 8px;border-top:1px solid var(--line)}
@@ -221,7 +228,7 @@ body.zen .zx{display:inline-flex}
 .lbt .empty{padding:40px 8px;text-align:center;color:var(--mut)}
 .danger{color:var(--err)}
 .pbtn.del{background:var(--err);border-color:var(--err);color:#fff}
-@media(max-width:480px){.lbt .hide-xs{display:none}}
+@media(max-width:600px){.lbt .hide-xs,#lbF .hide-xs{display:none}.lbtabs .btn{padding:0 10px}}
 @media(max-width:480px){.hide-xs{display:none}.cl{grid-template-columns:34px minmax(0,1fr)}.no{padding-right:8px}.mbarS .hide-xs{display:none}}
 </style>
 </head>
@@ -318,7 +325,8 @@ body.zen .zx{display:inline-flex}
 <div class="modal" id="lb"><div class="win lbw" role="dialog" aria-label="Leaderboard">
   <div class="wh">Leaderboard<span class="sp"></span><button class="btn" id="lbX" aria-label="Close">✕</button></div>
   <div class="lbb">
-    <div class="lbc"><select id="lbEnv" aria-label="Environment"></select><select id="lbCh" aria-label="Challenge"></select><select id="lbSc" aria-label="Scope"></select></div>
+    <div class="lbtabs" id="lbEnv" role="group" aria-label="Environment"></div>
+    <div class="lbc"><select id="lbCh" aria-label="Challenge"></select><select id="lbSc" aria-label="Scope"></select></div>
     <div class="lbt" id="lbT"></div>
   </div>
   <div class="wf" id="lbF"></div>
@@ -624,9 +632,9 @@ function stopRun(win){
   let head,body;
   if(win){const me=player(),prev=bestOf(me,'intellij',g.id),best=!prev||cmpRun({ms,clicks:R.clicks},prev)<0,ses=curSession();
     addRun({sid:ses.id,p:me,env:'intellij',ch:g.id,ms,clicks:R.clicks,pen:R.pen,at:Date.now()});
-    const bd=board('intellij',g.id,ses.id),rank=bd.findIndex(r=>samePlayer(r.p,me))+1;
+    const bd=board('intellij',g.id,ses.id),ov=overall('intellij',ses.id),rank=bd.findIndex(r=>samePlayer(r.p,me))+1;
     head=`<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="var(--ok)"/><path d="m4.8 8.2 2.1 2.1 4.3-4.6" stroke="#fff" stroke-width="1.6" fill="none"/></svg>Found it${best?' · personal best':''}`;
-    body=`<p><b style="color:var(--ink)">${fmt(ms)}</b> · ${R.clicks} clicks (par ${g.r.length})${R.pen?` · includes ${R.pen/1000} s search penalty`:''}</p><p><b style="color:var(--ink)">#${rank}</b> of ${bd.length} in “${esc(ses.name)}”${best?'':` · your best ${fmt(prev.ms)}`}</p><p>Fastest route: <code>${route}</code></p><p>${esc(g.f)}</p>`;
+    body=`<p><b style="color:var(--ink)">${fmt(ms)}</b> · ${R.clicks} clicks (par ${g.r.length})${R.pen?` · includes ${R.pen/1000} s search penalty`:''}</p><p><b style="color:var(--ink)">#${rank}</b> of ${bd.length} on this task${best?'':` (your best ${fmt(prev.ms)})`} · <b style="color:var(--ink)">#${ov.findIndex(o=>samePlayer(o.p,me))+1}</b> in IntelliJ overall · “${esc(ses.name)}”</p><p>Fastest route: <code>${route}</code></p><p>${esc(g.f)}</p>`;
   }else{head='Run abandoned';body=`<p>Fastest route: <code>${route}</code></p><p>${esc(g.f)}</p>`}
   const nx=GO[(GO.indexOf(g)+1)%GO.length];
   $('#bal').innerHTML=`<h3>${head}</h3>${body}<div class="acts"><button class="pbtn pri" id="bNext">Next: ${esc(nx.t)}</button><button class="pbtn" id="bRetry">Retry</button><button class="pbtn" id="bLb">Leaderboard</button><button class="pbtn" id="bHome">⌂</button><button class="pbtn" id="bClose" aria-label="Close">✕</button></div>`;
@@ -669,6 +677,11 @@ function board(env,ch,sid){const best=new Map();
   allRuns().forEach(r=>{if(r.env!==env||r.ch!==ch||(sid&&r.sid!==sid))return;const k=r.p.trim().toLowerCase(),b=best.get(k);if(!b||cmpRun(r,b)<0)best.set(k,r)});
   return[...best.values()].sort(cmpRun)}
 function bestOf(p,env,ch){return board(env,ch).find(r=>samePlayer(r.p,p))||null}
+/* Environment ranking: each environment has its own tasks, so players are ranked per environment:
+   most tasks solved, then lowest total of best times, then fewest clicks. */
+function overall(env,sid){const m=new Map();
+  CH[env].forEach(c=>board(env,c.id,sid).forEach(r=>{const k=r.p.trim().toLowerCase(),o=m.get(k)||{p:r.p,done:0,ms:0,clicks:0,par:0};o.done++;o.ms+=r.ms;o.clicks+=r.clicks;o.par+=c.r.length;m.set(k,o)}));
+  return[...m.values()].sort((a,b)=>b.done-a.done||a.ms-b.ms||a.clicks-b.clicks)}
 const when=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
 
 /* ---------- Environments ---------- */
@@ -691,7 +704,8 @@ function renderHome(){
   const ses=curSession(),rs=allRuns().filter(r=>r.sid===ses.id),ps=new Set(rs.map(r=>r.p.trim().toLowerCase()));
   if(document.activeElement!==$('#sname'))$('#sname').value=ses.name;
   $('#smeta').textContent=`Started ${when(ses.at)} · ${rs.length} run${rs.length===1?'':'s'} · ${ps.size} player${ps.size===1?'':'s'}`;
-  $('#envs').innerHTML=ENVS.map(e=>`<button class="env${e.id===H.env?' on':''}${e.ready?'':' off'}" data-env="${e.id}" aria-pressed="${e.id===H.env}">${ART[e.id]}<div class="info"><div class="t"><span class="eb" style="background:${e.g}">${e.b}</span>${esc(e.n)}${e.ready?'':'<span class="soon">Coming soon</span>'}</div><div class="d">${esc(e.d)}</div></div></button>`).join('');
+  $('#envs').innerHTML=ENVS.map(e=>{const lead=e.ready&&overall(e.id,ses.id)[0];
+    return`<button class="env${e.id===H.env?' on':''}${e.ready?'':' off'}" data-env="${e.id}" aria-pressed="${e.id===H.env}">${ART[e.id]}<div class="info"><div class="t"><span class="eb" style="background:${e.g}">${e.b}</span>${esc(e.n)}${e.ready?'':'<span class="soon">Coming soon</span>'}</div><div class="d">${esc(e.d)}</div><div class="lead">${e.ready?`${CH[e.id].length} tasks · ${lead?`🏆 ${esc(lead.p)} · ${lead.done}/${CH[e.id].length}`:'no runs this session'}`:`${e.plan.length} tasks planned`}</div></div></button>`}).join('');
   const e=envOf(H.env),me=player();
   if(e.ready){
     $('#chHead').textContent=`Challenge · ${CH[e.id].length} in ${e.n}`;
@@ -724,7 +738,7 @@ $('#go').onclick=()=>{
   $('#hard').checked=$('#hardH').checked;R.goal=CH[H.env].find(c=>c.id===H.ch)||CH[H.env][0];
   $('#home').classList.remove('on');startRun();
 };
-$('#lbOpen').onclick=()=>openLb(H.env,H.ch,curSession().id);
+$('#lbOpen').onclick=()=>openLb(H.env,'',curSession().id);
 $('#homeBtn').onclick=$('#homeS').onclick=showHome;
 
 /* ---------- Leaderboard dialog ---------- */
@@ -732,28 +746,34 @@ const L={env:'intellij',ch:'',sid:'',confirm:false};
 function openLb(env,ch,sid){Object.assign(L,{env,ch,sid,confirm:false});$('#lb').classList.add('on');renderLb()}
 function closeLb(){$('#lb').classList.remove('on');if($('#home').classList.contains('on'))renderHome()}
 function renderLb(){
-  const chs=CH[L.env];if(!chs.find(c=>c.id===L.ch))L.ch=chs[0]?chs[0].id:'';
+  const chs=CH[L.env],e=envOf(L.env);if(L.ch&&!chs.find(c=>c.id===L.ch))L.ch='';
   const s=sessions();if(L.sid&&!s.list.find(x=>x.id===L.sid))L.sid='';
-  $('#lbEnv').innerHTML=ENVS.map(e=>`<option value="${e.id}"${e.id===L.env?' selected':''}>${esc(e.n)}</option>`).join('');
-  $('#lbCh').innerHTML=chs.length?chs.map(c=>`<option value="${c.id}"${c.id===L.ch?' selected':''}>${esc(c.t)}</option>`).join(''):'<option>No challenges yet</option>';
+  $('#lbEnv').innerHTML=ENVS.map(x=>`<button class="btn${x.id===L.env?' on':''}" data-lbe="${x.id}" aria-pressed="${x.id===L.env}"><span class="eb" style="background:${x.g}">${x.b}</span>${esc(x.n)}</button>`).join('');
+  $('#lbCh').innerHTML=`<option value="">Overall: all ${chs.length} tasks</option>`+chs.map(c=>`<option value="${c.id}"${c.id===L.ch?' selected':''}>${esc(c.t)}</option>`).join('');
   $('#lbCh').disabled=!chs.length;
   $('#lbSc').innerHTML=s.list.slice().reverse().map(x=>`<option value="${x.id}"${x.id===L.sid?' selected':''}>${x.id===s.cur?'This session: ':''}${esc(x.name)}</option>`).join('')+`<option value=""${L.sid?'':' selected'}>All time on this device</option>`;
-  const rows=L.ch?board(L.env,L.ch,L.sid).slice(0,10):[],me=player();
-  $('#lbT').innerHTML=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th>Time</th><th>Clicks</th><th class="hide-xs">When</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${i?'':'top1'}${samePlayer(r.p,me)?' me':''}"><td class="rk">${i?i+1:'🏆'}</td><td>${esc(r.p)}</td><td class="m">${fmt(r.ms)}${r.pen?` <span class="muted" title="includes search penalty">+${r.pen/1000}s</span>`:''}</td><td class="m">${r.clicks} <span class="muted">/ ${(chs.find(c=>c.id===L.ch)||{r:[]}).r.length}</span></td><td class="muted hide-xs">${when(r.at)}</td></tr>`).join('')}</tbody></table>`
-    :`<div class="empty">${chs.length?'No runs yet. Be the first!':esc(envOf(L.env).n)+' is coming soon.'}</div>`;
-  const n=allRuns().filter(r=>!L.sid||r.sid===L.sid).length,scope=L.sid?`“${esc(s.list.find(x=>x.id===L.sid).name)}”`:'all sessions';
+  const me=player(),rk=i=>`<td class="rk">${i?i+1:'🏆'}</td>`,cls=(i,p)=>`${i?'':'top1'}${samePlayer(p,me)?' me':''}`;
+  let html='';
+  if(!chs.length)html=`<div class="empty">${esc(e.n)} is coming soon: its tasks and leaderboard arrive with the replica.</div>`;
+  else if(!L.ch){const rows=overall(L.env,L.sid).slice(0,10);
+    html=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th>Tasks</th><th>Total time</th><th class="hide-xs">Clicks / par</th></tr></thead><tbody>${rows.map((o,i)=>`<tr class="${cls(i,o.p)}">${rk(i)}<td>${esc(o.p)}</td><td class="m">${o.done} <span class="muted">/ ${chs.length}</span></td><td class="m">${fmt(o.ms)}</td><td class="m hide-xs">${o.clicks} <span class="muted">/ ${o.par}</span></td></tr>`).join('')}</tbody></table>`:''}
+  else{const rows=board(L.env,L.ch,L.sid).slice(0,10),par=chs.find(c=>c.id===L.ch).r.length;
+    html=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th>Time</th><th>Clicks</th><th class="hide-xs">When</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${cls(i,r.p)}">${rk(i)}<td>${esc(r.p)}</td><td class="m">${fmt(r.ms)}${r.pen?` <span class="muted" title="includes search penalty">+${r.pen/1000}s</span>`:''}</td><td class="m">${r.clicks} <span class="muted">/ ${par}</span></td><td class="muted hide-xs">${when(r.at)}</td></tr>`).join('')}</tbody></table>`:''}
+  $('#lbT').innerHTML=html||'<div class="empty">No runs yet. Be the first!</div>';
+  const n=lbScopeRuns().length,scope=`${esc(e.n)} runs from ${L.sid?`“${esc(s.list.find(x=>x.id===L.sid).name)}”`:'all sessions'}`;
   $('#lbF').innerHTML=L.confirm
-    ?`<span class="danger">Delete ${n} run${n===1?'':'s'} from ${scope}? This can't be undone.</span><span class="sp"></span><button class="pbtn" data-lb="no">Cancel</button><button class="pbtn del" data-lb="yes">Delete</button>`
-    :`<span class="muted hide-xs">Best run per player · top 10 · stored offline on this device</span><span class="sp"></span><button class="pbtn" data-lb="ask"${n?'':' disabled'}>${L.sid?'Clear session…':'Clear all…'}</button><button class="pbtn pri" data-lb="close">Close</button>`;
+    ?`<span class="danger">Delete ${n} ${scope}? This can't be undone.</span><span class="sp"></span><button class="pbtn" data-lb="no">Cancel</button><button class="pbtn del" data-lb="yes">Delete</button>`
+    :`<span class="muted hide-xs">${L.ch?'Best run per player':'Ranked by tasks solved, then total of best times'} · top 10 · offline</span><span class="sp"></span><button class="pbtn" data-lb="ask"${n?'':' disabled'}>Clear…</button><button class="pbtn pri" data-lb="close">Close</button>`;
 }
-$('#lbEnv').onchange=()=>{L.env=$('#lbEnv').value;L.ch='';L.confirm=false;renderLb()};
+const lbScopeRuns=()=>allRuns().filter(r=>r.env===L.env&&(!L.sid||r.sid===L.sid));
+$('#lbEnv').onclick=e=>{const b=e.target.closest('[data-lbe]');if(!b)return;L.env=b.dataset.lbe;L.ch='';L.confirm=false;renderLb()};
 $('#lbCh').onchange=()=>{L.ch=$('#lbCh').value;renderLb()};
 $('#lbSc').onchange=()=>{L.sid=$('#lbSc').value;L.confirm=false;renderLb()};
 $('#lbX').onclick=closeLb;
 $('#lb').addEventListener('pointerdown',e=>{if(e.target.id==='lb')closeLb()});
 $('#lbF').onclick=e=>{const a=e.target.closest('[data-lb]');if(!a)return;const k=a.dataset.lb;
   if(k==='close')closeLb();else if(k==='ask'){L.confirm=true;renderLb()}else if(k==='no'){L.confirm=false;renderLb()}
-  else if(k==='yes'){store.set(RK,allRuns().filter(r=>L.sid&&r.sid!==L.sid));L.confirm=false;renderLb();hud()}};
+  else if(k==='yes'){const del=new Set(lbScopeRuns());store.set(RK,allRuns().filter((r,i,a)=>!del.has(r)));L.confirm=false;renderLb();hud()}};
 
 applyState();hud();showHome();
 }
