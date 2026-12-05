@@ -760,7 +760,7 @@ function renderLb(){
   else{const rows=board(L.env,L.ch,L.sid).slice(0,10),par=chs.find(c=>c.id===L.ch).r.length;
     html=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th>Time</th><th>Clicks</th><th class="hide-xs">When</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${cls(i,r.p)}">${rk(i)}<td>${esc(r.p)}</td><td class="m">${fmt(r.ms)}${r.pen?` <span class="muted" title="includes search penalty">+${r.pen/1000}s</span>`:''}</td><td class="m">${r.clicks} <span class="muted">/ ${par}</span></td><td class="muted hide-xs">${when(r.at)}</td></tr>`).join('')}</tbody></table>`:''}
   $('#lbT').innerHTML=html||'<div class="empty">No runs yet. Be the first!</div>';
-  const n=lbScopeRuns().length,scope=`${esc(e.n)} runs from ${L.sid?`“${esc(s.list.find(x=>x.id===L.sid).name)}”`:'all sessions'}`;
+  const n=lbScopeRuns().length,scope=`${esc(e.n)} run${n===1?"":"s"} from ${L.sid?`“${esc(s.list.find(x=>x.id===L.sid).name)}”`:'all sessions'}`;
   $('#lbF').innerHTML=L.confirm
     ?`<span class="danger">Delete ${n} ${scope}? This can't be undone.</span><span class="sp"></span><button class="pbtn" data-lb="no">Cancel</button><button class="pbtn del" data-lb="yes">Delete</button>`
     :`<span class="muted hide-xs">${L.ch?'Best run per player':'Ranked by tasks solved, then total of best times'} · top 10 · offline</span><span class="sp"></span><button class="pbtn" data-lb="ask"${n?'':' disabled'}>Clear…</button><button class="pbtn pri" data-lb="close">Close</button>`;
