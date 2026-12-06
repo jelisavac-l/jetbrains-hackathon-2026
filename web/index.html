@@ -587,9 +587,36 @@ textarea.tcin{height:auto;padding:6px 8px;resize:vertical}
  .tcw{grid-template-columns:minmax(0,1fr)}.tcside{display:none}.tcpg{padding:12px 12px 40px}.tcset{grid-template-columns:minmax(0,1fr);gap:8px}
  .tclnav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--t-line);padding:0 0 4px}.tclnav button{white-space:nowrap;flex:none}.tcfld{grid-template-columns:1fr;gap:4px}.tcnav button{padding:0 8px}}
 @media(max-width:600px){.tcadm,.tcnav [data-go=changes]{display:none}}
+/* Landscape only: on touch devices held upright, a full-screen card asks to rotate (and, where the browser allows, locks landscape) */
+.rot{display:none;position:fixed;inset:0;z-index:9999;background:#111113;color:#DFE1E5;place-items:center;text-align:center;padding:32px;font-family:Inter,system-ui,sans-serif}
+.rot .rbox{display:grid;gap:16px;justify-items:center;max-width:320px}
+.rot svg{width:96px;height:96px;color:#3574F0;animation:rotHint 2.4s ease-in-out infinite}
+.rot h2{margin:0;font-size:24px;line-height:32px;font-weight:650;letter-spacing:-.02em}
+.rot p{margin:0;color:#868A91;font-size:15px;line-height:22px}
+.rot button{height:48px;padding:0 24px;border-radius:999px;border:0;background:#DFE1E5;color:#111113;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+@keyframes rotHint{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.rot svg{animation:none}}
+@media (orientation:portrait) and (pointer:coarse){.rot{display:grid}body{overflow:hidden}}
 </style>
 </head>
 <body>
+<div class="rot" id="rot" role="alertdialog" aria-modal="true" aria-labelledby="rotT"><div class="rbox">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+  <h2 id="rotT">Rotate your device</h2>
+  <p>IDE Speedrun is played in landscape. Turn your tablet or phone sideways to continue.</p>
+  <button id="rotGo" hidden>Play in landscape</button>
+</div></div>
+<script>
+/* Landscape is required. An installed app gets it from the manifest; in a browser tab, locking needs fullscreen
+   (Android Chrome), so the button enters fullscreen and locks. Safari cannot lock: the card stays until the device turns. */
+(()=>{const so=screen.orientation,can=!!(so&&so.lock&&document.documentElement.requestFullscreen);
+  const lock=()=>so&&so.lock?so.lock('landscape').catch(()=>{}):Promise.resolve();
+  lock();
+  const go=document.getElementById('rotGo');go.hidden=!can;
+  go.onclick=()=>document.documentElement.requestFullscreen({navigationUI:'hide'}).then(lock).catch(()=>{});
+  document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)lock()});
+})();
+</script>
 <div class="mbar" id="mbar"></div>
 <header class="top">
   <button class="btn" id="mm" title="Main Menu" aria-label="Main menu"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
