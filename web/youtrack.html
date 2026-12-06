@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
+html{touch-action:manipulation} /* no double-tap zoom while tapping fast on a tablet */
 /* YouTrack-like replica for the IDE Speedrun game: find a hidden setting,
    admin screen or Helpdesk flow before the clock runs out. Neutral "YT" branding. */
 :root{
@@ -2190,7 +2191,7 @@ if (new URLSearchParams(location.search).has('embed')) {
     const h = $('#hring'), tg = E.ring && E.r ? target() : null;
     if (!tg) { h.classList.remove('on'); return; }
     let b = tg.el.getBoundingClientRect(); const p = 4;
-    if (!tg.el.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))) { tg.el.scrollIntoView({ block:'nearest' }); document.scrollingElement.scrollTop = 0; b = tg.el.getBoundingClientRect(); } // (the page itself never scrolls) // scrolled away or covered: bring it in
+    if (!tg.el.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))) { tg.el.scrollIntoView({ block:'nearest' }); document.scrollingElement.scrollTop = 0; b = tg.el.getBoundingClientRect(); } // scrolled away or covered: bring it in (the page itself never scrolls)
     Object.assign(h.style, { left:b.left - p + 'px', top:b.top - p + 'px', width:b.width + 2 * p + 'px', height:b.height + 2 * p + 'px' });
     $('#hcap').textContent = say(E.r[tg.i]);
     h.classList.toggle('below', b.top < 40); h.classList.add('on');
@@ -2203,7 +2204,7 @@ if (new URLSearchParams(location.search).has('embed')) {
     $('#q').value = ''; P = { name:'issues' }; render(); E.sent = ''; report();
   }
   addEventListener('message', e => {
-    const m = e.data; if (!m || m.to !== 'yt') return;
+    const m = e.data; if (!m || m.to !== 'yt' || e.source !== parent) return; // only the game that embeds this page
     if (m.t === 'hello') hello();
     else if (m.t === 'reset') reset();
     else if (m.t === 'task') { E.r = m.r; E.lock = !!m.lock; E.ring = false; E.hstep = E.r ? start() : -1; ring(); }

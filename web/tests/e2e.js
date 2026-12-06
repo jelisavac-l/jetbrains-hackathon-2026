@@ -386,6 +386,18 @@
     await press('#lbX');
   });
 
+  await test('leaderboard Clear deletes the runs in scope and keeps the others', async () => {
+    const runs = () => JSON.parse(localStorage.getItem('ide-sr:runs') || '[]');
+    const others = runs().filter(r => r.env !== 'teamcity').length;
+    ok(runs().some(r => r.env === 'teamcity'), 'there are TeamCity runs to clear');
+    await press('#lbOpen'); await press('[data-lbe=teamcity]');
+    const sc = $('#lbSc'); sc.value = ''; sc.dispatchEvent(new Event('change')); // all sessions
+    await press('[data-lb=ask]'); await press('[data-lb=yes]');
+    eq(runs().filter(r => r.env === 'teamcity').length, 0, 'TeamCity runs are gone');
+    eq(runs().length, others, 'runs of other environments stay');
+    await press('#lbX');
+  });
+
   await test('IntelliJ still works (regression)', async () => {
     await startFromHome('intellij', 'single', 'IJ');
     ok(!document.body.classList.contains('env-web') && visible($('.top')), 'IDE layout is back');

@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IDE Speedrun</title>
+<!-- Add to Home screen on a tablet: opens full screen, without the browser bar -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1E1F22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Speedrun">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -24,7 +33,7 @@
 @media(pointer:coarse){:root{--tb:50px;--row:38px;--btn:40px}}
 body.compact{--tb:32px;--row:22px;--btn:24px}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation} /* no double-tap zoom while tapping fast on a tablet */
 body{margin:0;height:100dvh;display:grid;grid-template-rows:auto var(--tb) minmax(0,1fr) auto 26px;background:var(--win);color:var(--ink);font:var(--fs)/1.4 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button,select,input{font:inherit;color:inherit}
 svg{flex:none}
@@ -1821,14 +1830,13 @@ function check(){if(R.running&&R.goal.c(R.env==='teamcity'?tc:st)){if(blitz())bl
    One continuous game: the environment is fresh only at the start. A find does not reset anything: the next task
    shows and the player goes on from the current screen (only Zen/Presentation mode is left, so the HUD comes back).
    A task whose goal is already true in the current state is passed over.
-   No repeats: tasks this player already found in this session are left out. When none are left at the start,
-   repeats are allowed; when the last one is found mid-game, the Blitz ends early with "All found!".
-   Tasks come in random order; each find celebrates and jumps to the next task with a fresh IDE.
-   Skip is free (costs only time). Unlocking search takes 15 s off the clock. */
+   No repeats: tasks this nickname has already solved on this device (any session) are left out. When none are left
+   at the start, repeats are allowed; when the last one is found mid-game, the Blitz ends early with "All found!".
+   Tasks come in random order; each find celebrates, adds FIND_BONUS_MS and shows the next task on the same screen.
+   Skip is free (costs only time). Unlocking search takes 15 s off the clock, hints 5 s and 10 s. */
 const B={queue:[],finds:[],skips:0,skipped:new Set(),bonus:0,c0:0};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function clearUi(){closeMenus();['#set','#dm','#se','#bal'].forEach(s=>$(s).classList.remove('on'));document.body.classList.remove('hudOpen')}
-/* Tasks this player already found in this session in env: Single wins and Blitz finds (ids) */
 /* Tasks this nickname has already solved in env (Single wins and Blitz finds, on this device). A new game leaves them out;
    only when every task is solved do they come back. */
 function solvedBy(env){const me=player(),s=new Set();
@@ -1955,7 +1963,7 @@ function hintTarget(){
 function hring(el,cap){const h=$('#hring');
   if(!el){h.classList.remove('on');if(R.env==='youtrack'&&!R.running)ytPost({t:'task',r:null,lock:false});return}
   let b=el.getBoundingClientRect();const p=4;
-  if(!el.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))){el.scrollIntoView({block:'nearest'});document.scrollingElement.scrollTop=0;b=el.getBoundingClientRect()} // (the page itself never scrolls) // scrolled away or covered: bring it in
+  if(!el.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))){el.scrollIntoView({block:'nearest'});document.scrollingElement.scrollTop=0;b=el.getBoundingClientRect()} // scrolled away or covered: bring it in (the page itself never scrolls)
   Object.assign(h.style,{left:b.left-p+'px',top:b.top-p+'px',width:b.width+2*p+'px',height:b.height+2*p+'px'});
   $('#hcap').textContent=cap||'';h.classList.toggle('below',b.top<40);h.classList.add('on')}
 function hintFollow(){
@@ -1987,8 +1995,8 @@ function hintTick(){const t=performance.now();
 function skipTask(){
   if(!R.running)return;
   if(blitz()){B.skips++;B.skipped.add(R.goal.id);toast('Skipped: '+R.goal.t);nextBlitzTask();return}
-  const pool=CH[R.env],me=player(),i=pool.indexOf(R.goal),order=[...pool.slice(i+1),...pool.slice(0,i)];
-  R.goal=nextOpen(R.goal)||order[0]||R.goal;toast('Skipped. Next: '+R.goal.t);startRun();
+  const pool=CH[R.env],i=pool.indexOf(R.goal);
+  R.goal=nextOpen(R.goal)||pool[(i+1)%pool.length]||R.goal;toast('Skipped. Next: '+R.goal.t);startRun();
 }
 $('#hintB').onclick=$('#hintS').onclick=useHint;
 setInterval(()=>{if(R.running){hintTick();paintClock()}},500); // rAF pauses in background tabs: the clock, the Blitz end, the nudge and the ring should not
@@ -2272,7 +2280,8 @@ function renderLb(){
     ?`<span class="danger">Delete ${n} ${scope}? This can't be undone.</span><span class="sp"></span><button class="pbtn" data-lb="no">Cancel</button><button class="pbtn del" data-lb="yes">Delete</button>`
     :`<span class="muted hide-xs">${L.ch==='__blitz'?`Points of each player's latest ${bsec()} s Blitz`:L.ch==='__hist'?'Every game you played here, newest first':L.ch?"Points of each player's latest run":"Sum of each player's latest points per task"} · a find: 100 + clicks + speed − hints · offline</span><span class="sp"></span><button class="pbtn" data-lb="ask"${n?'':' disabled'}>Clear…</button><button class="pbtn pri" data-lb="close">Close</button>`;
 }
-const lbScopeRuns=()=>allRuns().filter(r=>r.env===L.env&&(!L.sid||r.sid===L.sid));
+const inLbScope=r=>r.env===L.env&&(!L.sid||r.sid===L.sid);
+const lbScopeRuns=()=>allRuns().filter(inLbScope);
 $('#lbEnv').onclick=e=>{const b=e.target.closest('[data-lbe]');if(!b)return;L.env=b.dataset.lbe;L.ch='';L.confirm=false;renderLb()};
 $('#lbCh').onchange=()=>{L.ch=$('#lbCh').value;renderLb()};
 $('#lbSc').onchange=()=>{L.sid=$('#lbSc').value;L.confirm=false;renderLb()};
@@ -2280,7 +2289,7 @@ $('#lbX').onclick=closeLb;
 $('#lb').addEventListener('pointerdown',e=>{if(e.target.id==='lb')closeLb()});
 $('#lbF').onclick=e=>{const a=e.target.closest('[data-lb]');if(!a)return;const k=a.dataset.lb;
   if(k==='close')closeLb();else if(k==='ask'){L.confirm=true;renderLb()}else if(k==='no'){L.confirm=false;renderLb()}
-  else if(k==='yes'){const del=new Set(lbScopeRuns());store.set(RK,allRuns().filter((r,i,a)=>!del.has(r)));L.confirm=false;renderLb();hud()}};
+  else if(k==='yes'){store.set(RK,allRuns().filter(r=>!inLbScope(r)));/* by scope, not identity: allRuns() parses fresh objects */L.confirm=false;renderLb();hud()}};
 
 
 /* ---------- Mascot: walks on the Speedrun panel, gets impatient when time runs short, cheers when a run is found, sobs at a wrong step, celebrates a finished game ---------- */

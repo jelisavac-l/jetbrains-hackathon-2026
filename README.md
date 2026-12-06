@@ -36,6 +36,8 @@ plugin/                                IntelliJ Platform plugin (Gradle, Java)
 
 ## Playing the web game
 
+**Play it online: <https://speedrun.25052001.xyz>** (on a tablet, use *Add to Home screen* to run it full screen).
+
 Open [`web/index.html`](web/index.html) in any modern browser. There is no build step and no server required — the file is fully self-contained apart from Google Fonts.
 
 It contains a close replica of an IntelliJ-style UI:

@@ -1,0 +1,17 @@
+// Hosting of the web game (web/) on Cloudflare: https://speedrun.25052001.xyz
+// Deploy from the repo root:  npx wrangler@4 deploy   (log in once with: npx wrangler@4 login)
+// Static files only (no Worker code). web/.assetsignore keeps the tests out of the upload.
+{
+  "name": "ide-speedrun",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "web",
+    // serve youtrack.html as is: the default would redirect it to /youtrack and drop the ?embed iframe URL
+    "html_handling": "none",
+    // "/" (and any unknown path) gets index.html
+    "not_found_handling": "single-page-application"
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "speedrun.25052001.xyz", "custom_domain": true }]
+}

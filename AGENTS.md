@@ -28,6 +28,10 @@ There are two deliverables, and both use one challenge format:
 
 ## Web game (`web/index.html`)
 
+Live at <https://speedrun.25052001.xyz> (Cloudflare, static files from `web/`; `wrangler.jsonc` in the repo root).
+Redeploy after a change: `npx wrangler@4 deploy` from the repo root (`npx wrangler@4 login` once). `web/.assetsignore` keeps
+`web/tests` out of the upload. Tests: `node web/tests/run-tests.mjs` (headless Edge/Chrome, 31 tests).
+
 Open the file in a browser. It is fully offline apart from Google Fonts. Everything lives in one `<script>`
 block, in this order:
 
