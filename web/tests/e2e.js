@@ -137,6 +137,20 @@
     ok(!/Planned for|not playable|Coming soon/.test($('#home').textContent), 'no "planned" list or "coming soon"');
   });
 
+  await test('Random environment card picks one of the three at Start', async () => {
+    const seen = new Set();
+    for (let i = 0; i < 12 && seen.size < 3; i++) {
+      await startFromHome('random', 'single', 'Rnd');
+      const b = document.body.classList;
+      const env = b.contains('env-tc') ? 'teamcity' : b.contains('env-yt') ? 'youtrack' : 'intellij';
+      ok(!$('#home').classList.contains('on'), 'the game started');
+      seen.add(env);
+    }
+    ok(seen.size >= 2, 'random start reached more than one environment: ' + [...seen].join(', '));
+    await press('#homeBtn'); await press('#steps [data-step="3"]');
+    ok($('[data-env=random]').classList.contains('on'), 'Random stays selected after a game');
+  });
+
   await test('no task is already solved when it starts (all environments)', async () => {
     for (const env of ['intellij', 'teamcity', 'youtrack']) {
       await startFromHome(env, 'single', 'Fresh-' + env);
