@@ -290,7 +290,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--accent)}
 .kb-tree-article span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kb-tree-article:hover{background:#2b2d32}
 .kb-tree-article.on{background:#334a7a;color:#fff}
-.kb-workspace{display:grid;grid-template-columns:minmax(0,1fr) 220px;min-height:0;overflow:hidden}
+.kb-workspace{display:grid;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden} /* one row as tall as the page, so .kb-reader scrolls (the comments were cut off) */
 .kb-reader{overflow:auto;padding:20px 30px 60px;min-width:0}
 .kb-reader-content{max-width:930px}
 .kb-meta{display:flex;align-items:center;gap:5px;margin:0 0 14px;color:#a0a9b4;font-size:12px}
@@ -532,6 +532,24 @@ body.kb-mode #hud{display:none}
   .row{grid-template-columns:140px minmax(0,1fr) 96px 76px}
   .row .prio,.row .state,.row .est,.row .who{display:none}
 }
+/* Embedded in the IDE Speedrun game (index.html, ?embed): the game has the timer, the tasks and the HUD */
+body.embed{grid-template-rows:48px minmax(0,1fr)}body.embed.kb-mode{grid-template-rows:minmax(0,1fr)} /* the knowledge base hides the header */
+body.embed .hud,body.embed .mbhud,body.embed .status,body.embed .xlink{display:none!important}
+body.embed .shell{grid-template-columns:200px minmax(0,1fr)}
+body.embed .shell.nav-collapsed{grid-template-columns:60px minmax(0,1fr)}
+body.embed.kb-mode .shell{grid-template-columns:200px minmax(0,1fr)}
+body.embed #view{padding-bottom:22px}
+/* hint ring, same look as in index.html */
+.hring{position:fixed;z-index:90;pointer-events:none;border:3px solid #F2C55C;border-radius:8px;box-shadow:0 0 0 4px rgba(242,197,92,.35),0 0 18px rgba(242,197,92,.6);display:none;animation:hring .8s ease-in-out infinite alternate}
+.hring.on{display:block}
+.hring .hcap{position:absolute;left:-3px;bottom:calc(100% + 6px);white-space:nowrap;background:#F2C55C;color:#1E1F22;font:600 12px/1 Inter,system-ui,sans-serif;padding:5px 8px;border-radius:6px}
+.hring.below .hcap{bottom:auto;top:calc(100% + 6px)}
+@keyframes hring{to{box-shadow:0 0 0 9px rgba(242,197,92,.1),0 0 26px rgba(242,197,92,.35)}}
+@media(prefers-reduced-motion:reduce){.hring{animation:none}}
+.pick-list{display:grid;gap:4px}
+.pick-list .priority-option{height:auto;min-height:44px;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:6px 10px}
+.pick-list .priority-option.on{border-color:var(--acc,#4B5EE4);background:var(--hov)}
+.pick-list .priority-option small{color:var(--mut)}
 @media(max-width:520px){
   .row{grid-template-columns:50px minmax(0,1fr)}
   .row .prio{display:none}
@@ -596,6 +614,7 @@ body.kb-mode #hud{display:none}
   <button class="mi" data-nav="profile">Profile <span class="muted">· your account</span></button>
   <div class="msep"></div>
   <div class="mlabel">Appearance</div>
+  <button class="mi" data-act="themeLight">Light <span class="ck" id="ckLight"></span></button>
   <button class="mi" data-act="themeDark">Dark <span class="ck" id="ckDark">✓</span></button>
   <button class="mi" data-act="themeSystem">Sync with OS <span class="ck" id="ckSys"></span></button>
   <div class="msep"></div>
@@ -628,6 +647,7 @@ body.kb-mode #hud{display:none}
 
 <div class="bal" id="bal" role="status"></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="hring" id="hring" aria-hidden="true"><span class="hcap" id="hcap"></span></div>
 
 <script>
 {
@@ -642,43 +662,56 @@ const store = {
 /* ---------------------------------------------------------------- challenge data */
 
 const GO = [
-  { id:'est', t:'Add an estimation to a task', r:['Issues','WR-1','Estimation','4h'],
+  /* Route steps are the labels on screen. "type …" means typing into a field, "pick …" choosing a value in a drop-down. */
+  { id:'est', t:'Add an estimation to WR-1', r:['WR-1','pick 4h'],
     f:'Estimation is a custom field. Add it to the issue-list columns to compare estimates across a sprint.',
-    c:s => s.issues.some(i => i.estimation) },
-  { id:'prio', t:'Create a new priority value', r:['Projects','Wiki Run','Fields','Priority','Add value'],
+    c:s => !!(s.issues.find(i => i.id === 'WR-1') || {}).estimation },
+  { id:'prio', t:'Create a new priority value', r:['Projects','Wiki Run','Fields','type a value','Add value'],
     f:'Priority is a per-project custom field. New values appear instantly on every issue in that project.',
     c:s => s.priorityValues.length > 3 },
-  { id:'helpdesk', t:'Create a Helpdesk project named “Helpdesk” (HD)', r:['Projects','New project','Helpdesk','Name','Key','Create'],
+  { id:'helpdesk', t:'Create a Helpdesk project named “Helpdesk” (HD)', r:['Projects','New project','Helpdesk','type Helpdesk','Create project'],
     f:'A Helpdesk project turns reporter requests into issues and gives reporters a support portal instead of the full tracker.',
     c:s => s.projects.some(p => p.type === 'Helpdesk' && p.name.toLowerCase() === 'helpdesk' && p.key === 'HD') },
-  { id:'kb', t:'Comment on a knowledge base article', r:['Knowledge Base','Getting started','Add comment','Submit'],
+  { id:'kb', t:'Comment on a knowledge base article', r:['Knowledge Base','type a comment','Add comment'],
     f:'Knowledge base articles can be linked from issues and projects; comments stay in the article activity stream.',
     c:s => s.articles.some(a => a.comments.length > 0) },
-  { id:'issue', t:'Create a new issue', r:['Create issue','Summary','Create'],
+  { id:'issue', t:'Create a new issue', r:['Create issue','type a summary','Create'],
     f:'Press C anywhere in YouTrack to open the new-issue dialog without leaving the page you are on.',
     c:s => s.issues.some(i => i.created) },
   { id:'status', t:'Disable “Show my status”', r:['Avatar','Profile','Show my status','Save'],
     f:'“Show my status” controls whether teammates see you as online. It is a profile setting, not a project permission.',
     c:s => !s.showStatus },
-  { id:'role', t:'Create a new role', r:['Administration','Roles','New role','Name','Create'],
+  { id:'role', t:'Create a new role', r:['Administration','New role','type a name','Create'],
     f:'Roles bundle permissions and are assigned per project. A role with no permissions is harmless but useless.',
     c:s => s.roles.some(r => r.created) },
-  { id:'user', t:'Change your username', r:['Avatar','Profile','Username','Save'],
+  { id:'user', t:'Change your username', r:['Avatar','Profile','type a new username','Save'],
     f:'@mentions use the username. YouTrack keeps existing mentions working after a rename.',
     c:s => s.username.trim() !== 'alex' && s.username.trim() !== '' },
-  { id:'theme', t:'Switch YouTrack to the dark theme', r:['Avatar','Theme','Dark'],
+  { id:'theme', t:'Switch YouTrack to the dark theme', r:['Avatar','Dark'],
     f:'Appearance lives in your profile, so every teammate can pick their own theme.',
     c:s => s.theme === 'dark' },
-  { id:'board', t:'Create a Kanban board', r:['Agile Boards','New board','Kanban','Create'],
+  { id:'board', t:'Create a Kanban board', r:['Agile Boards','New board','Create'],
     f:'An agile board is a saved search plus columns mapped to state values. Kanban boards skip the sprint layer.',
     c:s => s.boards.length > 0 },
   { id:'time', t:'Enable time tracking for Wiki Run', r:['Projects','Wiki Run','Settings','Enable time tracking'],
     f:'Time tracking is per project. Turn it on before estimates and spent time show up in reports.',
     c:s => { const p = s.projects.find(x => x.key === 'WR'); return !!(p && p.timeTracking); } },
-  { id:'comment', t:'Comment on an issue', r:['Issues','WR-1','Add comment','Submit'],
+  { id:'comment', t:'Comment on an issue', r:['WR-1','type a comment','Add comment'],
     f:'Comments support @mentions and show up in the issue activity stream, so decisions stay next to the work.',
-    c:s => s.issues.some(i => i.comments.length > 0) }
+    c:s => s.issues.some(i => i.comments.length > 0) },
+  { id:'tfa', t:'Turn on two-factor authentication', r:['Avatar','Profile','Enable 2FA','Confirm'],
+    f:'With 2FA, signing in needs a code from an authenticator app as well as the password.',
+    c:s => !!s.twoFactor },
+  { id:'sp', t:'Add a “Story points” field to Wiki Run', r:['Projects','Wiki Run','Fields','Add field','Story points','Add'],
+    f:'Custom fields are shared between projects: Story points added here can be reused by any other project.',
+    c:s => s.fields.includes('Story points') },
+  { id:'wf', t:'Attach the Auto-assign workflow to Wiki Run', r:['Projects','Wiki Run','Workflows','Attach module','Auto-assign','Attach'],
+    f:'Workflows are JavaScript modules. Auto-assign sets the assignee from the subsystem as soon as an issue is created.',
+    c:s => s.workflows.includes('Auto-assign') }
 ];
+const FIELD_TEMPLATES = [['Story points','Estimate effort in points'],['Due Date','A date the issue should be done by'],['Sprint','The sprint the issue belongs to'],['Severity','How bad a bug is'],['Fix versions','Releases that contain the fix']];
+const WORKFLOW_MODULES = [['Auto-assign','Sets the assignee from the subsystem'],['Due date reminders','Notifies the assignee before the due date'],['Duplicates','Closes duplicates and links them'],['Time tracking','Logs spent time from state changes'],['Dependencies','Blocks issues until their dependencies are done']];
+let picked = null; // the item chosen in an Add field / Attach module dialog
 
 /* ---------------------------------------------------------------- state */
 
@@ -686,11 +719,14 @@ const DEF = () => ({
   theme:'dark',
   username:'alex',
   showStatus:true,
+  twoFactor:false,
+  fields:['Priority','State','Assignee','Estimation'],
+  workflows:['Default workflow'],
   priorityValues:['High','Normal','Low'],
   projects:[
-    { key:'WR', name:'Wiki Run', type:'YouTrack', desc:'The demo project behind the wiki speedrun.', timeTracking:false, hidden:true },
+    { key:'WR', name:'Wiki Run', type:'YouTrack', desc:'The demo project behind the wiki speedrun.', timeTracking:false },
     { key:'DEM', name:'Demo project', type:'YouTrack', desc:'Sample project for demo purposes.', timeTracking:false, favorite:true },
-    { key:'HD', name:'Helpdesk', type:'Helpdesk', desc:'Support requests and customer service.', timeTracking:false, favorite:true }
+    { key:'SUP', name:'Customer Support', type:'Helpdesk', desc:'Support requests and customer service.', timeTracking:false, favorite:true }
   ],
   issues:[
     { id:'DEMO-1', project:'DEM', summary:'Launch YouTrack', priority:'Show-stopper', state:'Done', assignee:'alex', estimation:'2h', comments:[], tags:['demo'], created:false },
@@ -815,6 +851,7 @@ function renderChrome(){
   document.documentElement.dataset.theme = st.theme;
   $('#avatarBtn').textContent = initial(st.username);
   $('#ckDark').textContent = st.theme === 'dark' ? '✓' : '';
+  $('#ckLight').textContent = st.theme === 'light' ? '✓' : '';
   $('#ckSys').textContent = st.theme === 'system' ? '✓' : '';
   $('#statusText').textContent = `YouTrack · ${st.projects.length} projects · ${st.issues.length} issues · signed in as ${st.username}`;
 }
@@ -967,8 +1004,18 @@ function viewProject(){
   const tab = P.tab || 'overview';
   const tabBtn = (id, label) => `<button class="tab${tab === id ? ' on' : ''}" data-tab="${id}">${label}</button>`;
   let body;
-  if (tab === 'fields') {
+  if (tab === 'workflows') {
     body = `<div class="card">
+        <div class="card-head"><h3>Workflows</h3><span class="sp"></span><button class="btn pri" data-act="attachModule">Attach module</button></div>
+        <p class="muted">Workflow modules automate ${esc(p.name)}: they react to issue changes and run on a schedule.</p>
+        ${st.workflows.map(w => `<div class="line"><b>${esc(w)}</b><span class="sp"></span><span class="pill ok">attached</span></div>`).join('')}
+      </div>`;
+  } else if (tab === 'fields') {
+    body = `<div class="card">
+        <div class="card-head"><h3>Custom fields</h3><span class="sp"></span><button class="btn pri" data-act="addField">Add field</button></div>
+        ${st.fields.map(f => `<div class="line"><b>${esc(f)}</b><span class="sp"></span><span class="muted">${f === 'Story points' ? 'integer' : 'enum'}</span></div>`).join('')}
+      </div>
+      <div class="card">
         <h3>Priority</h3>
         <p class="muted">Values available for the Priority field in ${esc(p.name)}.</p>
         <div class="chips">${st.priorityValues.map(v => `<span class="chip ${prioClass(v)}">${esc(v)}</span>`).join('')}</div>
@@ -993,7 +1040,7 @@ function viewProject(){
   return `<button class="back" data-nav="projects">‹ Projects</button>
     ${breadcrumb(['Projects', p.name])}
     <div class="page-head"><span class="kb">${esc(p.key)}</span><h1>${esc(p.name)}</h1><span class="pill">${esc(p.type)}</span></div>
-    <div class="tabs">${tabBtn('overview','Overview')}${tabBtn('fields','Fields')}${tabBtn('settings','Settings')}</div>
+    <div class="tabs">${tabBtn('overview','Overview')}${tabBtn('fields','Fields')}${tabBtn('workflows','Workflows')}${tabBtn('settings','Settings')}</div>
     ${body}`;
 }
 
@@ -1202,6 +1249,11 @@ function viewProfile(){
       <label>VCS usernames<textarea id="vcs" rows="2" style="min-height:0">${esc('admin\nmv25500p@student.etf.bg.ac.rs')}</textarea></label>
       <div class="muted" style="font-size:11px;margin-top:6px">Adding personal identifiers from integrated version control systems (VCS) lets YouTrack add links to issues referenced in code commits.</div>
       <div class="inline end"><button class="btn pri" data-act="saveProfile">Save changes</button></div>
+    </div>
+    <div class="card profile-card">
+      <div class="card-head"><h3>Account security</h3></div>
+      <div class="line"><b>Two-factor authentication</b><span class="sp"></span>${st.twoFactor ? '<span class="pill ok">On</span>' : '<button class="btn" data-act="enable2fa">Enable 2FA</button>'}</div>
+      <p class="muted">Sign in with a code from an authenticator app as well as your password.</p>
     </div>`;
 }
 
@@ -1550,6 +1602,14 @@ function openProjectMenu(key){
     `<span class="sp"></span><button class="btn" data-act="closeModal">Close</button>`);
 }
 
+/* A dialog that lists items to choose from; the OK button works once one is picked (Add field, Attach module) */
+function openPicker(title, items, okAct, okLabel){
+  openModal(title,
+    `<div class="pick-list">${items.map(([n, d]) => `<button type="button" class="priority-option${n === picked ? ' on' : ''}" data-act="pick" data-v="${esc(n)}" data-r="${esc(n)}" aria-pressed="${n === picked}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('')}</div>`,
+    `<span class="sp"></span><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="${okAct}"${picked ? '' : ' disabled'}>${okLabel}</button>`);
+  openPicker.last = [title, items, okAct, okLabel];
+}
+
 function openNewRole(){
   openModal('New role',
     `<label class="field">Role name<input id="f-role" placeholder="e.g. Release Manager"></label>`,
@@ -1823,9 +1883,21 @@ function doAct(a, el){
       toast('Profile saved');
       break;
     }
+    case 'enable2fa':
+      openModal('Enable two-factor authentication',
+        `<p>Scan the QR code with an authenticator app, then confirm. The app shows a new 6-digit code every 30 seconds.</p><div class="kb mono" style="display:inline-block;padding:18px 22px;font-size:20px;letter-spacing:4px">▚▞▚▞▚</div>`,
+        `<span class="sp"></span><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="confirm2fa">Confirm</button>`);
+      break;
+    case 'confirm2fa': st.twoFactor = true; closeModal(); render(); check(); toast('Two-factor authentication is on'); break;
+    case 'addField': picked = null; openPicker('Add field', FIELD_TEMPLATES.filter(([n]) => !st.fields.includes(n)), 'createField', 'Add'); break;
+    case 'attachModule': picked = null; openPicker('Attach workflow module', WORKFLOW_MODULES.filter(([n]) => !st.workflows.includes(n)), 'attachWorkflow', 'Attach'); break;
+    case 'pick': picked = el.dataset.v; openPicker(...openPicker.last); break;
+    case 'createField': if (picked) { st.fields.push(picked); closeModal(); render(); check(); toast(picked + ' field added'); } break;
+    case 'attachWorkflow': if (picked) { st.workflows.push(picked); closeModal(); render(); check(); toast(picked + ' attached'); } break;
+    case 'themeLight':
     case 'themeDark':
     case 'themeSystem':
-      st.theme = a === 'themeSystem' ? 'system' : 'dark';
+      st.theme = a === 'themeSystem' ? 'system' : a === 'themeLight' ? 'light' : 'dark';
       closeMenu(); closeAppear();
       render();
       check();
@@ -2053,6 +2125,104 @@ document.addEventListener('pointerdown', e => {
     $('#clicksS').textContent = R.clicks;
   }
 }, true);
+
+/* ---------------------------------------------------------------- embedded in the game (index.html#youtrack)
+   index.html shows this page in an iframe (youtrack.html?embed) and runs the game itself: timer, clicks, Blitz,
+   leaderboard and hints. The two talk through postMessage:
+     game → here  {to:'yt', t:'hello'}               send the hello again (the game may have missed the first one)
+                  {to:'yt', t:'reset'}               fresh state (light theme, so the dark-theme task means something)
+                  {to:'yt', t:'task', r, lock}        the current route (null when no run) and whether search is locked
+                  {to:'yt', t:'ring', on}             hint level 2: ring the next step of the route on screen
+     here → game  {from:'yt', t:'hello', goals}       the tasks (id, title, route, fact)
+                  {from:'yt', t:'state', done}        ids of the tasks whose goal is true now
+                  {from:'yt', t:'click', on}          a counted click, and whether it was a step of the route
+                  {from:'yt', t:'search'}             Enter in the locked search box
+   stepName / stepScore / the ring mirror the same functions in index.html. */
+if (new URLSearchParams(location.search).has('embed')) {
+  document.body.classList.add('embed');
+  const E = { r:null, hstep:-1, ring:false, lock:false, sent:'' };
+  const post = m => parent.postMessage({ from:'yt', ...m }, '*');
+  const CAND = 'button,a,select,input,textarea,label,[data-nav],[data-issue],[data-project],[data-article],[data-tab],.row,.mi';
+  const stepName = s => String(s).toLowerCase().replace(/\s+/g, ' ').replace(/[….]+$/, '').trim();
+  /* "type 30" wants a number field; "type a comment" a text field, best one whose label or placeholder names it (the search box never) */
+  function typeScore(el, x){
+    if (/^type \d+$/.test(x)) return el.matches('input[type=number]') ? 2 : 0;
+    if (!el.matches('textarea,input:not([type]),input[type=text]') || el.id === 'q') return 0;
+    const lab = `${el.closest('label')?.textContent || ''} ${el.placeholder || ''} ${el.getAttribute('aria-label') || ''}`.toLowerCase();
+    return x.slice(5).split(' ').some(w => w.length > 3 && lab.includes(w)) ? 2 : 1;
+  }
+  function stepScore(el, step){
+    const x = stepName(step);
+    if (x === 'avatar') return el.closest('#avatarBtn') ? 2 : 0;
+    if (x.startsWith('type ')) return typeScore(el, x);
+    if (x.startsWith('pick ')) return el.matches('select') && [...el.options].some(o => stepName(o.textContent) === x.slice(5)) ? 2 : 0;
+    const box = el.matches('input[type=checkbox],input[type=radio],select') ? el.closest('label') || el : el;
+    const own = box.matches('label') ? [...box.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ') : '';
+    const t = stepName(box.dataset && box.dataset.r || own.trim() || box.innerText || box.getAttribute('aria-label') || box.title || '');
+    if (!t) return 0;
+    return x === t ? 2 : x.length > 3 && t.includes(x) ? 1 : 0;
+  }
+  const visible = el => !el.disabled && el.getClientRects().length > 0;
+  const layer = () => $('#modal').classList.contains('on') ? $('#modal') : null;
+  const menus = '#avmenu.on,#createMenu.on,#appearm.on';
+  const candidates = () => { const top = layer(); return [...document.querySelectorAll(CAND)].filter(el => visible(el) && !el.closest('.hring') && (!top || top.contains(el) || el.closest(menus))); };
+  function seen(el){ // the furthest step (up to hstep+1) a click matches
+    if (!E.r) return false;
+    for (let i = Math.min(E.r.length - 1, E.hstep + 1); i >= 0; i--) if (stepScore(el, E.r[i])) { E.hstep = Math.max(E.hstep, i); return true; }
+    return false;
+  }
+  function start(){ // a task can start mid-route: begin from the furthest step already on screen (generic labels ignored)
+    const c = candidates();
+    for (let i = E.r.length - 1; i > 0; i--) if (!/^(save|create|add|ok|confirm|attach|type .*)$/.test(stepName(E.r[i])) && c.some(el => stepScore(el, E.r[i]) === 2)) return i - 1;
+    return -1;
+  }
+  function target(){
+    const c = candidates();
+    for (let i = Math.min(E.r.length - 1, E.hstep + 1); i >= 0; i--) {
+      let best = null, bs = 0;
+      for (const el of c) { const s = stepScore(el, E.r[i]); if (s > bs) { bs = s; best = el; if (s === 2) break; } }
+      if (best) return { el:best, i };
+    }
+    return null;
+  }
+  const say = s => { const x = stepName(s); return x.startsWith('type ') ? 'Type ' + s.slice(5) : x.startsWith('pick ') ? 'Pick ' + s.slice(5) : x === 'avatar' ? 'Open your avatar menu' : `Click “${s}”`; };
+  function ring(){
+    const h = $('#hring'), tg = E.ring && E.r ? target() : null;
+    if (!tg) { h.classList.remove('on'); return; }
+    let b = tg.el.getBoundingClientRect(); const p = 4;
+    if (!tg.el.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))) { tg.el.scrollIntoView({ block:'nearest' }); document.scrollingElement.scrollTop = 0; b = tg.el.getBoundingClientRect(); } // (the page itself never scrolls) // scrolled away or covered: bring it in
+    Object.assign(h.style, { left:b.left - p + 'px', top:b.top - p + 'px', width:b.width + 2 * p + 'px', height:b.height + 2 * p + 'px' });
+    $('#hcap').textContent = say(E.r[tg.i]);
+    h.classList.toggle('below', b.top < 40); h.classList.add('on');
+  }
+  const done = () => GO.filter(g => { try { return g.c(st); } catch { return false; } }).map(g => g.id);
+  function report(){ const d = done(), k = d.join(); if (k !== E.sent) { E.sent = k; post({ t:'state', done:d }); } }
+  function reset(){
+    closeModal(); closeMenu(); closeCreate(); closeAppear(); $('#bal').classList.remove('on');
+    st = DEF(); st.theme = 'light'; S = { query:'' }; projectFilter = ''; kbQuery = ''; projectTemplateId = null; projectKeyEdited = false; picked = null;
+    $('#q').value = ''; P = { name:'issues' }; render(); E.sent = ''; report();
+  }
+  addEventListener('message', e => {
+    const m = e.data; if (!m || m.to !== 'yt') return;
+    if (m.t === 'hello') hello();
+    else if (m.t === 'reset') reset();
+    else if (m.t === 'task') { E.r = m.r; E.lock = !!m.lock; E.ring = false; E.hstep = E.r ? start() : -1; ring(); }
+    else if (m.t === 'ring') { E.ring = !!m.on; ring(); }
+    else if (m.t === 'lock') E.lock = !!m.on;
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!E.r) return;
+    const el = e.target.closest(CAND);
+    if (el) post({ t:'click', on:seen(el) });
+  }, true);
+  $('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && E.lock) { e.stopImmediatePropagation(); e.preventDefault(); post({ t:'search' }); } }, true);
+  for (const ev of ['click', 'change', 'input', 'keyup']) document.addEventListener(ev, () => setTimeout(() => { report(); ring(); }, 0));
+  setInterval(() => { report(); if (E.ring) ring(); }, 400);
+  addEventListener('resize', ring);
+  const hello = () => post({ t:'hello', goals:GO.map(({ id, t, r, f }) => ({ id, t, r, f })) });
+  reset();
+  hello();
+}
 
 /* ---------------------------------------------------------------- boot */
 

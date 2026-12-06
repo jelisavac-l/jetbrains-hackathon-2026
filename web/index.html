@@ -76,14 +76,52 @@ body.sepmenu .mbar{display:flex}
 .meter{display:flex;gap:16px;font:600 22px/1 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
 .meter small{display:block;font:500 11px/1.4 Inter,sans-serif;color:var(--mut);margin-top:3px}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
+.pbtn[hidden]{display:none}.pbtn:disabled{opacity:.5;cursor:default}
+/* Hint and Skip: big, right under the target */
+.helpb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.helpb .pbtn{height:44px;justify-content:center;font-size:15px;font-weight:600}
+.pbtn small{font-weight:500;color:var(--mut);font-size:12px}
+.hb.nudge{border-color:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 40%,transparent);animation:nudge .9s ease-in-out infinite alternate}
+@keyframes nudge{to{box-shadow:0 0 0 7px color-mix(in srgb,var(--warn) 8%,transparent)}}
+.hintT{font-size:13px;line-height:1.4;background:color-mix(in srgb,var(--warn) 16%,transparent);border-radius:6px;padding:6px 10px}
+.hintT[hidden]{display:none}
+.hring{position:fixed;z-index:44;pointer-events:none;border:3px solid #F2C55C;border-radius:8px;box-shadow:0 0 0 4px rgba(242,197,92,.35),0 0 18px rgba(242,197,92,.6);display:none;animation:hring .8s ease-in-out infinite alternate}
+.hring.on{display:block}
+.hring .hcap{position:absolute;left:-3px;bottom:calc(100% + 6px);white-space:nowrap;background:#F2C55C;color:#1E1F22;font:600 12px/1 Inter,system-ui,sans-serif;padding:5px 8px;border-radius:6px}
+.hring.below .hcap{bottom:auto;top:calc(100% + 6px)}
+@keyframes hring{to{box-shadow:0 0 0 9px rgba(242,197,92,.1),0 0 26px rgba(242,197,92,.35)}}
+@media(prefers-reduced-motion:reduce){.hring,.hb.nudge{animation:none}}
 .pbtn{height:36px;padding:0 14px;border-radius:7px;border:1px solid var(--line2);background:var(--ed);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px}
 .pbtn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .pbtn[disabled]{opacity:.45;cursor:default}
 .glist{overflow:auto;padding:6px 0 12px;flex:1}
 .gi{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:calc(var(--row) + 8px);padding:4px 14px;border:0;background:none;text-align:left;cursor:pointer}
+.gi:disabled{cursor:default;color:var(--mut)}
 .gi:hover{background:var(--hov)}.gi.on{background:var(--sel)}
 .gi .b{color:var(--mut);font:11px 'JetBrains Mono',monospace}
 .gi .d{color:var(--ok);font-weight:600}
+/* task states, live: s-now (the current task), s-found (found in this game), s-done (solved before), s-skip (skipped), s-open */
+.gi{position:relative}
+.gi.s-now{background:var(--sel);font-weight:600}
+.gi.s-now::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
+.gi.s-now .d{color:var(--acc)}
+.gi .now{font-style:normal;font-size:11px;font-weight:600;color:#fff;background:var(--acc);border-radius:9px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.gi.s-found{background:color-mix(in srgb,var(--ok) 14%,transparent)}.gi.s-found .b{color:var(--ok);font-weight:600}
+.gi.s-done .d{opacity:.7}
+.gi.s-skip,.gi.s-skip .d{color:var(--mut)}
+.gi.just{animation:just 1.4s ease-out}
+@keyframes just{0%,25%{background:color-mix(in srgb,var(--ok) 60%,transparent)}}
+.ghead{position:sticky;top:-6px;z-index:1;display:flex;justify-content:space-between;align-items:baseline;padding:8px 14px 6px;margin-top:-6px;background:var(--win);color:var(--mut);font-size:12px;border-bottom:1px solid var(--line)}
+.ghead b{color:var(--ink);font-weight:600}
+/* progress: one segment per task, under the target */
+.prog{display:flex;align-items:center;gap:8px}
+.prog .seg{display:flex;gap:3px;flex:1}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--line2)}
+.prog i.s-done,.prog i.s-found{background:var(--ok)}.prog i.s-now{background:var(--acc)}
+.prog i.s-skip{background:repeating-linear-gradient(135deg,var(--line2) 0 3px,transparent 3px 6px)}
+.prog small{color:var(--mut);font-size:12px;white-space:nowrap}
+.mbarS .pg{font:600 12px/1 'JetBrains Mono',monospace;padding:5px 8px;border-radius:10px;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ink);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.gi.just{animation:none}}
 .opt{display:flex;align-items:center;gap:8px;padding:8px 14px;color:var(--mut);font-size:12px;border-top:1px solid var(--line)}
 .main.hOff{--hw:0px}.main.hOff .hud{display:none}
 /* mascot: walks along the line under the target (3 screen px per art pixel), cheers when a run is found */
@@ -175,6 +213,10 @@ body.nyan .bar i{background:linear-gradient(90deg,#f33,#f93,#fe3,#3d3,#39f,#93f)
 @keyframes pop{from{transform:translateY(12px);opacity:0}}
 /* blitz + modes */
 .meter .low{color:var(--err);animation:pulse .5s ease-in-out infinite alternate}
+/* +5 s for a Blitz find: the clock flashes green */
+#clock.gain,#clockS.gain{color:var(--ok)!important;animation:gain .9s ease-out}
+@keyframes gain{0%{transform:scale(1.18)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#clock.gain,#clockS.gain{animation:none}}
 .mbarS .m.low{color:var(--err)}
 @keyframes pulse{to{opacity:.55}}
 .cel.quick,.cel.c3.quick,.cel.c4.quick{top:30%;animation:celIn .35s cubic-bezier(.2,1.6,.4,1) both,celOut .3s ease-in .8s forwards}
@@ -248,7 +290,7 @@ body.zen .zx{display:inline-flex}
 .opts{display:flex;gap:8px 24px;flex-wrap:wrap}.opts[hidden]{display:none}
 .opts label{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;min-height:48px}
 .opts input[type=checkbox]{width:16px;height:16px;accent-color:var(--h-blue);margin:0}
-#planWrap{display:grid;gap:16px}#planWrap[hidden]{display:none}
+
 .hlb{height:40px;padding:0 16px;border-radius:8px;background:var(--h-block);border-color:var(--h-line)}
 .hlb:hover{background:var(--h-block-hov)}
 .hh{display:flex;gap:16px;align-items:center}
@@ -424,6 +466,117 @@ body.zen .zx{display:inline-flex}
 .pbtn.del{background:var(--err);border-color:var(--err);color:#fff}
 @media(max-width:600px){.lbt .hide-xs,#lbF .hide-xs{display:none}.lbtabs .btn{padding:0 10px}}
 @media(max-width:480px){.hide-xs{display:none}.cl{grid-template-columns:34px minmax(0,1fr)}.no{padding-right:8px}.mbarS .hide-xs{display:none}}
+/* ---------- TeamCity replica (Sakura web UI look, simulated). It has its own light/dark theme, independent of the IDE replica. ---------- */
+/* body.env-web: a web environment (TeamCity, YouTrack) takes the place of the IDE chrome; the Speedrun panel stays */
+body.env-web{grid-template-rows:0 0 minmax(0,1fr) auto 0}
+body.env-web .mbar,body.env-web .top,body.env-web .status,body.env-web .stripe,body.env-web .proj,body.env-web .edw{display:none!important}
+body.env-web .main{grid-template-columns:minmax(0,1fr) var(--hw,300px)}
+/* YouTrack: youtrack.html in an iframe (see the YouTrack block in the script) */
+.ytw{display:none;border:0;width:100%;height:100%;min-width:0;min-height:0;background:#fff}
+body.env-yt .ytw{display:block}
+.tcw{display:none;--t-bg:#FFFFFF;--t-side:#F7F8FA;--t-ink:#1F2326;--t-mut:#6F7378;--t-line:#DFE5EB;--t-hov:#EEF3FB;--t-sel:#D6E6FF;--t-acc:#2F72E8;--t-ok:#1E9B55;--t-err:#E5493A;--t-warn:#B87400;--t-pop:#FFFFFF;--t-in:#FFFFFF;--t-hd:#1F2326;--t-h:30px;
+ color-scheme:light;grid-template-columns:240px minmax(0,1fr);grid-template-rows:48px minmax(0,1fr);background:var(--t-bg);color:var(--t-ink);min-height:0;min-width:0;position:relative;overflow:hidden}
+.tcw.dark{color-scheme:dark;--t-bg:#23272B;--t-side:#1D2024;--t-ink:#DDE1E6;--t-mut:#9AA0A7;--t-line:#383D43;--t-hov:#2C333B;--t-sel:#1F3E66;--t-acc:#5B9BF8;--t-ok:#4CB873;--t-err:#F06A5D;--t-warn:#E9B44C;--t-pop:#2B3036;--t-in:#1B1E22;--t-hd:#151719}
+@media(pointer:coarse){.tcw{--t-h:44px}}
+body.env-tc .tcw{display:grid}
+.tcw button{font-family:inherit;font-size:inherit;line-height:inherit;color:inherit;background:none;border:0;cursor:pointer;border-radius:4px}
+.tch{grid-column:1/-1;display:flex;align-items:center;gap:2px;padding:0 8px;background:var(--t-hd);color:#E7E9EC;white-space:nowrap;min-width:0}
+.tclogo{width:30px;height:30px;flex:none;background:#000!important;color:#fff!important;font-weight:700;font-size:11px;letter-spacing:.02em;border-radius:6px!important;margin-right:8px;box-shadow:inset 0 0 0 1px #3A3F45}
+.tcnav{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tcnav button,.tcadm{height:48px;padding:0 10px;color:#BFC3C8!important;border-radius:0!important;flex:none}
+.tcnav button:hover,.tcadm:hover{color:#fff!important}
+.tcnav button.on,.tcadm.on{color:#fff!important;box-shadow:inset 0 -2px #fff}
+.tcn{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#3A3F45;color:#fff;font-size:11px;line-height:18px;text-align:center}
+.tci{min-width:32px;height:32px;display:inline-grid;place-items:center;color:#BFC3C8!important;flex:none}
+.tci:hover{color:#fff!important;background:#ffffff1a!important}
+@media(pointer:coarse){.tci{min-width:44px;height:44px}}
+.tcmodal .tci,.tcside .tci{color:var(--t-mut)!important}.tcmodal .tci:hover,.tcside .tci:hover{background:var(--t-hov)!important;color:var(--t-ink)!important}
+.tcav{width:30px;height:30px;border-radius:50%!important;background:#8D5BE8!important;color:#fff!important;font-size:12px;font-weight:600;margin-left:6px}
+.tcav.open{box-shadow:0 0 0 2px #fff}
+@media(pointer:coarse){.tcav{width:40px;height:40px}}
+.tcdd{position:relative;display:inline-flex}
+.tcmenu{position:absolute;top:calc(100% + 4px);left:0;min-width:230px;background:var(--t-pop);color:var(--t-ink);border:1px solid var(--t-line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:4px 0;z-index:17;display:flex;flex-direction:column;white-space:nowrap}
+.tcmenu.r{left:auto;right:0}
+.tcmenu button{display:flex;align-items:center;gap:6px;text-align:left;min-height:var(--t-h);padding:0 14px;border-radius:0!important}
+.tcmenu button:hover{background:var(--t-hov)}
+.tcmenu .tcsub{padding-left:24px}.tcmenu .ck{width:14px;color:var(--t-acc)}.tcmenu small{color:var(--t-mut)}
+.tcmh{padding:8px 14px 10px;border-bottom:1px solid var(--t-line);margin-bottom:4px;display:flex;flex-direction:column}.tcmh small{color:var(--t-mut)}
+.tcsep{height:1px;background:var(--t-line);margin:4px 0}
+.tcside{background:var(--t-side);border-right:1px solid var(--t-line);overflow:auto;padding:8px 0;min-height:0}
+.tcsh{display:flex;align-items:center;padding:0 8px 0 14px;font-weight:600;min-height:32px}
+.tcfil{display:block;margin:4px 12px 8px;width:calc(100% - 24px);box-sizing:border-box;height:var(--t-h);border:1px solid var(--t-line);border-radius:4px;background:var(--t-in);color:var(--t-ink);padding:0 8px;font:inherit}
+.tctree{display:flex;flex-direction:column}
+.tcnode{display:flex;align-items:center;gap:6px;min-height:var(--t-h);padding:0 12px;text-align:left;border-radius:0!important}
+.tcnode.l2{padding-left:30px}.tcnode:hover{background:var(--t-hov)}.tcnode.on{background:var(--t-sel)}
+.tcnode .tw{width:12px;color:var(--t-mut)}
+.tcm{overflow:auto;min-height:0;min-width:0}
+.tcpg{padding:16px 24px 48px;max-width:1100px}
+.tccrumb{color:var(--t-mut);font-size:12px;min-height:20px;display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.tclink{color:var(--t-acc)!important;padding:0 2px!important}.tclink:hover{text-decoration:underline}
+.tctitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.tctitle h1{font-size:22px;line-height:30px;font-weight:600;margin:0}.tctitle h1 small{font-size:13px;color:var(--t-mut);font-weight:400;margin-left:6px}
+.tcbtn{min-height:var(--t-h);padding:0 12px!important;border:1px solid var(--t-line)!important;background:var(--t-bg)!important;white-space:nowrap}
+.tcbtn:hover{background:var(--t-hov)!important}
+.tcbtn.pri{background:var(--t-acc)!important;border-color:var(--t-acc)!important;color:#fff!important}
+.tcbtn.open{background:var(--t-sel)!important}
+.tcbtn:disabled{opacity:.45;cursor:default}
+.tcrun{display:inline-flex}.tcrun .tcbtn:first-child{border-radius:4px 0 0 4px}.tcrun .tcdots{border-radius:0 4px 4px 0;border-left:0!important;padding:0 9px!important}
+.tctabs{display:flex;gap:4px;border-bottom:1px solid var(--t-line);margin-bottom:12px;overflow-x:auto}
+.tctabs button{min-height:var(--t-h);padding:0 10px;border-radius:0!important;color:var(--t-mut);flex:none}
+.tctabs button.on{color:var(--t-ink);box-shadow:inset 0 -2px var(--t-acc)}
+.tcrow{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--t-line);min-width:0}
+.tcrn{display:flex;flex-direction:column;min-width:0;gap:2px}
+.tcrn small{color:var(--t-mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcname{font-weight:600;font-size:14px;text-align:left;padding:0!important}
+.tcname:hover{color:var(--t-acc)!important;text-decoration:underline}
+.tcpz{font-size:11px;padding:1px 7px;border-radius:9px;background:color-mix(in srgb,var(--t-warn) 18%,transparent);color:var(--t-warn);margin-left:6px;font-weight:500}
+.tcbad{color:var(--t-err)}
+.tcs{width:16px;height:16px;flex:none}.tcs.ok circle{fill:var(--t-ok)}.tcs.fail circle{fill:var(--t-err)}.tcs.pz circle{fill:var(--t-mut)}.tcs.q circle{fill:none;stroke:var(--t-mut);stroke-width:1.4}.tcs.q path{stroke:var(--t-mut)}
+.tcban{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:6px;background:color-mix(in srgb,var(--t-warn) 14%,transparent);margin-bottom:12px}
+.tctab{width:100%;border-collapse:collapse;margin:4px 0 12px}
+.tctab th{text-align:left;font-weight:500;color:var(--t-mut);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--t-line)}
+.tctab td{padding:8px;border-bottom:1px solid var(--t-line);vertical-align:top}
+.tctab td.r{text-align:right}.tctab td.m{font-family:'JetBrains Mono',monospace;font-size:12px}
+.tcset{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+.tclnav{display:flex;flex-direction:column;border-right:1px solid var(--t-line);padding-right:8px}
+.tclnav button{display:flex;align-items:center;gap:8px;min-height:var(--t-h);padding:0 10px;text-align:left}
+.tclnav button:hover{background:var(--t-hov)}.tclnav button.on{background:var(--t-sel);font-weight:600}
+.tcc{margin-left:auto;color:var(--t-mut);font-size:12px;font-weight:400}
+.tcbody{min-width:0}
+.tcbody h2{font-size:17px;font-weight:600;margin:4px 0 8px}.tcbody h3{font-size:14px;font-weight:600;margin:20px 0 6px}
+.tcmut{color:var(--t-mut);margin:4px 0 12px}
+.tcempty{color:var(--t-mut);padding:12px 0;margin:0}
+.tcbar{margin:8px 0 12px}
+.tcform{display:flex;flex-direction:column;gap:2px;margin:4px 0 12px}
+.tck{display:flex;align-items:center;gap:8px;min-height:var(--t-h);cursor:pointer;width:max-content;max-width:100%}
+.tck input{width:16px;height:16px;margin:0;accent-color:var(--t-acc);flex:none}
+.tcline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tcin{height:var(--t-h);box-sizing:border-box;border:1px solid var(--t-line);border-radius:4px;background:var(--t-in);color:var(--t-ink);padding:0 8px;font:inherit;min-width:0;width:100%;max-width:420px}
+textarea.tcin{height:auto;padding:6px 8px;resize:vertical}
+.tcin.num{width:84px}
+.tcfld{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:center;margin:6px 0}
+.tcfld>label{color:var(--t-mut)}.tcfld.col{grid-template-columns:1fr;gap:4px}
+.tcsave{margin-top:20px;padding-top:12px;border-top:1px solid var(--t-line);display:flex;gap:8px}
+.tcmodal{position:fixed;inset:0;z-index:18;background:rgba(0,0,0,.38);display:grid;place-items:center;padding:12px}
+.tcdlg{width:min(560px,100%);max-height:calc(100dvh - 24px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--t-pop);color:var(--t-ink);border-radius:8px;box-shadow:0 16px 48px rgba(0,0,0,.35)}
+.tcdh{display:flex;align-items:center;gap:8px;padding:12px 12px 8px 16px;font-size:17px;font-weight:600}
+.tcdb{padding:4px 16px 12px;overflow:auto}
+.tcdf{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--t-line)}
+.tcpicks{display:flex;flex-direction:column;border:1px solid var(--t-line);border-radius:6px;overflow:hidden}
+.tcpick{display:flex!important;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 12px!important;border-radius:0!important;border-bottom:1px solid var(--t-line)!important;min-height:var(--t-h)}
+.tcpick:last-child{border-bottom:0!important}.tcpick:hover{background:var(--t-hov)}.tcpick small{color:var(--t-mut)}
+.tctok{font-family:'JetBrains Mono',monospace;word-break:break-all;padding:10px 12px;border:1px dashed var(--t-line);border-radius:6px;background:var(--t-in)}
+.tcsr{display:flex;flex-direction:column;margin-top:8px;max-height:50vh;overflow:auto}
+.tcsr button{display:flex;flex-direction:column;align-items:flex-start;padding:8px 10px;text-align:left;min-height:var(--t-h)}.tcsr button:hover{background:var(--t-hov)}.tcsr small{color:var(--t-mut)}
+.tcqn{width:20px;color:var(--t-mut);font-variant-numeric:tabular-nums;flex:none}
+.tcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.tcgrid button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:12px;border:1px solid var(--t-line)!important;border-radius:6px!important}.tcgrid button:hover{background:var(--t-hov)}.tcgrid small{color:var(--t-mut)}
+.tcdot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--t-mut)}.tcdot.ok{background:var(--t-ok)}.tcdot.run{background:var(--t-acc)}
+@media(max-width:1100px){.tcw{grid-template-columns:200px minmax(0,1fr)}.tcset{grid-template-columns:180px minmax(0,1fr)}}
+@media(max-width:860px){body.env-web .main{grid-template-columns:minmax(0,1fr)}body.env-web.hudOpen .main .hud{bottom:0}
+ .tcw{grid-template-columns:minmax(0,1fr)}.tcside{display:none}.tcpg{padding:12px 12px 40px}.tcset{grid-template-columns:minmax(0,1fr);gap:8px}
+ .tclnav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--t-line);padding:0 0 4px}.tclnav button{white-space:nowrap;flex:none}.tcfld{grid-template-columns:1fr;gap:4px}.tcnav button{padding:0 8px}}
+@media(max-width:600px){.tcadm,.tcnav [data-go=changes]{display:none}}
 </style>
 </head>
 <body>
@@ -458,11 +611,16 @@ body.zen .zx{display:inline-flex}
     <div class="code" id="code"></div>
     <div class="bgimg" id="bgimg"></div>
   </section>
+  <section class="tcw" id="tc" aria-label="TeamCity"></section>
+  <iframe class="ytw" id="yt" src="youtrack.html?embed" title="YouTrack"></iframe>
   <aside class="hud" id="hud">
     <div class="ph">Speedrun <span class="sp"></span><select class="bsel" id="buddySel" aria-label="Mascot" title="Pick your mascot"></select><button class="btn" id="homeBtn" title="Home: player, environment, leaderboard" aria-label="Home">⌂ Home</button><button class="btn" id="hudX" aria-label="Close" title="Close">✕</button></div>
     <div class="goal">
       <span class="muted" id="gstate">Target</span>
       <h2 id="gtitle"></h2>
+      <div class="prog" id="prog" aria-label="Progress"></div>
+      <div class="helpb"><button class="pbtn hb" id="hintB" disabled>💡 Hint <small>+5 s</small></button><button class="pbtn" id="skipB" disabled>Skip ⏭</button></div>
+      <div class="hintT" id="hintT" role="status" hidden></div>
       <div class="meter"><div><span id="clock">00:00.0</span><small id="clockL">time</small></div><div><span id="clicks">0</span><small id="clicksL">clicks · par <span id="par"></span></small></div></div>
       <div class="acts"><button class="pbtn pri" id="start">▶ Start run</button><button class="pbtn" id="giveup" disabled>Give up</button></div>
       <div class="buddy" id="buddy"><div class="bm" id="bm" title="Click me"></div></div>
@@ -476,7 +634,7 @@ body.zen .zx{display:inline-flex}
   </nav>
 </div>
 
-<div class="mbarS" id="mbarS"><button class="pbtn" id="homeS" aria-label="Home">⌂</button><h2 id="gtitleS"></h2><span class="m" id="clockS">00:00.0</span><span class="m hide-xs" id="clicksS">0</span><button class="pbtn" id="skipS" hidden>Skip ⏭</button><button class="pbtn pri" id="startS">▶</button><button class="pbtn" id="hudOpen">Runs</button></div>
+<div class="mbarS" id="mbarS"><button class="pbtn" id="homeS" aria-label="Home">⌂</button><h2 id="gtitleS"></h2><span class="pg" id="progS" title="Tasks done"></span><span class="m" id="clockS">00:00.0</span><span class="m hide-xs" id="clicksS">0</span><button class="pbtn hb" id="hintS" aria-label="Hint" title="Hint" disabled>💡</button><button class="pbtn" id="skipS" hidden>Skip ⏭</button><button class="pbtn pri" id="startS">▶</button><button class="pbtn" id="hudOpen">Runs</button></div>
 
 <footer class="status">
   <span id="crumb">wiki-run › src › Main.kt</span>
@@ -499,6 +657,7 @@ body.zen .zx{display:inline-flex}
 <button class="pbtn zx" id="zx">Exit Zen Mode (Esc)</button>
 <div class="bal" id="bal" role="status"></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="hring" id="hring" aria-hidden="true"><span class="hcap" id="hcap"></span></div>
 
 <!-- Mascot animations, embedded so this file works on its own. Rebuild with: node assets/animations/make-animations.mjs -->
 <!-- embedded: written by make-animations.mjs -->
@@ -1011,7 +1170,7 @@ body.zen .zx{display:inline-flex}
         </div>
       </section>
       <section class="step" data-step="2"><div class="shead"><h2 class="sh">Pick your <em style="--em:var(--h-blue)">mascot</em></h2></div><div class="pets" id="pets"></div></section>
-      <section class="step" data-step="3"><div class="shead"><h2 class="sh">Pick an <em style="--em:var(--h-green)">environment</em></h2></div><div class="envs" id="envs"></div><div id="planWrap" hidden><h3 class="hl" id="planHead"></h3><div class="chs" id="plan"></div></div></section>
+      <section class="step" data-step="3"><div class="shead"><h2 class="sh">Pick an <em style="--em:var(--h-green)">environment</em></h2></div><div class="envs" id="envs"></div></section>
       <section class="step" data-step="4"><div class="shead"><h2 class="sh">Pick a <em style="--em:var(--h-red)">mode</em></h2></div>
         <div class="modes" id="modes"></div>
         <div class="opts" hidden><label><input type="checkbox" id="hardH" checked> Lock Search Everywhere <span class="kc">⇧</span><span class="kc">⇧</span> <span class="hide-xs">· 15 s to unlock</span></label><label><input type="checkbox" id="sound" checked> Sound</label></div>
@@ -1127,7 +1286,7 @@ const GO=[
  {id:'nyan',t:'Easter egg: make progress bars rainbow',r:['⚙','Plugins…','Install (Nyan Progress Bar)'],f:'Community plugins like Nyan Progress Bar and Power Mode II are the classic IDE easter eggs.',c:s=>s.plugins.nyan},
  {id:'pres',t:'Enter Presentation Mode for a demo',r:['≡','View','Appearance','Enter Presentation Mode'],f:'Set the presentation font size in Settings › Appearance › Presentation Mode.',c:s=>s.present}
 ];
-const R={goal:GO[0],running:false,t0:0,el:0,pen:0,clicks:0,unlocked:false};
+const R={env:'intellij',goal:GO[0],running:false,t0:0,el:0,pen:0,clicks:0,unlocked:false};
 
 /* ---------- Editor ---------- */
 const SRC=`package wiki.run
@@ -1208,7 +1367,7 @@ $('#gear').onclick=e=>layer.length&&layer[0].btn===e.currentTarget?closeMenus():
 $('#mbar').onclick=e=>{const b=e.target.closest('[data-mb]');if(b)openMenu(MENU[+b.dataset.mb].c,b,0,b)};
 
 /* ---------- Actions ---------- */
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
+function toast(t,ms=1800){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),ms)}
 function act(a,label){
   if(!a){toast(`“${label}” isn't part of this run`);return}
   const[p,q,v]=a.split(':');
@@ -1300,6 +1459,8 @@ flat.forEach(n=>(Array.isArray(n.p)?n.p:[]).forEach(c=>{if(['c','s','n','b'].inc
 PL.forEach(p=>IDX.push({l:p.n+' (plugin)',p:'Settings › Plugins',a:'settings:Plugins'}));
 function openSearch(){
   if(R.running&&$('#hard').checked&&!R.unlocked){dialog('lock');return}
+  if(R.env==='teamcity'){tc.ui.menu=null;tc.ui.dlg={k:'search'};tcRender();$('#tcsq').focus();return}
+  if(R.env==='youtrack'){ytPost({t:'lock',on:false});toast('Search unlocked: press Enter in the search box',3000);return}
   $('#set').classList.remove('on');$('#se').classList.add('on');$('#seIn').value='';renderSearch();$('#seIn').focus();
 }
 function renderSearch(){const q=$('#seIn').value.trim().toLowerCase();const r=q?IDX.filter(x=>x.l.toLowerCase().includes(q)).slice(0,30):IDX.slice(0,10);
@@ -1309,96 +1470,529 @@ $('#ser').onclick=e=>{const d=e.target.closest('[data-s]');if(!d)return;$('#se')
 $('#seBtn').onclick=openSearch;
 document.addEventListener('pointerdown',e=>{if($('#se').classList.contains('on')&&!e.target.closest('#se'))$('#se').classList.remove('on')});
 
+/* ---------- TeamCity replica: the Sakura web UI (2025-era), simulated ----------
+   One state object `tc`, fresh for every run like `st` is for the IDE. tcRender() redraws #tc from it.
+   Navigation: data-go="view[:config][:tab]". Actions: data-a="name[:arg]" (tcAct). Form fields: data-f, kept in
+   tc.ui.draft (pages) or tc.ui.dlg (dialogs) until Save / Apply. Goals in TCGO read tc directly.
+   Labels follow the real UI, so routes read like the TeamCity docs. data-r overrides the label a click is matched by (onRoute). */
+const TCC=[
+ {id:'build',n:'Build',ok:true,no:128,ago:'4 min ago',dur:'2m 14s',who:'alice',msg:'Speed up the Gradle cache'},
+ {id:'tests',n:'Tests',ok:false,no:97,ago:'11 min ago',dur:'8m 02s',who:'bob',msg:'Tests failed: 2 (1 new), passed: 412'},
+ {id:'deploy',n:'Deploy',ok:true,no:41,ago:'1 h ago',dur:'48s',who:'carol',msg:'Deployed to staging'}];
+const tcCfg=id=>TCC.find(c=>c.id===id)||TCC[0];
+const TCEDIT=[['general','General Settings'],['vcs','Version Control Settings'],['steps','Build Steps'],['triggers','Triggers'],['fail','Failure Conditions'],['features','Build Features'],['deps','Dependencies'],['params','Parameters'],['reqs','Agent Requirements']];
+const TCPROJ=[['general','General Settings'],['vcsroots','VCS Roots'],['reports','Report Tabs'],['params','Parameters'],['conn','Connections'],['vs','Versioned Settings'],['issues','Issue Trackers'],['cloud','Cloud Profiles'],['cleanup','Clean-up Rules'],['ssh','SSH Keys'],['meta','Meta-Runners']];
+const TCPROF=[['general','General'],['tokens','Access Tokens'],['notif','Notification Rules'],['groups','Groups'],['roles','Roles'],['vcsnames','VCS Usernames']];
+const TCTRIG=[['VCS Trigger','Adds a build to the queue on each check-in to the attached VCS roots'],['Schedule Trigger','Starts builds at a set time or by a cron expression'],['Finish Build Trigger','Starts a build when another configuration finishes'],['Retry Build Trigger','Restarts a failed build after a delay'],['Branch Remote Run Trigger','Runs personal builds from personal branches'],['Maven Artifact Dependency Trigger','Starts a build when a Maven artifact changes'],['NuGet Dependency Trigger','Starts a build when a NuGet package is updated']];
+const TCDEF=()=>({theme:'Light',
+ triggers:{build:[{t:'Schedule Trigger',d:'Daily at 02:00 (server time zone)'}],tests:[{t:'Finish Build Trigger',d:'Wait for a successful build in wiki-run / Build'}],deploy:[]},
+ paused:{},tokens:[{n:'ci-bot',exp:'Jan 31, 2027',scope:'Same as current user'}],
+ vs:{mode:'parent',fmt:'Kotlin',ui:true},
+ fail:Object.fromEntries(TCC.map(c=>[c.id,{timeout:null,exit:true,test:true,err:false,oom:true}])),
+ queue:[{c:'tests',no:98,by:'VCS trigger · alice'},{c:'build',no:129,by:'Schedule trigger'}],next:{build:130,tests:99,deploy:42},
+ ui:{v:'project',c:null,tab:null,menu:null,thm:false,dlg:null,draft:{}}});
+let tc=TCDEF();
+const TCGO=[
+ {id:'tc-vcs',t:'Add a VCS trigger to Build',r:['Build','Edit configuration','Triggers','Add new trigger','VCS Trigger','Save'],f:'A VCS trigger queues a build for every check-in. A quiet period batches several quick commits into one build.',c:t=>t.triggers.build.some(x=>x.t==='VCS Trigger')},
+ {id:'tc-pause',t:'Pause the Deploy configuration',r:['Deploy','Actions','Pause','Pause'],f:'A paused configuration ignores its triggers, but you can still start a build by hand.',c:t=>!!t.paused.deploy},
+ {id:'tc-token',t:'Create an access token',r:['Avatar','Profile','Access Tokens','Create access token','Create'],f:'Access tokens replace your password for the REST API and scripts. TeamCity shows the value only once.',c:t=>t.tokens.length>1},
+ {id:'tc-dsl',t:'Store versioned settings in Kotlin DSL',r:['Edit project','Versioned Settings','Synchronization enabled','Apply'],f:'With versioned settings, every change in the UI becomes a commit to .teamcity/settings.kts, and edits to that file reach the UI.',c:t=>t.vs.mode==='enabled'&&t.vs.fmt==='Kotlin'},
+ {id:'tc-timeout',t:'Fail Tests after 30 minutes',r:['Tests','Edit configuration','Failure Conditions','it runs longer than','type 30','Save'],f:'A build that runs past the limit is stopped and marked failed, so a hung test suite frees its agent.',c:t=>t.fail.tests.timeout===30},
+ {id:'tc-top',t:'Put a custom build at the queue top',r:['…','Put the build to the queue top','Run Build'],f:'The … next to Run opens Run Custom Build: pick an agent, a branch or parameters, or jump the queue.',c:t=>!!(t.queue[0]&&t.queue[0].mine&&t.queue[0].top)},
+ {id:'tc-dark',t:'Switch to the dark theme',r:['Avatar','Theme','Dark'],f:'TeamCity has a dark theme since 2023.05. “System theme” follows your OS.',c:t=>t.theme==='Dark'}
+];
+const TI={ok:'<svg class="tcs ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="m4.8 8.2 2.2 2.2 4.2-4.6" fill="none" stroke="#fff" stroke-width="1.6"/></svg>',
+ fail:'<svg class="tcs fail" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="#fff" stroke-width="1.6"/></svg>',
+ pause:'<svg class="tcs pz" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M6.3 5v6M9.7 5v6" stroke="#fff" stroke-width="1.6"/></svg>',
+ q:'<svg class="tcs q" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.8V8l2 1.6" fill="none" stroke-width="1.4"/></svg>',
+ search:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>'};
+const tcIco=c=>tc.paused[c.id]?TI.pause:c.ok?TI.ok:TI.fail;
+const tcLink=(go,l)=>`<button class="tclink" data-go="${go}">${esc(l)}</button>`;
+const tcFld=(l,v,hint)=>`<div class="tcfld"><label>${esc(l)}</label><div><input class="tcin" value="${esc(v)}" readonly aria-label="${esc(l)}">${hint?`<div class="tcmut" style="margin:4px 0 0">${esc(hint)}</div>`:''}</div></div>`;
+const tcSel=(l,f,opts,v)=>`<div class="tcfld"><label>${esc(l)}</label><div><select class="tcin" data-f="${f}" aria-label="${esc(l)}">${opts.map(o=>{const[k,t]=Array.isArray(o)?o:[o,o];return`<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`}).join('')}</select></div></div>`;
+const tcChk=(f,l,on,rr)=>`<label class="tck"><input type="checkbox" data-f="${f}"${on?' checked':''}${rr?' data-rr':''}> ${esc(l)}</label>`;
+const tcTable=(cols,rows)=>`<table class="tctab"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const tcSoon=l=>`<div class="tcbar"><button class="tcbtn" data-a="soon:${esc(l)}">+ ${esc(l)}</button></div>`;
+function tcDark(){return tc.theme==='Dark'||(tc.theme==='System'&&matchMedia('(prefers-color-scheme: dark)').matches)}
+function tcRender(){
+  const w=$('#tc'),u=tc.ui,key=[u.v,u.c,u.tab].join(':'),keep=key===tcRender.key&&$('#tcm')?$('#tcm').scrollTop:0;tcRender.key=key;
+  w.classList.toggle('dark',tcDark());
+  w.innerHTML=tcHead()+tcSide()+`<main class="tcm" id="tcm">${tcPage()}</main>`+tcDlg();
+  $('#tcm').scrollTop=keep;
+}
+function tcHead(){
+  const u=tc.ui,ini=(player().match(/\p{L}|\d/gu)||['P']).slice(0,2).join('').toUpperCase();
+  const on=v=>u.v===v||(v==='project'&&['config','edit','eproj'].includes(u.v));
+  const nav=[['project','Projects'],['changes','Changes'],['agents','Agents',3],['queue','Build Queue',tc.queue.length]];
+  return`<header class="tch"><button class="tclogo" data-go="project" title="TeamCity" aria-label="TeamCity home">TC</button>
+  <nav class="tcnav">${nav.map(([v,l,n])=>`<button class="${on(v)?'on':''}" data-go="${v}">${l}${n!=null?` <span class="tcn">${n}</span>`:''}</button>`).join('')}</nav><span class="sp"></span>
+  <button class="tci" data-a="search" title="Search" aria-label="Search">${TI.search}</button>
+  <button class="tcadm${u.v==='admin'?' on':''}" data-go="admin">Administration</button>
+  <button class="tci hide-xs" data-a="help" title="Help" aria-label="Help">?</button>
+  <div class="tcdd"><button class="tcav${u.menu==='av'?' open':''}" data-a="menu:av" data-r="Avatar" title="${esc(player())}" aria-label="Avatar menu">${esc(ini)}</button>${u.menu==='av'?tcAvMenu():''}</div></header>`;
+}
+function tcAvMenu(){const t=tc.theme,nm=x=>x==='System'?'System theme':x;
+  return`<div class="tcmenu r" role="menu"><div class="tcmh"><b>${esc(player())}</b><small>${esc(player().toLowerCase().replace(/\s+/g,'.'))}</small></div>
+  <button data-go="profile:general">Profile</button>
+  <button data-a="thm" aria-expanded="${tc.ui.thm}">Theme<span class="sp"></span><small>${nm(t)}</small> ${tc.ui.thm?'▴':'▾'}</button>
+  ${tc.ui.thm?['Light','Dark','System'].map(x=>`<button class="tcsub" data-a="theme:${x}" data-r="${nm(x)}"><span class="ck">${x===t?'✓':''}</span>${nm(x)}</button>`).join(''):''}
+  <button data-a="soon:Favorite projects">Favorite projects</button><button data-a="soon:Switch to classic UI">Switch to classic UI</button><div class="tcsep"></div><button data-a="soon:Log out">Log out</button></div>`}
+function tcSide(){const u=tc.ui;
+  return`<aside class="tcside"><div class="tcsh">Projects<span class="sp"></span><button class="tci" data-a="soon:Favorites" title="Favorites" aria-label="Favorites">☆</button></div>
+  <input class="tcfil" placeholder="Search projects" aria-label="Search projects"><div class="tctree">
+  <button class="tcnode${u.v==='project'?' on':''}" data-go="project"><span class="tw">▾</span>wiki-run</button>
+  ${TCC.map(c=>`<button class="tcnode l2${u.c===c.id&&u.v==='config'?' on':''}" data-go="config:${c.id}">${tcIco(c)}${c.n}</button>`).join('')}
+  <button class="tcnode" data-a="soon:docs-site"><span class="tw">▸</span>docs-site</button><button class="tcnode" data-a="soon:mobile-app"><span class="tw">▸</span>mobile-app</button></div></aside>`}
+function tcActions(k){
+  const open=tc.ui.menu==='act:'+k,p=tc.paused[k];
+  const items=k==='proj'?[['soon:New subproject','New subproject…'],['soon:New build configuration','New build configuration…'],['soon:Copy project','Copy project…'],['soon:Move project','Move project…'],['soon:Archive project','Archive project…']]
+    :[[(p?'resume:':'pause:')+k,p?'Resume…':'Pause…'],['soon:Copy configuration','Copy configuration…'],['soon:Move configuration','Move configuration…'],['soon:Extract template','Extract template…'],['soon:Delete','Delete…']];
+  return`<div class="tcdd"><button class="tcbtn${open?' open':''}" data-a="menu:act:${k}" aria-expanded="${open}">Actions ▾</button>${open?`<div class="tcmenu r" role="menu">${items.map(([a,l])=>`<button data-a="${a}">${l}</button>`).join('')}</div>`:''}</div>`}
+const tcRunBtns=c=>`<div class="tcrun"><button class="tcbtn" data-a="run:${c.id}">Run</button><button class="tcbtn tcdots" data-a="custom:${c.id}" title="Run custom build" aria-label="Run custom build">…</button></div>`;
+const tcLayout=(crumb,title,nav,base,tab,body)=>`<div class="tcpg"><div class="tccrumb">${crumb}</div><div class="tctitle"><h1>${title}</h1></div><div class="tcset"><nav class="tclnav">${nav.map(([k,l,n])=>`<button class="${k===tab?'on':''}" data-go="${base}:${k}">${l}${n?`<span class="tcc">${n}</span>`:''}</button>`).join('')}</nav><section class="tcbody">${body}</section></div></div>`;
+function tcPage(){const u=tc.ui;
+  if(u.v==='config')return tcConfig(tcCfg(u.c));
+  if(u.v==='edit'){const c=tcCfg(u.c);return tcLayout(`${tcLink('admin','Administration')} / ${tcLink('eproj:general','wiki-run')} / ${tcLink('config:'+c.id,c.n)}`,`${c.n} <small>Build configuration settings</small>`,
+    TCEDIT.map(([k,l])=>[k,l,k==='triggers'?tc.triggers[c.id].length:k==='steps'?2:k==='vcs'?1:0]),'edit:'+c.id,u.tab,tcEditTab(c,u.tab))}
+  if(u.v==='eproj')return tcLayout(`${tcLink('admin','Administration')} /`,'wiki-run <small>Edit project</small>',TCPROJ.map(([k,l])=>[k,l,k==='vcsroots'?1:0]),'eproj',u.tab,tcProjTab(u.tab));
+  if(u.v==='profile')return tcLayout('','Your profile',TCPROF,'profile',u.tab,tcProfTab(u.tab));
+  if(u.v==='queue')return`<div class="tcpg"><div class="tctitle"><h1>Build Queue</h1></div><p class="tcmut">${tc.queue.length} build${tc.queue.length===1?'':'s'} waiting · 1 agent idle</p>${tc.queue.map((q,i)=>`<div class="tcrow"><span class="tcqn">${i+1}</span>${TI.q}<div class="tcrn"><b>wiki-run / ${tcCfg(q.c).n} #${q.no}</b><small>${q.mine?`Triggered by ${esc(player())}${q.top?' · put to the queue top':''}`:esc(q.by)}</small></div><span class="sp"></span>${i?`<button class="tcbtn" data-a="qtop:${i}" title="Move to top">↑ Move to top</button>`:''}</div>`).join('')||'<p class="tcempty">The queue is empty.</p>'}</div>`;
+  if(u.v==='agents')return`<div class="tcpg"><div class="tctitle"><h1>Agents</h1></div><div class="tctabs"><button class="on">Connected 3</button><button data-a="soon:Disconnected agents">Disconnected 1</button><button data-a="soon:Unauthorized agents">Unauthorized 0</button></div>${[['linux-agent-1','ok','Idle','Linux, 8 CPU, JDK 21'],['linux-agent-2','run','Running wiki-run / Build #128','Linux, 16 CPU, JDK 21'],['windows-agent-1','ok','Idle','Windows Server 2022, JDK 21']].map(([n,s,d,e])=>`<div class="tcrow"><span class="tcdot ${s}"></span><div class="tcrn"><b>${n}</b><small>${d} · ${e}</small></div><span class="sp"></span><button class="tcbtn hide-xs" data-a="soon:Agent terminal">Open terminal</button></div>`).join('')}</div>`;
+  if(u.v==='changes')return`<div class="tcpg"><div class="tctitle"><h1>Changes</h1></div><p class="tcmut">Your recent commits and the builds that include them</p>${[['a1f3c9e','Speed up the Gradle cache','4 min ago',1],['77be012','Fix the flaky ChallengeTest','11 min ago',0],['c0d4e5a','Add the TeamCity environment','1 h ago',1],['9e8a7b6','Bump Kotlin to 2.2','yesterday',1]].map(([h,m,a,ok])=>`<div class="tcrow">${ok?TI.ok:TI.fail}<div class="tcrn"><b>${esc(m)}</b><small><span style="font-family:'JetBrains Mono',monospace">${h}</span> · ${a} · main</small></div></div>`).join('')}</div>`;
+  if(u.v==='admin')return`<div class="tcpg"><div class="tctitle"><h1>Administration</h1></div><div class="tcgrid">${[['Projects','3 projects, 9 build configurations'],['Users','12 users'],['Groups','4 groups'],['Agent Pools','2 pools'],['Audit','Who changed what'],['Disk Usage','42 GB of artifacts'],['Server Health','No problems found'],['Diagnostics','Logs, memory, thread dump'],['Global Settings','Server URL, data directory'],['Authentication','Built-in, GitHub, 2FA'],['Plugins','34 plugins'],['Licenses','Professional']].map(([n,d])=>`<button data-a="soon:${n}"><b>${n}</b><small>${d}</small></button>`).join('')}</div></div>`;
+  return tcProject();
+}
+function tcProject(){
+  return`<div class="tcpg"><div class="tccrumb">${tcLink('project','Projects')} /</div>
+  <div class="tctitle"><h1>wiki-run</h1><span class="sp"></span><button class="tcbtn" data-go="eproj:general">Edit project</button>${tcActions('proj')}</div>
+  <div class="tctabs"><button class="on">Overview</button><button data-a="soon:Change Log">Change Log</button><button data-a="soon:Statistics">Statistics</button><button class="hide-xs" data-a="soon:Investigations">Investigations</button></div>
+  ${TCC.map(c=>`<div class="tcrow">${tcIco(c)}<div class="tcrn"><div><button class="tcname" data-go="config:${c.id}">${c.n}</button>${tc.paused[c.id]?'<span class="tcpz">Paused</span>':''}</div><small><b class="${c.ok?'':'tcbad'}">#${c.no}</b> · main · ${esc(c.msg)} · ${c.ago}</small></div><span class="sp"></span>${tcRunBtns(c)}</div>`).join('')}</div>`}
+function tcConfig(c){
+  const p=tc.paused[c.id],qd=tc.queue.filter(q=>q.c===c.id);
+  const hist=[0,1,2,3,4].map(i=>{const ok=i?(c.id!=='tests'||i%2===0):c.ok;return[`<b class="${ok?'':'tcbad'}">#${c.no-i}</b>`,`${ok?TI.ok:TI.fail} ${ok?(c.id==='tests'?'Tests passed: 412':'Success'):esc(c.msg)}`,`<span class="hide-xs">${['alice','bob','carol','dave','alice'][i]} (1)</span>`,`<span class="hide-xs">linux-agent-${i%2+1}</span>`,i?['','25 min ago','1 h ago','3 h ago','yesterday'][i]:c.ago,c.dur]});
+  return`<div class="tcpg"><div class="tccrumb">${tcLink('project','wiki-run')} /</div>
+  <div class="tctitle"><h1>${c.n}</h1><span class="sp"></span>${tcRunBtns(c)}${tcActions(c.id)}<button class="tcbtn" data-go="edit:${c.id}:general">Edit configuration</button></div>
+  ${p?`<div class="tcban">${TI.pause}<span>Paused by ${esc(player())}${p.cm?`: “${esc(p.cm)}”`:''}. Triggers are ignored; you can still run builds by hand.</span></div>`:''}
+  <div class="tctabs"><button class="on">Overview</button><button data-a="soon:Branches">Branches</button><button data-a="soon:Change Log">Change Log</button><button class="hide-xs" data-a="soon:Statistics">Statistics</button></div>
+  ${qd.map(q=>`<div class="tcrow">${TI.q}<div class="tcrn"><b>#${q.no} · queued</b><small>${q.top?'At the queue top · ':''}${q.mine?'Triggered by '+esc(player()):esc(q.by)}</small></div></div>`).join('')}
+  ${tcTable(['#','Results','Changes','Agent','Started','Duration'],hist)}</div>`}
+function tcEditTab(c,tab){const d=tc.ui.draft;
+  if(tab==='triggers'){const T=tc.triggers[c.id];
+    return`<h2>Triggers</h2><p class="tcmut">Triggers add builds to the queue when something happens, like a check-in, or on a schedule.</p><div class="tcbar"><button class="tcbtn pri" data-a="addtrig">+ Add new trigger</button></div>
+    ${T.length?tcTable(['Trigger','Parameters description',''],T.map(t=>[`<b>${esc(t.t)}</b>`,`<span class="tcmut">${esc(t.d)}</span>`,`<button class="tclink" data-a="soon:Edit trigger">Edit</button>`])):'<p class="tcempty">There are no triggers defined.</p>'}`}
+  if(tab==='fail')return`<h2>Failure Conditions</h2><h3>Common failure conditions</h3><p class="tcmut">Fail build if:</p><div class="tcform">
+    <div class="tcline"><label class="tck"><input type="checkbox" data-f="timeoutOn"${d.timeoutOn?' checked':''}> it runs longer than:</label><input class="tcin num" type="number" min="1" inputmode="numeric" data-f="timeout" value="${esc(d.timeout??'')}" aria-label="Minutes"> minutes</div>
+    ${tcChk('exit','the build process exit code is not zero',d.exit)}${tcChk('test','at least one test failed',d.test)}${tcChk('err','an error message is logged by build runner',d.err)}${tcChk('oom','an out-of-memory or crash is detected (Java only)',d.oom)}</div>
+    <h3>Additional failure conditions</h3><p class="tcempty">Fail the build on a metric change or on specific text in the build log.</p>${tcSoon('Add failure condition')}
+    <div class="tcsave"><button class="tcbtn pri" data-a="savefail">Save</button></div>`;
+  if(tab==='vcs')return`<h2>Version Control Settings</h2>${tcTable(['VCS root','Checkout rules'],[[`<b>wiki-run</b><div class="tcmut" style="margin:0">git@github.com:wiki-run/wiki-run.git#refs/heads/main</div>`,'<span class="tcmut">none</span>']])}${tcSoon('Attach VCS root')}<h3>Checkout options</h3>${tcFld('Checkout directory','<default>')}${tcFld('Clean build','Off')}`;
+  if(tab==='steps')return`<h2>Build Steps</h2><p class="tcmut">Steps run one after another on the agent.</p>${tcTable(['#','Step','Parameters'],[['1','<b>Gradle</b>','Tasks: clean build'],['2','<b>Command Line</b>','scripts/report.sh']])}${tcSoon('Add build step')}`;
+  if(tab==='features')return`<h2>Build Features</h2><p class="tcempty">There are no build features. Add commit status publishing, pull requests, Docker support and more.</p>${tcSoon('Add build feature')}`;
+  if(tab==='deps')return`<h2>Dependencies</h2><h3>Snapshot dependencies</h3>${c.id==='build'?'<p class="tcempty">There are no snapshot dependencies.</p>':tcTable(['Depends on','Options'],[['<b>wiki-run / Build</b>','Run on the same agent: off']])}${tcSoon('Add new snapshot dependency')}<h3>Artifact dependencies</h3><p class="tcempty">There are no artifact dependencies.</p>`;
+  if(tab==='params')return`<h2>Parameters</h2>${tcTable(['Name','Value'],[['<span class="m">env.JAVA_HOME</span>','%env.JDK_21%'],['<span class="m">gradle.opts</span>','--build-cache --parallel'],['<span class="m">teamcity.build.branch</span>','main']])}${tcSoon('Add new parameter')}`;
+  if(tab==='reqs')return`<h2>Agent Requirements</h2>${tcTable(['Parameter','Condition'],[['teamcity.agent.jvm.os.name','contains “Linux”'],['env.JDK_21','exists']])}<p class="tcmut">Compatible agents: 2</p>${tcSoon('Add new requirement')}`;
+  return`<h2>General Settings</h2>${tcFld('Name',c.n)}${tcFld('Build configuration ID','WikiRun_'+c.n)}${tcFld('Description','')}${tcFld('Build number format','%build.counter%','The next build number: '+(tc.next[c.id]))}${tcFld('Artifact paths',c.id==='build'?'build/libs/*.jar':'')}<div class="tcsave"><button class="tcbtn pri" data-a="soon:Save general settings">Save</button></div>`;
+}
+function tcProjTab(tab){const d=tc.ui.draft;
+  if(tab==='vs'){const r=(m,l)=>`<label class="tck"><input type="radio" name="tcvs" value="${m}" data-f="mode" data-rr${d.mode===m?' checked':''}> ${l}</label>`;
+    return`<h2>Versioned Settings</h2><div class="tctabs"><button class="on">Configuration</button><button data-a="soon:Change Log">Change Log</button></div>
+    <p class="tcmut">Keep the project settings in a repository: each change made here becomes a commit, and edits pushed to the repository reach this UI.</p>
+    <div class="tcform">${r('parent','Use settings from a parent project')}${r('disabled','Synchronization disabled')}${r('enabled','Synchronization enabled')}</div>
+    ${d.mode==='enabled'?`${tcSel('Project settings VCS root','root',['wiki-run (main)'],d.root)}${tcSel('Settings format','fmt',['Kotlin','XML'],d.fmt)}<div class="tcform">${tcChk('ui','Allow editing project settings via UI',d.ui)}</div>`:''}
+    <div class="tcsave"><button class="tcbtn pri" data-a="savevs">Apply</button></div>`}
+  if(tab==='vcsroots')return`<h2>VCS Roots</h2>${tcTable(['Name','Type','Used in'],[['<b>wiki-run</b>','Git','3 configurations']])}${tcSoon('Create VCS root')}`;
+  if(tab==='params')return`<h2>Parameters</h2>${tcTable(['Name','Value'],[['<span class="m">env.DEPLOY_TARGET</span>','staging']])}${tcSoon('Add new parameter')}`;
+  if(tab==='conn')return`<h2>Connections</h2><p class="tcempty">Connect GitHub, GitLab, Docker registries, cloud providers and more.</p>${tcSoon('Add connection')}`;
+  if(tab==='cleanup')return`<h2>Clean-up Rules</h2>${tcTable(['Rule','Keep'],[['Project default','Builds from the last 7 days and the last 3 successful builds']])}${tcSoon('Edit clean-up rules')}`;
+  if(tab==='general')return`<h2>General Settings</h2>${tcFld('Name','wiki-run')}${tcFld('Project ID','WikiRun')}${tcFld('Description','The speedrun game, its plugin and the web demo')}<h3>Build configurations</h3>${tcTable(['Name','Last build'],TCC.map(c=>[`<b>${c.n}</b>`,`#${c.no} · ${c.ago}`]))}${tcSoon('Create build configuration')}`;
+  const l=(TCPROJ.find(x=>x[0]===tab)||['',''])[1];return`<h2>${esc(l)}</h2><p class="tcempty">Nothing is set up here yet.</p>${tcSoon('Add')}`;
+}
+function tcProfTab(tab){const d=tc.ui.draft;
+  if(tab==='tokens')return`<h2>Access Tokens</h2><p class="tcmut">Tokens authenticate REST API calls and scripts in place of your password. A token's value is shown only once.</p><div class="tcbar"><button class="tcbtn pri" data-a="newtoken">Create access token</button></div>
+    ${tcTable(['Name','Expires','Permission scope'],tc.tokens.map(t=>[`<b>${esc(t.n)}</b>`,esc(t.exp),esc(t.scope)]))}`;
+  if(tab==='general')return`<h2>General</h2>${tcFld('Name',player())}${tcFld('Username',player().toLowerCase().replace(/\s+/g,'.'))}${tcFld('Email','')}
+    <h3>UI settings</h3>${tcSel('Theme','theme',[['Light','Light'],['Dark','Dark'],['System','System theme']],d.theme)}<div class="tcform">${tcChk('hl','Highlight my changes and investigations',true)}${tcChk('tz','Show date and time in my time zone',true)}</div>
+    <div class="tcsave"><button class="tcbtn pri" data-a="savepro">Save changes</button></div>`;
+  if(tab==='notif')return`<h2>Notification Rules</h2>${tcTable(['Notifier','Watched'],[['Email','Builds with my changes fail'],['IDE notifier','Builds with my changes finish']])}${tcSoon('Add new rule')}`;
+  if(tab==='groups')return`<h2>Groups</h2>${tcTable(['Group'],[['All Users'],['wiki-run developers']])}`;
+  if(tab==='roles')return`<h2>Roles</h2>${tcTable(['Role','Scope'],[['Project developer','wiki-run'],['Project viewer','All projects']])}`;
+  return`<h2>VCS Usernames</h2>${tcTable(['VCS','Username'],[['Git (all roots)',esc(player().toLowerCase().replace(/\s+/g,'.'))]])}${tcSoon('Add new username')}`;
+}
+const TCIDX=[...TCC.map(c=>({l:c.n,p:'wiki-run',go:'config:'+c.id})),
+ ...TCC.flatMap(c=>TCEDIT.map(([k,l])=>({l,p:'Edit configuration › '+c.n,go:`edit:${c.id}:${k}`}))),
+ ...TCPROJ.map(([k,l])=>({l,p:'Edit project › wiki-run',go:'eproj:'+k})),...TCPROF.map(([k,l])=>({l,p:'Your profile',go:'profile:'+k})),
+ {l:'Build Queue',p:'',go:'queue'},{l:'Agents',p:'',go:'agents'},{l:'Administration',p:'',go:'admin'}];
+function tcSearchHtml(q){q=String(q||'').trim().toLowerCase();
+  const r=(q?TCIDX.filter(x=>(x.l+' '+x.p).toLowerCase().includes(q)):TCIDX.slice(0,8)).slice(0,24);
+  return r.map(x=>`<button data-go="${x.go}" data-r="${esc(x.l)}">${esc(x.l)}${x.p?`<small>${esc(x.p)}</small>`:''}</button>`).join('')||'<p class="tcempty">Nothing found</p>'}
+function tcDlg(){
+  const g=tc.ui.dlg;if(!g)return'';let t,b,f;
+  const close='<button class="tcbtn" data-a="close">Cancel</button>';
+  if(g.k==='trig'){t='Add New Trigger';
+    const ds=(TCTRIG.find(x=>x[0]===g.pick)||[])[1];
+    b=g.pick?`<div class="tcfld"><label>Trigger</label><div><b>${esc(g.pick)}</b> <button class="tclink" data-a="trigback">change</button></div></div><p class="tcmut">${esc(ds)}</p>
+      ${g.pick==='VCS Trigger'?`<div class="tcform">${tcChk('snap','Trigger a build on changes in snapshot dependencies',true)}</div>${tcSel('Quiet period mode','quiet',['Do not use','Use default value (60 seconds)','Custom'],'Do not use')}<div class="tcfld"><label>Branch filter</label><div><textarea class="tcin" rows="2" aria-label="Branch filter">+:*</textarea></div></div>`:''}`
+     :`<p class="tcmut">Choose a trigger type</p><div class="tcpicks">${TCTRIG.map(([n,s])=>`<button class="tcpick" data-a="pick:${n}" data-r="${n}"><b>${n}</b><small>${s}</small></button>`).join('')}</div>`;
+    f=`<button class="tcbtn pri" data-a="savetrig"${g.pick?'':' disabled'}>Save</button>${close}`}
+  else if(g.k==='pause'||g.k==='resume'){const P=g.k==='pause',c=tcCfg(g.c);t=(P?'Pause':'Resume')+' build configuration';
+    b=`<p>${P?'Pause':'Resume'} <b>wiki-run / ${c.n}</b>?${P?' A paused configuration ignores its triggers. You can still run builds by hand.':' Its triggers start working again.'}</p><div class="tcfld col"><label>Comment</label><textarea class="tcin" rows="3" data-f="cm" placeholder="Optional" aria-label="Comment"></textarea></div>`;
+    f=`<button class="tcbtn pri" data-a="${P?'dopause':'doresume'}">${P?'Pause':'Resume'}</button>${close}`}
+  else if(g.k==='custom'){const c=tcCfg(g.c);t='Run Custom Build';
+    const tabs=[['general','General'],['changes','Changes'],['params','Parameters'],['comment','Comment']];
+    b=`<p class="tcmut">wiki-run / ${c.n}</p><div class="tctabs">${tabs.map(([k,l])=>`<button class="${g.tab===k?'on':''}" data-a="ctab:${k}">${l}</button>`).join('')}</div>`+
+      (g.tab==='general'?`${tcSel('Agent','agent',['<the fastest idle agent>','linux-agent-1','windows-agent-1'],g.agent)}<div class="tcform">${tcChk('top','Put the build to the queue top',g.top)}${tcChk('clean','Clean all files in the checkout directory before the build',g.clean)}${tcChk('rebuild','Rebuild all dependencies',g.rebuild)}${tcChk('personal','Run as a personal build',g.personal)}</div>`
+       :g.tab==='changes'?`${tcSel('Build branch','branch',['main','feat/teamcity-env','feat/mascot-step'],g.branch||'main')}<p class="tcmut">Include changes: latest changes at the moment the build is started</p>`
+       :g.tab==='params'?tcTable(['Name','Value'],[['<span class="m">env.JAVA_HOME</span>','%env.JDK_21%'],['<span class="m">gradle.opts</span>','--build-cache --parallel']])
+       :`<div class="tcfld col"><label>Comment</label><textarea class="tcin" rows="3" data-f="cm" aria-label="Comment">${esc(g.cm||'')}</textarea></div>`);
+    f=`<button class="tcbtn pri" data-a="runcustom">Run Build</button>${close}`}
+  else if(g.k==='token'){
+    if(!g.made){t='Create access token';
+      b=`<div class="tcfld col"><label>Token name</label><input class="tcin" data-f="name" value="${esc(g.name)}" aria-label="Token name"></div>${tcSel('Expiration time','exp',['30 days','90 days','180 days','1 year','No expiration'],g.exp)}
+        <div class="tcform"><label class="tck"><input type="radio" name="tcsc" value="same" data-f="scope"${g.scope==='same'?' checked':''}> Same as current user</label><label class="tck"><input type="radio" name="tcsc" value="limited" data-f="scope"${g.scope==='limited'?' checked':''}> Limit per project</label></div>`;
+      f=`<button class="tcbtn pri" data-a="mktoken">Create</button>${close}`}
+    else{t='Access token created';b=`<p>Copy the token now: TeamCity won't show it again.</p><div class="tctok">${esc(g.made)}</div>`;f='<button class="tcbtn pri" data-a="copy">Copy</button><button class="tcbtn" data-a="close">Close</button>'}}
+  else if(g.k==='search'){t='Search';b=`<input class="tcin" id="tcsq" style="max-width:none" placeholder="Projects, build configurations, settings" autocomplete="off" aria-label="Search"><div class="tcsr" id="tcsr">${tcSearchHtml('')}</div>`;f='<button class="tcbtn" data-a="close">Close</button>'}
+  return`<div class="tcmodal"><div class="tcdlg" role="dialog" aria-label="${esc(t)}"><div class="tcdh">${esc(t)}<span class="sp"></span><button class="tci" data-a="close" aria-label="Close" title="Close">✕</button></div><div class="tcdb">${b}</div><div class="tcdf">${f}</div></div></div>`;
+}
+function tcGo(s){
+  const[v,c,tab]=s.split(':'),u=tc.ui;
+  Object.assign(u,{v,c:c||null,tab:tab||null,menu:null,thm:false,dlg:null});
+  if(v==='eproj'||v==='profile'){u.tab=c||'general';u.c=null}
+  if(v==='edit'&&!u.tab)u.tab='general';
+  const d={};
+  if(v==='edit'&&u.tab==='fail'){const f=tc.fail[u.c];Object.assign(d,f,{timeoutOn:f.timeout!=null,timeout:f.timeout??''})}
+  if(v==='eproj'&&u.tab==='vs')Object.assign(d,tc.vs,{root:'wiki-run (main)'});
+  if(v==='profile'&&u.tab==='general')d.theme=tc.theme;
+  u.draft=d;tcRender();$('#tcm').scrollTop=0;
+}
+function tcQueue(c,top){const q={c,no:tc.next[c]++,by:'',mine:true,top};if(top)tc.queue.unshift(q);else tc.queue.push(q);
+  toast(`Build #${q.no} of ${tcCfg(c).n} added to the queue${top?' top':''}`)}
+function tcAct(a,el){
+  const u=tc.ui,i=a.indexOf(':'),k=i<0?a:a.slice(0,i),x=i<0?'':a.slice(i+1);
+  switch(k){
+    case'menu':u.menu=u.menu===x?null:x;u.thm=false;break;
+    case'thm':u.thm=!u.thm;break;
+    case'theme':tc.theme=x;u.menu=null;u.thm=false;break;
+    case'soon':toast(`“${x}” isn't part of this run`);return;
+    case'help':toast('The TeamCity documentation would open here');return;
+    case'search':u.menu=null;openSearch();return;
+    case'run':tcQueue(x,false);break;
+    case'custom':u.menu=null;u.dlg={k:'custom',c:x,tab:'general',agent:'<the fastest idle agent>',top:false,clean:false,rebuild:false,personal:false};break;
+    case'ctab':u.dlg.tab=x;break;
+    case'runcustom':{const g=u.dlg;u.dlg=null;tcQueue(g.c,!!g.top);break}
+    case'pause':case'resume':u.menu=null;u.dlg={k,c:x,cm:''};break;
+    case'dopause':tc.paused[u.dlg.c]={cm:String(u.dlg.cm||'').trim()};toast(`${tcCfg(u.dlg.c).n} is paused`);u.dlg=null;break;
+    case'doresume':delete tc.paused[u.dlg.c];toast(`${tcCfg(u.dlg.c).n} is active again`);u.dlg=null;break;
+    case'addtrig':u.dlg={k:'trig',pick:null};break;
+    case'pick':u.dlg.pick=x;break;
+    case'trigback':u.dlg.pick=null;break;
+    case'savetrig':{const p=u.dlg.pick;if(!p)return;tc.triggers[u.c].push({t:p,d:p==='VCS Trigger'?'Trigger on changes: +:*; quiet period: none':(TCTRIG.find(y=>y[0]===p)||[])[1]});u.dlg=null;toast('The trigger has been added');break}
+    case'savefail':{const d=u.draft,n=parseInt(d.timeout,10);if(d.timeoutOn&&!(n>0)){toast('Enter the number of minutes');return}
+      tc.fail[u.c]={timeout:d.timeoutOn?n:null,exit:!!d.exit,test:!!d.test,err:!!d.err,oom:!!d.oom};toast('Your changes have been saved');break}
+    case'savevs':tc.vs={mode:u.draft.mode,fmt:u.draft.fmt||'Kotlin',ui:!!u.draft.ui};toast(tc.vs.mode==='enabled'?`Versioned settings enabled: TeamCity commits the settings in ${tc.vs.fmt} to wiki-run`:'Versioned settings saved');break;
+    case'savepro':tc.theme=u.draft.theme||tc.theme;toast('Your changes have been saved');break;
+    case'newtoken':u.dlg={k:'token',name:'speedrun',exp:'30 days',scope:'same'};break;
+    case'mktoken':{const g=u.dlg,n=String(g.name||'').trim();if(!n){toast('Token name is required');return}
+      tc.tokens.push({n,exp:g.exp,scope:g.scope==='limited'?'Limited per project':'Same as current user'});
+      g.made='eyJ0eXAiOiAiVENWMiJ9.'+Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>(v%36).toString(36)).join('');break}
+    case'copy':toast('Token copied to the clipboard');return;
+    case'close':u.dlg=null;break;
+    case'qtop':{const[q]=tc.queue.splice(+x,1);if(q)tc.queue.unshift(q);break}
+    default:return;
+  }
+  tcRender();check();
+}
+$('#tc').addEventListener('click',e=>{
+  const u=tc.ui;
+  if(e.target.classList.contains('tcmodal')){u.dlg=null;tcRender();return}
+  const b=e.target.closest('[data-go],[data-a]');
+  if(u.menu&&!(b&&(b.closest('.tcmenu')||(b.dataset.a||'').startsWith('menu:')))){u.menu=null;u.thm=false;if(!b){tcRender();return}}
+  if(!b||b.disabled)return;
+  if(b.dataset.go!=null)tcGo(b.dataset.go);else tcAct(b.dataset.a,b);
+});
+function tcField(e){
+  const el=e.target,f=el.dataset.f;if(!f)return;
+  if(el.type==='radio'&&!el.checked)return;
+  const v=el.type==='checkbox'?el.checked:el.value,tgt=el.closest('.tcmodal')?tc.ui.dlg:tc.ui.draft;if(!tgt)return;
+  tgt[f]=v;
+  if(f==='timeout'&&String(v).trim()){tgt.timeoutOn=true;const cb=$('#tc [data-f=timeoutOn]');if(cb)cb.checked=true}
+  if(f==='timeoutOn'&&v&&e.type==='change'){const n=$('#tc [data-f=timeout]');if(n)n.focus()}
+  if(el.hasAttribute('data-rr')&&e.type==='change')tcRender();
+}
+$('#tc').addEventListener('change',tcField);
+$('#tc').addEventListener('input',e=>{if(e.target.id==='tcsq'){$('#tcsr').innerHTML=tcSearchHtml(e.target.value);return}if(e.target.type!=='checkbox'&&e.target.type!=='radio')tcField(e)});
+
+/* ---------- YouTrack: youtrack.html runs in the #yt iframe (?embed) and talks to the game through postMessage ----------
+   The page owns its UI and its goals; the game owns the timer, the clicks, Blitz, the leaderboard and the hints.
+   Its tasks arrive in a hello message (CH.youtrack is filled then, and the environment card becomes ready).
+   The message protocol is described next to the embed block in youtrack.html. */
+const YT={done:new Set()};
+const ytPost=m=>{const w=$('#yt').contentWindow;if(w)w.postMessage({to:'yt',...m},'*')};
+addEventListener('message',e=>{
+  const m=e.data;if(!m||m.from!=='yt'||e.source!==$('#yt').contentWindow)return;
+  if(m.t==='hello'){CH.youtrack.splice(0,CH.youtrack.length,...m.goals.map(g=>({id:g.id,t:g.t,r:g.r,f:g.f,c:()=>YT.done.has(g.id)})));
+    if($('#home').classList.contains('on'))renderHome();if(R.env==='youtrack')hud()}
+  else if(m.t==='state'){YT.done=new Set(m.done);check()}
+  else if(m.t==='click'){if(!R.running||R.env!=='youtrack')return;R.clicks++;paintCounts();if(m.on)markGood();else buddySad()}
+  else if(m.t==='search')openSearch();
+});
+// Ask for the tasks: the page may have said hello before this listener existed
+$('#yt').addEventListener('load',()=>ytPost({t:'hello'}));ytPost({t:'hello'});
+
 /* ---------- Speedrun ---------- */
 const fmt=ms=>{const t=Math.floor(ms/100);return String(Math.floor(t/600)).padStart(2,'0')+':'+String(Math.floor(t/10)%60).padStart(2,'0')+'.'+(t%10)};
 const now=()=>(R.running?R.el+performance.now()-R.t0:R.el)+R.pen;
-const BLITZ_MS=60000,blitz=()=>R.mode==='blitz';
-let raf=0;const tick=()=>{let v=now();
-  if(blitz()){v=Math.max(0,BLITZ_MS-v);if(R.running&&v<=0){endBlitz();return}
+/* Blitz length: 60 s by default, or #blitz=<seconds> in the URL (20–600), e.g. index.html#teamcity&blitz=120.
+   Runs keep their length (dur), and Blitz leaderboards only rank runs of the current length. */
+const hashOpts=()=>{const o={};location.hash.slice(1).split(/[&,]/).forEach(p=>{if(!p)return;const[k,v]=p.split('=');if(v==null)o.env=decodeURIComponent(k);else o[k]=decodeURIComponent(v)});return o};
+let BLITZ_MS=60000;
+function readBlitz(){const s=+hashOpts().blitz;BLITZ_MS=s>=20&&s<=600?Math.round(s)*1000:60000}
+readBlitz();
+const bsec=()=>BLITZ_MS/1000,blitz=()=>R.mode==='blitz';
+/* Every Blitz find adds FIND_BONUS_MS to the clock: the game ends at blitzEnd() of game time */
+const FIND_BONUS_MS=5000,blitzEnd=()=>BLITZ_MS+(B.bonus||0);
+let raf=0,hintAt=0;
+/* Paints the clock and ends a Blitz at 0. Returns false when it ended the Blitz. */
+function paintClock(){let v=now();
+  if(blitz()){v=Math.max(0,blitzEnd()-v);if(R.running&&v<=0){endBlitz();return false}
     const low=R.running&&v<10000;$('#clock').classList.toggle('low',low);$('#clockS').classList.toggle('low',low)}
-  $('#clock').textContent=$('#clockS').textContent=fmt(v);if(R.running)raf=requestAnimationFrame(tick)};
+  $('#clock').textContent=$('#clockS').textContent=fmt(v);return true}
+const tick=()=>{if(R.running)hintTick();if(paintClock()&&R.running)raf=requestAnimationFrame(tick)};
 function paintCounts(){if(blitz()){$('#clicks').textContent=B.finds.length;$('#clicksS').textContent=B.finds.length+' found'}else{$('#clicks').textContent=R.clicks;$('#clicksS').textContent=R.clicks+' clicks'}}
 function hud(){
   const g=R.goal;$('#gtitle').textContent=$('#gtitleS').textContent=g.t;
   paintCounts();const bz=blitz();
   $('#clockL').textContent=bz?'time left':'time';
   $('#clicksL').innerHTML=bz?`found · this one par ${g.r.length}`:`clicks · par <span id="par">${g.r.length}</span>`;
-  $('#gstate').textContent=bz?(R.running?`⏱ Blitz · find #${B.finds.length+1}`:'⏱ Blitz'):R.running?'Running — find it':'Target';
+  const pool=CH[R.env];
+  $('#gstate').textContent=bz?(R.running?`⏱ Blitz · ${B.finds.length} found · now find #${B.finds.length+1}`:'⏱ Blitz'):R.running?`Task ${pool.indexOf(g)+1} of ${pool.length} · find it`:'Target';
   $('#start').textContent=R.running?'↺ Restart':bz?'▶ Play Blitz again':'▶ Start run';$('#startS').textContent=R.running?'↺':'▶';
-  $('#giveup').textContent=bz&&R.running?'Skip ⏭':'Give up';$('#giveup').disabled=!R.running;$('#skipS').hidden=!(bz&&R.running);
-  $('#glist').innerHTML=GO.map(x=>{const b=bestOf(player(),'intellij',x.id);return`<button class="gi${x===R.goal?' on':''}" data-g="${x.id}"><span class="d">${b?'✓':''}</span><span>${esc(x.t)}</span><span class="b">${b?fmt(b.ms)+' · '+b.clicks:'par '+x.r.length}</span></button>`}).join('');
+  $('#giveup').textContent='Give up';$('#giveup').disabled=!R.running;$('#giveup').hidden=bz;hintUi();
+  paintTasks();
 }
+/* The task list, the progress bar and the phone counter, live: what is done (solved before, or found in this Blitz),
+   what is running now, what was skipped. Solved tasks are locked until every task is solved. */
+function taskState(c,done,found,skipped){
+  return R.running&&c===R.goal?'now':found.has(c.id)?'found':done.has(c.id)?'done':skipped.has(c.id)?'skip':'open'}
+function paintTasks(){
+  const pool=CH[R.env],done=solvedBy(R.env),bz=blitz(),found=new Map(bz?B.finds.map(f=>[f.id,f]):[]),skipped=new Set(bz&&R.running?B.skipped:[]);
+  const open=!pool.every(c=>done.has(c.id)),n=pool.filter(c=>done.has(c.id)||found.has(c.id)).length,me=player();
+  const sts=pool.map(c=>taskState(c,done,found,skipped));
+  $('#glist').innerHTML=`<div class="ghead">Tasks<span><b>${n}</b> of ${pool.length} done</span></div>`+pool.map((x,i)=>{const s=sts[i],b=bestOf(me,R.env,x.id),lock=open&&done.has(x.id)&&s!=='now';
+    const right=s==='found'?`+${found.get(x.id).pts}`:s==='done'?(b?fmt(b.ms)+' · '+b.clicks:'solved'):s==='skip'?'skipped':'par '+x.r.length;
+    return`<button class="gi s-${s}${x===R.goal&&!R.running?' on':''}" data-g="${x.id}"${lock?' disabled title="Solved: try the others"':''}${s==='now'?' aria-current="step"':''}><span class="d">${{now:'▶',found:'✓',done:'✓',skip:'↷',open:''}[s]}</span><span>${esc(x.t)}${s==='now'?'<em class="now">Now</em>':''}</span><span class="b">${right}</span></button>`}).join('');
+  $('#prog').innerHTML=`<span class="seg">${sts.map((s,i)=>`<i class="s-${s}" title="${esc(pool[i].t)}"></i>`).join('')}</span><small>${n} of ${pool.length} done</small>`;
+  $('#progS').textContent=`${n}/${pool.length}`;
+  const cur=$('#glist .s-now');if(cur){cur.scrollIntoView({block:'nearest'});document.scrollingElement.scrollTop=0}
+}
+/* A task was just found: its row flashes green */
+function flashTask(id){const row=$(`#glist [data-g="${id}"]`);if(row){row.classList.remove('just');void row.offsetWidth;row.classList.add('just')}}
 function startRun(){
   closeMenus();$('#set').classList.remove('on');$('#dm').classList.remove('on');$('#se').classList.remove('on');$('#bal').classList.remove('on');document.body.classList.remove('hudOpen');
-  R.mode='single';st=DEF();if(R.goal.id==='light')st.theme='Dark';applyState();
-  Object.assign(R,{running:true,t0:performance.now(),el:0,pen:0,clicks:0,unlocked:false});cancelAnimationFrame(raf);tick();hud();
+  R.mode='single';resetEnv();
+  Object.assign(R,{running:true,t0:performance.now(),el:0,pen:0,clicks:0,unlocked:false});hintReset();cancelAnimationFrame(raf);tick();hud();
 }
 function stopRun(win){
-  R.el=R.el+performance.now()-R.t0;R.running=false;cancelAnimationFrame(raf);tick();
+  R.el=R.el+performance.now()-R.t0;R.running=false;cancelAnimationFrame(raf);tick();hring(null);
   const g=R.goal,ms=now(),route=g.r.map(esc).join(' › ');
   let head,body,cel=null;
   let fin=false; // this win solved the player's last unsolved task
-  if(win){const me=player(),prev=bestOf(me,'intellij',g.id),best=!prev||cmpRun({ms,clicks:R.clicks},prev)<0,ses=curSession();
-    addRun({sid:ses.id,p:me,env:'intellij',ch:g.id,ms,clicks:R.clicks,pen:R.pen,at:Date.now()});
-    fin=!prev&&CH.intellij.every(c=>bestOf(me,'intellij',c.id));
-    const bd=board('intellij',g.id,ses.id),ov=overall('intellij',ses.id),rank=bd.findIndex(r=>samePlayer(r.p,me))+1;
+  const env=R.env,pool=CH[env];
+  if(win){const me=player(),prev=bestOf(me,env,g.id),pts=findPts({clicks:R.clicks,par:g.r.length,ms,hints:R.hints}),best=pts>highOf(me,env,g.id),ses=curSession();
+    addRun({sid:ses.id,p:me,env,ch:g.id,ms,clicks:R.clicks,pen:R.pen,hints:R.hints,pts,at:Date.now()});
+    fin=!prev&&pool.every(c=>bestOf(me,env,c.id));
+    const bd=board(env,g.id,ses.id),ov=overall(env,ses.id),rank=bd.findIndex(r=>samePlayer(r.p,me))+1;
     cel=grade(R.clicks,g.r.length,{best,top:rank===1&&bd.length>1,pen:R.pen>0});
-    head=`<span class="grade g${cel.tier}">${cel.label}</span>${best?'<span class="pb">personal best</span>':''}`;
-    body=`<p><b style="color:var(--ink)" class="cnt" data-ms="${ms}">${fmt(ms)}</b> · ${R.clicks} clicks (par ${g.r.length})${R.pen?` · includes ${R.pen/1000} s search penalty`:''}</p><p><b style="color:var(--ink)">#${rank}</b> of ${bd.length} on this task${best?'':` (your best ${fmt(prev.ms)})`} · <b style="color:var(--ink)">#${ov.findIndex(o=>samePlayer(o.p,me))+1}</b> in IntelliJ overall · “${esc(ses.name)}”</p><p>Fastest route: <code>${route}</code></p><p>${esc(g.f)}</p>`;
+    head=`<span class="grade g${cel.tier}">${cel.label}</span><span class="pb">${pts} pts</span>${best&&prev?'<span class="pb">high score</span>':''}`;
+    body=`<p><b style="color:var(--ink)" class="cnt" data-ms="${ms}">${fmt(ms)}</b> · ${R.clicks} clicks (par ${g.r.length})${R.pen?` · includes ${R.pen/1000} s penalty${R.hints?` (${R.hints} hint${R.hints>1?'s':''})`:''}`:''}</p><p>${ptsWhy({clicks:R.clicks,par:g.r.length,ms,hints:R.hints})}</p><p><b style="color:var(--ink)">#${rank}</b> of ${bd.length} on this task · <b style="color:var(--ink)">#${ov.findIndex(o=>samePlayer(o.p,me))+1}</b> in ${esc(envOf(env).n)} overall · “${esc(ses.name)}”</p><p>Fastest route: <code>${route}</code></p><p>${esc(g.f)}</p>`;
   }else{head='Run abandoned';body=`<p>Fastest route: <code>${route}</code></p><p>${esc(g.f)}</p>`}
-  const nx=GO[(GO.indexOf(g)+1)%GO.length];
-  $('#bal').innerHTML=`<h3>${head}</h3>${body}<div class="acts"><button class="pbtn pri" id="bNext">Next: ${esc(nx.t)}</button><button class="pbtn" id="bRetry">Retry</button><button class="pbtn" id="bLb">Leaderboard</button><button class="pbtn" id="bHome">⌂</button><button class="pbtn" id="bClose" aria-label="Close">✕</button></div>`;
+  const nx=nextOpen(g),again=!win||!nx; // a solved task is not offered again while others are open
+  $('#bal').innerHTML=`<h3>${head}</h3>${body}<div class="acts">${nx?`<button class="pbtn pri" id="bNext">Next: ${esc(nx.t)}</button>`:''}${again?'<button class="pbtn" id="bRetry">Retry</button>':''}<button class="pbtn" id="bLb">Leaderboard</button><button class="pbtn" id="bHome">⌂</button><button class="pbtn" id="bClose" aria-label="Close">✕</button></div>`;
   $('#bal').classList.add('on');
-  $('#bNext').onclick=()=>{R.goal=nx;startRun()};$('#bRetry').onclick=startRun;$('#bClose').onclick=()=>$('#bal').classList.remove('on');
-  $('#bLb').onclick=()=>openLb('intellij',g.id,curSession().id);$('#bHome').onclick=showHome;
+  if(nx)$('#bNext').onclick=()=>{R.goal=nx;startRun()};if(again)$('#bRetry').onclick=startRun;$('#bClose').onclick=()=>$('#bal').classList.remove('on');
+  $('#bLb').onclick=()=>openLb(env,g.id,curSession().id);$('#bHome').onclick=showHome;
   if(cel)celebrate(cel,ms);
   if(win){buddyCheer(true,fin);if(fin)gameFinished('celebrate')}
-  hud();
+  hud();if(win)flashTask(g.id);
 }
-function check(){if(R.running&&R.goal.c(st)){if(blitz())blitzFound();else stopRun(true)}}
+function check(){if(R.running&&R.goal.c(R.env==='teamcity'?tc:st)){if(blitz())blitzFound();else stopRun(true)}}
 
-/* ---------- 60-second Blitz: as many finds as possible in one minute ----------
+/* ---------- Blitz: as many finds as possible before the clock runs out (BLITZ_MS) ----------
+   One continuous game: the environment is fresh only at the start. A find does not reset anything: the next task
+   shows and the player goes on from the current screen (only Zen/Presentation mode is left, so the HUD comes back).
+   A task whose goal is already true in the current state is passed over.
+   No repeats: tasks this player already found in this session are left out. When none are left at the start,
+   repeats are allowed; when the last one is found mid-game, the Blitz ends early with "All found!".
    Tasks come in random order; each find celebrates and jumps to the next task with a fresh IDE.
    Skip is free (costs only time). Unlocking search takes 15 s off the clock. */
-const B={queue:[],finds:[],skips:0,c0:0};
+const B={queue:[],finds:[],skips:0,skipped:new Set(),bonus:0,c0:0};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function clearUi(){closeMenus();['#set','#dm','#se','#bal'].forEach(s=>$(s).classList.remove('on'));document.body.classList.remove('hudOpen')}
+/* Tasks this player already found in this session in env: Single wins and Blitz finds (ids) */
+/* Tasks this nickname has already solved in env (Single wins and Blitz finds, on this device). A new game leaves them out;
+   only when every task is solved do they come back. */
+function solvedBy(env){const me=player(),s=new Set();
+  allRuns().forEach(r=>{if(r.env!==env||!samePlayer(r.p,me))return;if(r.mode==='blitz')(r.ids||[]).forEach(i=>s.add(i));else s.add(r.ch)});return s}
+/* The next task after g that this player has not solved yet (null when none is left) */
+function nextOpen(g){const pool=CH[R.env],done=solvedBy(R.env),i=pool.indexOf(g);
+  return[...pool.slice(i+1),...pool.slice(0,i)].find(c=>!done.has(c.id))||null}
 function startBlitz(){
-  clearUi();R.mode='blitz';Object.assign(B,{queue:shuffle(CH.intellij.slice()),finds:[],skips:0});
-  Object.assign(R,{running:true,t0:performance.now(),el:0,pen:0,clicks:0});cancelAnimationFrame(raf);nextBlitzTask();tick();
+  clearUi();R.mode='blitz';const done=solvedBy(R.env),fresh=CH[R.env].filter(c=>!done.has(c.id));
+  Object.assign(B,{queue:shuffle((fresh.length?fresh:CH[R.env]).slice()),finds:[],skips:0,skipped:new Set(),bonus:0,repeat:!fresh.length});
+  if(B.repeat)toast(`You have solved every ${envOf(R.env).n} task, so tasks repeat now. Or try another environment!`,4500);
+  R.running=false;resetEnv(); // fresh environment once, for the whole game
+  Object.assign(R,{running:true,t0:performance.now(),el:0,pen:0,clicks:0});cancelAnimationFrame(raf);nextBlitzTask();if(R.running)tick();
 }
+const envState=()=>R.env==='teamcity'?tc:st;
 function nextBlitzTask(){
-  if(!B.queue.length)B.queue=shuffle(CH.intellij.slice());
-  R.goal=B.queue.shift();R.unlocked=false;B.c0=R.clicks;
-  clearUi();st=DEF();if(R.goal.id==='light')st.theme='Dark';applyState();hud();
+  const S=envState();
+  let i=B.queue.findIndex(c=>!c.c(S));
+  if(i<0){
+    const found=new Set(B.finds.map(f=>f.id)),done=B.repeat?new Set():solvedBy(R.env);
+    const left=CH[R.env].filter(c=>!found.has(c.id)&&!done.has(c.id));
+    if(!left.length){endBlitz(true);return}
+    B.queue=shuffle(left);i=B.queue.findIndex(c=>!c.c(S));
+    if(i<0){resetEnv();i=0} // every task left is already true on screen: only then start the environment over
+  }
+  R.goal=B.queue.splice(i,1)[0];R.unlocked=false;B.c0=R.clicks;B.t0=now();
+  closeMenus();['#se','#bal'].forEach(s=>$(s).classList.remove('on'));
+  if(st.zen||st.present){st.zen=st.present=false;applyState()}
+  hintReset();hud();
 }
 function blitzFound(){
-  const g=R.goal,clicks=R.clicks-B.c0,par=g.r.length,pen=R.unlocked;
-  B.finds.push({id:g.id,t:g.t,clicks,par});
-  celebrate(grade(clicks,par,{pen}),null,true);buddyPlay('happy',true);nextBlitzTask();
+  const g=R.goal,clicks=R.clicks-B.c0,par=g.r.length,pen=R.unlocked||R.hints>0;
+  const f={id:g.id,t:g.t,clicks,par,hints:R.hints,ms:now()-B.t0};f.pts=findPts(f);B.finds.push(f);
+  B.bonus+=FIND_BONUS_MS;toast(`+${FIND_BONUS_MS/1000} s for the find`);
+  ['#clock','#clockS'].forEach(s=>{const c=$(s);c.classList.remove('gain');void c.offsetWidth;c.classList.add('gain');clearTimeout(c._g);c._g=setTimeout(()=>c.classList.remove('gain'),900)});
+  celebrate(grade(clicks,par,{pen}),null,true);buddyPlay('happy',true);nextBlitzTask();flashTask(g.id);
 }
-function blitzScore(){return{finds:B.finds.length,over:B.finds.reduce((a,f)=>a+Math.max(0,f.clicks-f.par),0),perfect:B.finds.filter(f=>f.clicks<=f.par).length}}
-function endBlitz(){
-  R.el=R.el+performance.now()-R.t0;R.running=false;cancelAnimationFrame(raf);clearUi();st.zen=st.present=false;applyState();
-  const me=player(),ses=curSession(),sc=blitzScore(),prev=blitzBoard('intellij').find(r=>samePlayer(r.p,me));
-  addRun({sid:ses.id,p:me,env:'intellij',ch:'blitz',mode:'blitz',finds:sc.finds,over:sc.over,perfect:sc.perfect,skips:B.skips,clicks:R.clicks,ms:BLITZ_MS,pen:R.pen,at:Date.now()});
-  const bd=blitzBoard('intellij',ses.id),rank=bd.findIndex(r=>samePlayer(r.p,me))+1,best=!prev||cmpBlitz(sc,prev)<0;
-  const t=sc.finds===0?0:(rank===1&&bd.length>1&&sc.finds>=3)?4:sc.finds>=7?4:sc.finds>=5?3:sc.finds>=3?2:1;
-  const label=['Time!','Time! Nice','Time! Great run','Time! Huge run','LEGENDARY BLITZ!'][t];
-  $('#bal').innerHTML=`<h3><span class="grade g${t}">${sc.finds} found</span>${best&&sc.finds?'<span class="pb">personal best</span>':''}</h3>
-    <p><b style="color:var(--ink)" class="cntn" data-n="${sc.finds}">${sc.finds}</b> finds in 60 s · ${sc.perfect} at or under par · ${sc.over} extra clicks${B.skips?` · ${B.skips} skipped`:''}${R.pen?` · −${R.pen/1000} s search`:''}</p>
-    <p><b style="color:var(--ink)">#${rank}</b> of ${bd.length} in IntelliJ Blitz · “${esc(ses.name)}”${best||!prev?'':` · your best ${prev.finds}`}</p>
-    ${B.finds.length?`<p>${B.finds.map(f=>`${f.clicks<=f.par?'⭐':'✓'} ${esc(f.t)} <span class="muted">(${f.clicks}/${f.par})</span>`).join('<br>')}</p>`:'<p>No finds this time. The ≡ menu and the ⚙ gear hide most of them!</p>'}
+const clean=f=>f.clicks<=f.par&&!f.hints; // a hinted find never counts as perfect
+function blitzScore(all){const left=all?Math.floor(Math.max(0,blitzEnd()-now())/1000):0,sum=k=>B.finds.reduce((a,f)=>a+(f[k]||0),0);
+  return{finds:B.finds.length,over:B.finds.reduce((a,f)=>a+Math.max(0,f.clicks-f.par),0),perfect:B.finds.filter(clean).length,hints:sum('hints'),bonus:left*ALL_BONUS,pts:sum('pts')+left*ALL_BONUS}}
+function endBlitz(all){
+  R.el=R.el+performance.now()-R.t0;R.running=false;cancelAnimationFrame(raf);clearUi();hring(null);st.zen=st.present=false;applyState();tick();
+  const env=R.env,me=player(),ses=curSession(),sc=blitzScore(all),high=highOf(me,env,'blitz');
+  if(env==='teamcity'){tc.ui.menu=tc.ui.dlg=null;tcRender()}
+  addRun({sid:ses.id,p:me,env,ch:'blitz',mode:'blitz',finds:sc.finds,over:sc.over,perfect:sc.perfect,hints:sc.hints,pts:sc.pts,ids:B.finds.map(f=>f.id),all:!!all,dur:BLITZ_MS,skips:B.skips,clicks:R.clicks,bonus:B.bonus,ms:all?Math.min(now(),blitzEnd()):blitzEnd(),pen:R.pen,at:Date.now()});
+  const bd=blitzBoard(env,ses.id),rank=bd.findIndex(r=>samePlayer(r.p,me))+1,best=sc.finds>0&&sc.pts>high;
+  const t=all?4:sc.finds===0?0:(rank===1&&bd.length>1&&sc.finds>=3)?4:sc.finds>=7?4:sc.finds>=5?3:sc.finds>=3?2:1;
+  const label=all?'ALL FOUND!':['Time!','Time! Nice','Time! Great run','Time! Huge run','LEGENDARY BLITZ!'][t];
+  $('#bal').innerHTML=`<h3><span class="grade g${t}">${all?`All found! ${sc.finds} of ${sc.finds}`:sc.finds+' found'}</span><span class="pb">${sc.pts} pts</span>${best&&high>=0?'<span class="pb">high score</span>':''}</h3>
+    <p><b style="color:var(--ink)" class="cntn" data-n="${sc.finds}">${sc.finds}</b> finds ${all?`: every task, with ${fmt(Math.max(0,blitzEnd()-now()))} to spare`:`in ${bsec()} s`}${B.bonus?` (+${B.bonus/1000} s earned)`:''} · ${sc.perfect} perfect · ${sc.over} extra clicks${sc.hints?` · ${sc.hints} hint${sc.hints>1?'s':''}`:''}${B.skips?` · ${B.skips} skipped`:''}${R.pen?` · −${R.pen/1000} s penalties`:''}</p>
+    <p><b style="color:var(--ink)">#${rank}</b> of ${bd.length} in ${esc(envOf(env).n)} Blitz · “${esc(ses.name)}”${best||high<0?'':` · your high score ${high}`}${sc.bonus?` · +${sc.bonus} for the time left`:''}</p>
+    ${B.finds.length?`<p>${B.finds.map(f=>`${clean(f)?'⭐':'✓'} ${esc(f.t)} <span class="muted">(${f.clicks}/${f.par}${f.hints?` · ${f.hints} hint${f.hints>1?'s':''}`:''}) · ${f.pts} pts</span>`).join('<br>')}</p>`:`<p>No finds this time. ${env==='teamcity'?'Edit configuration, the Actions menu and your avatar hide most of them!':'The ≡ menu and the ⚙ gear hide most of them!'}</p>`}
     <div class="acts"><button class="pbtn pri" id="bAgain">▶ Play again</button><button class="pbtn" id="bLb">Leaderboard</button><button class="pbtn" id="bHome">⌂ Next player</button><button class="pbtn" id="bClose" aria-label="Close">✕</button></div>`;
   $('#bal').classList.add('on');
-  $('#bAgain').onclick=startBlitz;$('#bLb').onclick=()=>openLb('intellij','__blitz',ses.id);$('#bHome').onclick=showHome;$('#bClose').onclick=()=>$('#bal').classList.remove('on');
+  $('#bAgain').onclick=startBlitz;$('#bLb').onclick=()=>openLb(env,'__blitz',ses.id);$('#bHome').onclick=showHome;$('#bClose').onclick=()=>$('#bal').classList.remove('on');
   if(sc.finds)buddyCheer(true,true);
   gameFinished(sc.finds?'celebrate':'sad');
   hud();celebrate({tier:t,label,sub:`${sc.perfect} perfect · #${rank} this session`,clicks:sc.finds,par:null},null,false);
 }
 document.addEventListener('pointerdown',e=>{if(!R.running)return;if(e.target.closest('.hud,.mbarS,.bal,.toast,#home,#lb'))return;
-  const el=e.target.closest('button,.mi,.node,label.ctl,input,select,.gi,[data-bg]');
-  if(el){R.clicks++;paintCounts();if(!onRoute(el))buddySad()}},true);
+  const el=e.target.closest('button,.mi,.node,label.ctl,label.tck,input,select,textarea,.gi,[data-bg]');
+  if(el){R.clicks++;paintCounts();hintSeen(el);if(!onRoute(el))buddySad()}},true);
+document.addEventListener('click',()=>{if(R.running&&R.hints>=2){setTimeout(hintFollow,60);setTimeout(hintFollow,350)}},true);
+addEventListener('resize',()=>{if(R.running&&R.hints>=2)hintFollow()});
+
+/* ---------- Hints: level 1 names where the route starts (+5 s), level 2 rings the next control on screen and keeps
+   following the route (+10 s more). Both go into R.pen like a search unlock, so in Blitz they come off the clock.
+   Any hint caps the grade at Nice, and a hinted find is never perfect. R.hstep is the furthest route step clicked;
+   the ring looks for the next step on screen (R.hstep+1), or falls back to an earlier one that is visible. ---------- */
+const HINT_MS=[5000,10000],NUDGE_MS=15000;
+const HINT_SEL='button,.mi,.node,label.ctl,label.tck,input,select,textarea,[data-bg]';
+const STEP_SAY={'≡':'≡ main menu','⚙':'⚙ gear','':'… next to Run','avatar':'your avatar'};
+/* A new task can start mid-route (Blitz keeps the screen): begin from the furthest step that is already on screen.
+   Generic labels (Save, OK…) are ignored here, since they show on many pages. */
+const GENERIC=/^(save|apply|ok|create|pause|install|run build|uncheck|type .*)$/;
+function hintStart(){
+  const r=R.goal.r||[],cand=[...document.querySelectorAll(HINT_SEL)].filter(el=>!el.disabled&&el.getClientRects().length&&!el.closest('.hud,.mbarS,.bal,.toast,#home,#lb'));
+  for(let i=r.length-1;i>0;i--)if(!GENERIC.test(stepName(r[i]))&&cand.some(el=>stepScore(el,r[i])===2))return i-1;
+  return -1}
+function hintReset(){
+  Object.assign(R,{hints:0,hstep:R.running&&R.env!=='youtrack'?hintStart():-1,good:performance.now(),nudged:false});$('#hintT').hidden=true;hring(null);hintUi();
+  if(R.env==='youtrack')ytPost({t:'task',r:R.running?R.goal.r:null,lock:R.running&&$('#hard').checked}); // YouTrack tracks the route steps itself
+}
+function hintUi(){const n=R.hints||0,on=R.running;
+  $('#hintB').innerHTML=n===0?'💡 Hint <small>+5 s</small>':n===1?'💡 Show me <small>+10 s</small>':'💡 Showing';
+  $('#hintB').disabled=$('#hintS').disabled=!on||n>=2;$('#skipB').disabled=!on;$('#skipS').hidden=!on;
+  if(!on||n>=2)['#hintB','#hintS'].forEach(s=>$(s).classList.remove('nudge'));
+}
+/* How well a control matches a route step: 2 exact, 1 loose, 0 not at all. Same label rules as onRoute. */
+function stepScore(el,step){
+  const x=stepName(step);
+  if(x==='≡')return el.closest('#mm')?2:0;if(x==='⚙')return el.closest('#gear')?2:0;
+  if(el.closest('#mm,#gear'))return 0;
+  if(x==='pick an image')return el.matches('[data-bg]')?2:0;
+  if(x==='uncheck')return el.matches('label.ctl')&&el.querySelector('input[type=checkbox]:checked')?2:0;
+  if(x.startsWith('type '))return typeScore(el,x);
+  if(x.startsWith('pick '))return el.matches('select')&&[...el.options].some(o=>stepName(o.textContent)===x.slice(5))?2:0;
+  const box=el.matches('input[type=checkbox],input[type=radio]')?el.closest('label')||el:el;
+  const t=stepName(box.dataset&&box.dataset.r||box.innerText||box.value||box.getAttribute('aria-label')||box.title||'');
+  if(!t)return x===''&&box.matches('button')?2:0;
+  const m=x.match(/^(.+) \((.+)\)$/);
+  if(m&&t===m[1]){const card=el.closest('.pl');return card&&card.innerText.toLowerCase().includes(m[2])?2:0}
+  return x===t?2:x.length>3&&t.includes(x)?1:0;
+}
+/* "type 30" wants a number field; "type a comment" a text field, best one whose label or placeholder names it */
+function typeScore(el,x){
+  if(/^type \d+$/.test(x))return el.matches('input[type=number]')?2:0;
+  if(!el.matches('textarea,input:not([type]),input[type=text]'))return 0;
+  const lab=`${el.closest('label')?.textContent||''} ${el.placeholder||''} ${el.getAttribute('aria-label')||''}`.toLowerCase();
+  return x.slice(5).split(' ').some(w=>w.length>3&&lab.includes(w))?2:1}
+/* The furthest step (up to i) that a click matches: steps can repeat a label (Pause… then Pause) */
+function hintSeen(el){const r=R.goal.r;if(!r)return;
+  for(let i=Math.min(r.length-1,R.hstep+1);i>=0;i--)if(stepScore(el,r[i])){R.hstep=Math.max(R.hstep,i);markGood();return}}
+/* A right step: the nudge goes away and the "stuck" line with it */
+function markGood(){R.good=performance.now();R.nudged=false;['#hintB','#hintS'].forEach(s=>$(s).classList.remove('nudge'));if(!R.hints)$('#hintT').hidden=true}
+function hintTarget(){
+  const r=R.goal.r,top=document.querySelector('#tc .tcmodal')||['#dm','#set','#se'].map(s=>$(s)).find(m=>m.classList.contains('on'))||null;
+  const cand=[...document.querySelectorAll(HINT_SEL)].filter(el=>!el.disabled&&el.getClientRects().length&&!el.closest('.hud,.mbarS,.bal,.toast,#home,#lb')&&(!top||top.contains(el)||el.closest('.menu')));
+  for(let i=Math.min(r.length-1,R.hstep+1);i>=0;i--){let best=null,bs=0;
+    for(const el of cand){const s=stepScore(el,r[i]);if(s>bs){bs=s;best=el;if(s===2)break}}
+    if(best)return{el:best,i}}
+  return null}
+/* The ring and its caption ("Click “Triggers”", "Type 30"…). With no element, it hides; after a run it also tells YouTrack. */
+function hring(el,cap){const h=$('#hring');
+  if(!el){h.classList.remove('on');if(R.env==='youtrack'&&!R.running)ytPost({t:'task',r:null,lock:false});return}
+  let b=el.getBoundingClientRect();const p=4;
+  if(!el.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))){el.scrollIntoView({block:'nearest'});document.scrollingElement.scrollTop=0;b=el.getBoundingClientRect()} // (the page itself never scrolls) // scrolled away or covered: bring it in
+  Object.assign(h.style,{left:b.left-p+'px',top:b.top-p+'px',width:b.width+2*p+'px',height:b.height+2*p+'px'});
+  $('#hcap').textContent=cap||'';h.classList.toggle('below',b.top<40);h.classList.add('on')}
+function hintFollow(){
+  if(R.env==='youtrack'){ytPost({t:'ring',on:R.running&&R.hints>=2});return}
+  if(!R.running||R.hints<2){hring(null);return}
+  const tg=hintTarget();hring(tg&&tg.el,tg&&stepDo(R.goal.r[tg.i]));
+  if(!tg){$('#hintT').textContent=`Close what is open and start again from ${stepSay(R.goal.r[0])}`;$('#hintT').hidden=false}
+}
+/* A step as a place (level 1) and as an instruction (the ring caption) */
+function stepSay(s){const k=stepName(s);return STEP_SAY[k]||`“${s}”`}
+function stepDo(s){const x=stepName(s);
+  return x==='≡'?'Open the main menu':x==='⚙'?'Open the gear menu':x===''?'Run custom build (…)':x==='avatar'?'Open your avatar menu':x==='uncheck'?'Uncheck this':
+    x==='pick an image'?'Pick an image':x.startsWith('type ')?'Type '+s.slice(5):x.startsWith('pick ')?'Pick '+s.slice(5):`Click “${s}”`}
+function useHint(){
+  if(!R.running||R.hints>=2)return;
+  R.hints++;R.pen+=HINT_MS[R.hints-1];
+  const r=R.goal.r,msg=R.hints===1?`First steps: ${r.slice(0,2).map(stepSay).join(' › ')} · ${r.length} steps in all`:'Follow the yellow ring: its label says what to do';
+  $('#hintT').textContent=msg;$('#hintT').hidden=false;
+  toast(`💡 ${msg} · +${HINT_MS[R.hints-1]/1000} s`,3500);
+  hintUi();hintFollow();tick();
+}
+/* Called from tick(): keeps the ring on its control and nudges a player who has not found a step for a while */
+function hintTick(){const t=performance.now();
+  if(R.hints>=2&&t-hintAt>400){hintAt=t;hintFollow()}
+  if(R.hints<2&&t-R.good>NUDGE_MS&&!R.nudged){R.nudged=true;['#hintB','#hintS'].forEach(s=>$(s).classList.add('nudge'));
+    if(!R.hints){$('#hintT').textContent='Stuck? Take a hint';$('#hintT').hidden=false}
+    if(!$('#hud').clientWidth)toast('Stuck? Tap 💡 for a hint',3000)}
+}
+function skipTask(){
+  if(!R.running)return;
+  if(blitz()){B.skips++;B.skipped.add(R.goal.id);toast('Skipped: '+R.goal.t);nextBlitzTask();return}
+  const pool=CH[R.env],me=player(),i=pool.indexOf(R.goal),order=[...pool.slice(i+1),...pool.slice(0,i)];
+  R.goal=nextOpen(R.goal)||order[0]||R.goal;toast('Skipped. Next: '+R.goal.t);startRun();
+}
+$('#hintB').onclick=$('#hintS').onclick=useHint;
+setInterval(()=>{if(R.running){hintTick();paintClock()}},500); // rAF pauses in background tabs: the clock, the Blitz end, the nudge and the ring should not
+$('#skipB').onclick=$('#skipS').onclick=skipTask;
 /* Is the clicked control one of the steps of the current target's route (R.goal.r)? Steps are matched by their label:
    ≡ and ⚙ are the two toolbar buttons, "uncheck" is any checkbox, "pick an image" any background tile,
    "Install (plugin)" an Install button. A control without a label counts as fine. */
@@ -1410,13 +2004,14 @@ function onRoute(el){
   if(el.closest('[data-bg]'))return r.includes('pick an image');
   const box=el.matches('input[type=checkbox],input[type=radio]')?el.closest('label')||el:el;
   if(r.includes('uncheck')&&(box.matches('label.ctl')||el.matches('input[type=checkbox]')))return true;
-  const t=stepName(box.innerText||box.value||box.getAttribute('aria-label')||box.title||'');
+  if(el.matches('input[type=number]')&&r.some(x=>x.startsWith('type ')))return true;
+  const t=stepName(box.dataset&&box.dataset.r||box.innerText||box.value||box.getAttribute('aria-label')||box.title||'');
   if(!t)return true;
   return r.some(x=>x===t||x.startsWith(t+' (')||(x.length>3&&t.includes(x)));
 }
 $('#start').onclick=$('#startS').onclick=()=>blitz()?startBlitz():startRun();
-$('#giveup').onclick=$('#skipS').onclick=()=>{if(!R.running)return;if(blitz()){B.skips++;toast('Skipped: '+R.goal.t);nextBlitzTask()}else stopRun(false)};
-$('#glist').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||(R.running&&blitz()))return;R.mode='single';R.goal=GO.find(x=>x.id===b.dataset.g);if(R.running)startRun();else hud()};
+$('#giveup').onclick=()=>{if(!R.running)return;if(blitz())skipTask();else stopRun(false)};
+$('#glist').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||b.disabled||(R.running&&blitz()))return;R.mode='single';R.goal=CH[R.env].find(x=>x.id===b.dataset.g);if(R.running)startRun();else hud()};
 $('#hudOpen').onclick=()=>document.body.classList.toggle('hudOpen');
 $('#hudX').onclick=()=>{if(innerWidth<=860)document.body.classList.remove('hudOpen');else{$('#main').classList.add('hOff');$('#tHud').classList.remove('on')}};
 $('#tHud').onclick=()=>{$('#main').classList.toggle('hOff');$('#tHud').classList.toggle('on')};
@@ -1424,6 +2019,8 @@ $('#tProj').onclick=()=>{$('#main').classList.toggle('pOff');$('#tProj').classLi
 document.addEventListener('keydown',e=>{
   if($('#lb').classList.contains('on')){if(e.key==='Escape')closeLb();return}
   if($('#home').classList.contains('on')){if(e.key==='Enter'&&e.target.id==='pname')$('#go').click();return}
+  if(e.key==='Escape'&&R.env==='youtrack')return; // the iframe handles its own keys
+  if(e.key==='Escape'&&R.env==='teamcity'){const u=tc.ui;if(u.menu||u.dlg){u.menu=u.dlg=null;tcRender()}return}
   if(e.key==='Escape'){if(layer.length)closeMenus();else if($('#se').classList.contains('on'))$('#se').classList.remove('on');else if($('#dm').classList.contains('on'))$('#dm').classList.remove('on');else if($('#set').classList.contains('on'))$('#set').classList.remove('on');else if(st.zen||st.present){st.zen=st.present=false;applyState()}}
   if(e.ctrlKey&&e.altKey&&(e.key==='s'||e.key==='S')){e.preventDefault();openSettings()}
   if(e.ctrlKey&&e.shiftKey&&(e.key==='a'||e.key==='A')){e.preventDefault();openSearch()}
@@ -1507,21 +2104,33 @@ function newSession(){const s=sessions(),id='s'+Date.now();s.list.push({id,name:
 function renameSession(n){const s=sessions(),x=s.list.find(x=>x.id===s.cur);if(x&&n.trim()){x.name=n.trim();store.set(SK,s)}}
 const allRuns=()=>store.get(RK)||[];
 function addRun(r){const a=allRuns();a.push(r);store.set(RK,a)}
-const cmpRun=(a,b)=>a.ms-b.ms||a.clicks-b.clicks;
-function board(env,ch,sid){const best=new Map();
-  allRuns().forEach(r=>{if(r.env!==env||r.ch!==ch||(sid&&r.sid!==sid))return;const k=r.p.trim().toLowerCase(),b=best.get(k);if(!b||cmpRun(r,b)<0)best.set(k,r)});
-  return[...best.values()].sort(cmpRun)}
+/* ---------- Points ----------
+   A find is worth 100, plus up to 50 for clicks (10 less for every click over par), plus up to 50 for speed
+   (2 less for every second, penalties included), minus 25 per hint; it never earns less than 10.
+   A Blitz that finds every task adds ALL_BONUS points for every second left.
+   Boards rank each player's LATEST game (a new game replaces the old score); every game stays in the history. */
+const ALL_BONUS=5;
+const findPts=({clicks,par,ms,hints})=>Math.max(10,100+Math.max(0,50-10*Math.max(0,clicks-par))+Math.max(0,50-2*Math.floor(ms/1000))-25*(hints||0));
+const ptsOf=r=>r.pts??(r.mode==='blitz'?(r.finds||0)*100:findPts(r)); // runs saved before points existed
+function ptsWhy(f){const c=Math.max(0,50-10*Math.max(0,f.clicks-f.par)),s=Math.max(0,50-2*Math.floor(f.ms/1000)),h=25*(f.hints||0);
+  return`100 found + ${c} clicks + ${s} speed${h?` − ${h} hints`:''} = <b style="color:var(--ink)">${findPts(f)} pts</b>`}
+const cmpPts=(a,b)=>ptsOf(b)-ptsOf(a)||a.ms-b.ms||(a.at||0)-(b.at||0);
+/* The latest run of each player that passes keep(r), ranked by points */
+function latest(keep){const m=new Map();
+  allRuns().forEach(r=>{if(!keep(r))return;const k=r.p.trim().toLowerCase(),b=m.get(k);if(!b||(r.at||0)>=(b.at||0))m.set(k,r)});
+  return[...m.values()].sort(cmpPts)}
+function board(env,ch,sid){return latest(r=>r.env===env&&r.ch===ch&&r.mode!=='blitz'&&(!sid||r.sid===sid))}
 function bestOf(p,env,ch){return board(env,ch).find(r=>samePlayer(r.p,p))||null}
-/* Environment ranking: each environment has its own tasks, so players are ranked per environment:
-   most tasks solved, then lowest total of best times, then fewest clicks. */
+/* The highest points this player ever had on ch ('blitz' for Blitz games of the current length), -1 when none */
+function highOf(p,env,ch){return allRuns().filter(r=>r.env===env&&r.ch===ch&&samePlayer(r.p,p)&&(ch!=='blitz'||(r.dur||60000)===BLITZ_MS)).reduce((a,r)=>Math.max(a,ptsOf(r)),-1)}
+/* Single ranking per environment: total points of each player's latest run on every task, then tasks solved, then time */
 function overall(env,sid){const m=new Map();
-  CH[env].forEach(c=>board(env,c.id,sid).forEach(r=>{const k=r.p.trim().toLowerCase(),o=m.get(k)||{p:r.p,done:0,ms:0,clicks:0,par:0};o.done++;o.ms+=r.ms;o.clicks+=r.clicks;o.par+=c.r.length;m.set(k,o)}));
-  return[...m.values()].sort((a,b)=>b.done-a.done||a.ms-b.ms||a.clicks-b.clicks)}
-/* Blitz ranking: most finds in 60 s, then fewest extra clicks over par, then earliest */
-const cmpBlitz=(a,b)=>b.finds-a.finds||a.over-b.over||(a.at||0)-(b.at||0);
-function blitzBoard(env,sid){const best=new Map();
-  allRuns().forEach(r=>{if(r.mode!=='blitz'||r.env!==env||(sid&&r.sid!==sid))return;const k=r.p.trim().toLowerCase(),b=best.get(k);if(!b||cmpBlitz(r,b)<0)best.set(k,r)});
-  return[...best.values()].sort(cmpBlitz)}
+  CH[env].forEach(c=>board(env,c.id,sid).forEach(r=>{const k=r.p.trim().toLowerCase(),o=m.get(k)||{p:r.p,done:0,ms:0,clicks:0,par:0,pts:0};o.done++;o.ms+=r.ms;o.clicks+=r.clicks;o.par+=c.r.length;o.pts+=ptsOf(r);m.set(k,o)}));
+  return[...m.values()].sort((a,b)=>b.pts-a.pts||b.done-a.done||a.ms-b.ms)}
+/* Blitz ranking: points of each player's latest game of the current length (old runs without dur were 60 s) */
+function blitzBoard(env,sid){return latest(r=>r.mode==='blitz'&&r.env===env&&(!sid||r.sid===sid)&&(r.dur||60000)===BLITZ_MS)}
+/* Everything this player did in env, newest first */
+const historyOf=env=>allRuns().filter(r=>r.env===env&&samePlayer(r.p,player())).sort((a,b)=>(b.at||0)-(a.at||0));
 const when=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
 
 /* ---------- Environments ---------- */
@@ -1533,20 +2142,31 @@ const MART={
  blitz:`<svg viewBox="0 0 240 96" aria-hidden="true"><rect width="240" height="96" fill="#1E1F22"/><circle cx="62" cy="48" r="30" fill="none" stroke="#2B2D30" stroke-width="8"/><circle cx="62" cy="48" r="30" fill="none" stroke="#fe2857" stroke-width="8" stroke-linecap="round" stroke-dasharray="132 189" transform="rotate(-90 62 48)"/><text x="62" y="54" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="16" font-weight="600" fill="#DFE1E5">0:42</text><g font-family="Inter,sans-serif" font-size="9"><rect x="112" y="16" width="112" height="16" rx="4" fill="#2B2D30"/><path d="m118 24 2.5 2.5 4.5-5" stroke="#3dea62" stroke-width="1.6" fill="none"/><rect x="132" y="22" width="56" height="4" rx="2" fill="#868A91"/><rect x="112" y="40" width="112" height="16" rx="4" fill="#2B2D30"/><path d="m118 48 2.5 2.5 4.5-5" stroke="#3dea62" stroke-width="1.6" fill="none"/><rect x="132" y="46" width="72" height="4" rx="2" fill="#868A91"/><rect x="112" y="64" width="112" height="16" rx="4" fill="#2B2D30" stroke="#fe2857" stroke-opacity=".6"/><circle cx="121" cy="72" r="3" fill="none" stroke="#fe2857" stroke-width="1.4"/><rect x="132" y="70" width="48" height="4" rx="2" fill="#DFE1E5"/></g></svg>`,
  single:`<svg viewBox="0 0 240 96" aria-hidden="true"><rect width="240" height="96" fill="#1E1F22"/><g font-family="JetBrains Mono,monospace" font-size="10" fill="#DFE1E5" text-anchor="middle"><rect x="16" y="36" width="24" height="24" rx="5" fill="#2B2D30" stroke="#43454A"/><text x="28" y="52">≡</text><rect x="52" y="36" width="44" height="24" rx="5" fill="#2B2D30" stroke="#43454A"/><text x="74" y="52">View</text><rect x="108" y="36" width="56" height="24" rx="5" fill="#2B2D30" stroke="#43454A"/><text x="136" y="52" font-size="9">Appear.</text></g><g fill="#868A91"><path d="M48 48 43 45v6zM104 48 99 45v6zM172 48 167 45v6z"/></g><circle cx="200" cy="48" r="20" fill="none" stroke="#3dea62" stroke-width="2"/><circle cx="200" cy="48" r="11" fill="none" stroke="#3dea62" stroke-width="2"/><circle cx="200" cy="48" r="3.5" fill="#3dea62"/><text x="200" y="86" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#868A91">par 4</text></svg>`};
 const ENVS=[
- {id:'intellij',n:'IntelliJ IDE',b:'IJ',g:'linear-gradient(135deg,#7F52FF,#E24462)',d:'Main menu, Settings tree, Marketplace, view modes.',ready:true},
- {id:'teamcity',n:'TeamCity',b:'TC',g:'linear-gradient(135deg,#16161D,#3574F0)',d:'Build configurations, triggers, tokens, versioned settings.',ready:false,
-  plan:['Add a VCS trigger to Build','Pause the Deploy configuration','Create an access token','Store versioned settings in Kotlin DSL','Fail Tests after 30 minutes','Put a custom build at the queue top','Switch to the dark theme']},
- {id:'youtrack',n:'YouTrack',b:'YT',g:'linear-gradient(135deg,#E24462,#F2C55C)',d:'Issues, agile boards, project settings, profile.',ready:false,
-  plan:['Switch to the dark theme','Enable time tracking','Create a Kanban board','Turn on two-factor authentication','Add a “Story points” field','Enable the helpdesk','Attach the Auto-assign workflow']}];
-const CH={intellij:GO,teamcity:[],youtrack:[]};
+ {id:'intellij',n:'IntelliJ IDE',b:'IJ',g:'linear-gradient(135deg,#7F52FF,#E24462)',d:'Main menu, Settings tree, Marketplace, view modes.'},
+ {id:'teamcity',n:'TeamCity',b:'TC',g:'linear-gradient(135deg,#16161D,#3574F0)',d:'Build configurations, triggers, tokens, versioned settings.'},
+ {id:'youtrack',n:'YouTrack',b:'YT',g:'linear-gradient(135deg,#E24462,#F2C55C)',d:'Issues, agile boards, project settings, profile.'}]; // its tasks arrive from the iframe (see the YouTrack block)
+const CH={intellij:GO,teamcity:TCGO,youtrack:[]};
+/* Switch the game screen to an environment: the IDE replica, the TeamCity web UI or the YouTrack iframe
+   (body.env-web hides the IDE chrome; env-tc / env-yt show the one in use). */
+function setEnv(id){
+  R.env=CH[id]&&CH[id].length?id:'intellij';const b=document.body.classList;
+  b.toggle('env-web',R.env!=='intellij');b.toggle('env-tc',R.env==='teamcity');b.toggle('env-yt',R.env==='youtrack');
+  if(!CH[R.env].includes(R.goal))R.goal=CH[R.env][0]}
+/* Fresh state for the current environment before every task */
+function resetEnv(){
+  if(R.env==='teamcity'){tc=TCDEF();st=DEF();applyState();tcRender()}
+  else if(R.env==='youtrack'){YT.done=new Set();st=DEF();applyState();ytPost({t:'reset'})}
+  else{st=DEF();if(R.goal.id==='light')st.theme='Dark';applyState()}
+}
 const envOf=id=>ENVS.find(e=>e.id===id);
+const envReady=id=>CH[id].length>0; // YouTrack's tasks arrive from its iframe a moment after load
 
 /* ---------- Start screen ---------- */
-const H={step:1,env:envOf(location.hash.slice(1))?location.hash.slice(1):'intellij',ch:GO[0].id,mode:store.get('ide-sr:mode')==='single'?'single':'blitz'};
+const H={step:1,env:envOf(hashOpts().env)?hashOpts().env:'intellij',ch:GO[0].id,mode:store.get('ide-sr:mode')==='single'?'single':'blitz'};
 function renderHome(){
   const ses=curSession();
   $('#envs').innerHTML=ENVS.map(e=>{
-    return`<button class="env${e.id===H.env?' on':''}${e.ready?'':' off'}" data-env="${e.id}" aria-pressed="${e.id===H.env}">${ART[e.id]}<div class="info"><div class="t"><span class="heb">${e.b}</span>${esc(e.n)}${e.ready?'':'<span class="soon">Coming soon</span>'}</div></div></button>`}).join('');
+    return`<button class="env${e.id===H.env?' on':''}" data-env="${e.id}" aria-pressed="${e.id===H.env}">${ART[e.id]}<div class="info"><div class="t"><span class="heb">${e.b}</span>${esc(e.n)}${envReady(e.id)?'':'<span class="soon">Loading…</span>'}</div></div></button>`}).join('');
   const pets=$('#pets');
   if(!pets.childElementCount)for(const[id,m]of Object.entries(BUD)){
     const b=document.createElement('button'),p=document.createElement('div');b.className='env';b.dataset.pet=id;p.className='pet';p.append(bsvg(id+'-walk'));
@@ -1554,25 +2174,25 @@ function renderHome(){
     b.insertAdjacentHTML('beforeend','<span class="pick" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg></span>');pets.append(b)}
   pets.querySelectorAll('[data-pet]').forEach(b=>{const on=b.dataset.pet===MB.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   const e=envOf(H.env),me=player();
-  if(e.ready){const tasks=CH[e.id],solved=tasks.filter(c=>bestOf(me,e.id,c.id)).length,bl=blitzBoard(e.id,ses.id)[0],mine=blitzBoard(e.id).find(r=>samePlayer(r.p,me));
+  if(envReady(e.id)){const tasks=CH[e.id],solved=tasks.filter(c=>bestOf(me,e.id,c.id)).length,bl=blitzBoard(e.id,ses.id)[0],mine=blitzBoard(e.id).find(r=>samePlayer(r.p,me));
     const MODES=[
-      {id:'blitz',n:'60-second Blitz',d:'Random tasks, one minute, as many finds as you can. Skipping is free',
-       m:`1 min · ${tasks.length} tasks shuffled${bl?` · lead <b>${esc(bl.p)}</b> ${bl.finds} found`:''}${mine?` · your best ${mine.finds}`:''}`,
+      {id:'blitz',n:`${bsec()}-second Blitz`,d:`Random tasks, ${bsec()} seconds, as many finds as you can. Skipping is free`,
+       m:`${bsec()} s · ${tasks.length} tasks shuffled${bl?` · lead <b>${esc(bl.p)}</b> ${ptsOf(bl)} pts`:''}${mine?` · your last ${ptsOf(mine)} pts`:''}`,
        i:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4M12 2v3"/></svg>'},
       {id:'single',n:'Single task',d:'One task at a time. Beat its par and your best time',
        m:`${tasks.length} tasks · you solved <b>${solved}/${tasks.length}</b> · starts with the next unsolved`,
        i:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>'}];
     $('#modes').innerHTML=MODES.map(x=>`<button class="env${x.id===H.mode?' on':''}" data-mode="${x.id}" aria-pressed="${x.id===H.mode}">${MART[x.id]}<div class="info"><div class="t"><span class="mic">${x.i}</span>${x.n}</div></div></button>`).join('');
   }
-  $('#planWrap').hidden=e.ready;
-  if(!e.ready){$('#planHead').innerHTML=`Planned for ${esc(e.n)} <span class="muted">· not playable yet</span>`;$('#plan').innerHTML=e.plan.map(t=>`<button class="ch" disabled><span>${esc(t)}</span></button>`).join('')}
+
+
   renderSteps();
 }
 /* ---------- Start screen wizard: one step at a time, Back on the left, Next / Start on the right ---------- */
 const STEPS=['Player','Mascot','Environment','Mode'];
 function stepOk(n){
   if(n===1)return!!(store.get(PK)||'').trim();
-  if(n===3)return envOf(H.env).ready;
+  if(n===3)return envReady(H.env);
   return true}
 function stepNote(n){const e=envOf(H.env);
   return n===1?player()!=='Player'||(store.get(PK)||'').trim()?esc(player()):'':n===2?esc(BUD[MB.id]?.label||''):n===3?esc(e.n):(H.mode==='blitz'?'Blitz':'Single')}
@@ -1583,8 +2203,8 @@ function renderSteps(){
   document.querySelectorAll('.home .step').forEach(sec=>sec.classList.toggle('on',+sec.dataset.step===n));
   $('#back').hidden=n===1;
   const e=envOf(H.env),last=n===STEPS.length;
-  $('#go').textContent=last?(H.mode==='blitz'?'Start 60 s Blitz':'Start task'):n===3&&!e.ready?'Not playable yet':'Next';
-  $('#go').disabled=n===3&&!e.ready;
+  $('#go').textContent=last?(H.mode==='blitz'?`Start ${bsec()} s Blitz`:'Start task'):n===3&&!envReady(e.id)?'Loading…':'Next';
+  $('#go').disabled=n===3&&!envReady(e.id);
 }
 function goStep(n){H.step=Math.max(1,Math.min(STEPS.length,n));renderHome();
   if(H.step===1&&matchMedia('(pointer:fine)').matches){$('#pname').focus();$('#pname').select()}
@@ -1593,14 +2213,16 @@ $('#steps').onclick=e=>{const b=e.target.closest('[data-step]');if(b&&!b.disable
 $('#back').onclick=()=>goStep(H.step-1);
 function showHome(){
   if(R.running){R.running=false;cancelAnimationFrame(raf)}
+  hring(null);$('#hintT').hidden=true;
   closeMenus();['#set','#dm','#se','#bal'].forEach(s=>$(s).classList.remove('on'));document.body.classList.remove('hudOpen');
   st=DEF();applyState();hud();
   $('#pname').value=store.get(PK)||'';$('#hardH').checked=$('#hard').checked;
-  if(R.goal&&CH.intellij.includes(R.goal)&&!blitz())H.ch=R.goal.id;R.mode='single';$('#clock').classList.remove('low');$('#clockS').classList.remove('low');hud();
+  if(R.goal&&CH[R.env].includes(R.goal)&&!blitz())H.ch=R.goal.id;R.mode='single';$('#clock').classList.remove('low');$('#clockS').classList.remove('low');hud();
   H.step=1;$('#home').classList.add('on');renderHome();
   if(matchMedia('(pointer:fine)').matches){$('#pname').focus();$('#pname').select()}
 }
-$('#envs').onclick=e=>{const b=e.target.closest('[data-env]');if(!b)return;H.env=b.dataset.env;history.replaceState(null,'','#'+H.env);renderHome()};
+$('#envs').onclick=e=>{const b=e.target.closest('[data-env]');if(!b)return;H.env=b.dataset.env;const bl=hashOpts().blitz;history.replaceState(null,'','#'+H.env+(bl?'&blitz='+bl:''));renderHome()};
+addEventListener('hashchange',()=>{if(R.running)return;readBlitz();const e=hashOpts().env;if(envOf(e))H.env=e;if($('#home').classList.contains('on'))renderHome();hud()});
 
 $('#pets').onclick=e=>{const b=e.target.closest('[data-pet]');if(!b)return;const id=b.dataset.pet,p=b.querySelector('.pet');buddySet(id);renderHome();
   const a=BUD[id].happy;if(!a||bStill.matches)return;
@@ -1611,10 +2233,12 @@ $('#hardH').onchange=()=>{$('#hard').checked=$('#hardH').checked};
 $('#go').onclick=()=>{
   if(!stepOk(1)){goStep(1);$('#pname').focus();toast('Enter your name for the leaderboard');return}
   if(H.step<STEPS.length){if(stepOk(H.step))goStep(H.step+1);return}
-  if(!envOf(H.env).ready)return;
+  if(!envReady(H.env))return;
   $('#hard').checked=$('#hardH').checked;$('#home').classList.remove('on');
+  setEnv(H.env);
   if(H.mode==='blitz'){startBlitz();return}
-  const me=player(),pool=CH[H.env],next=pool.find(c=>!bestOf(me,H.env,c.id));
+  const pool=CH[R.env],done=solvedBy(R.env),next=pool.find(c=>!done.has(c.id));
+  if(!next)toast(`You have solved every ${envOf(R.env).n} task, so tasks repeat now. Or try another environment!`,4500);
   R.goal=next||pool[Math.random()*pool.length|0];startRun();
 };
 $('#lbOpen').onclick=()=>openLb(H.env,H.mode==='blitz'?'__blitz':'',curSession().id);
@@ -1625,26 +2249,28 @@ const L={env:'intellij',ch:'',sid:'',confirm:false};
 function openLb(env,ch,sid){Object.assign(L,{env,ch,sid,confirm:false});$('#lb').classList.add('on');renderLb()}
 function closeLb(){$('#lb').classList.remove('on');if($('#home').classList.contains('on'))renderHome()}
 function renderLb(){
-  const chs=CH[L.env],e=envOf(L.env);if(L.ch&&L.ch!=='__blitz'&&!chs.find(c=>c.id===L.ch))L.ch='';
+  const chs=CH[L.env],e=envOf(L.env);if(L.ch&&!L.ch.startsWith('__')&&!chs.find(c=>c.id===L.ch))L.ch='';
   const s=sessions();if(L.sid&&!s.list.find(x=>x.id===L.sid))L.sid='';
   $('#lbEnv').innerHTML=ENVS.map(x=>`<button class="btn${x.id===L.env?' on':''}" data-lbe="${x.id}" aria-pressed="${x.id===L.env}"><span class="eb" style="background:${x.g}">${x.b}</span>${esc(x.n)}</button>`).join('');
-  $('#lbCh').innerHTML=`<option value="__blitz"${L.ch==='__blitz'?' selected':''}>⏱ 60-second Blitz</option><option value=""${L.ch?'':' selected'}>Overall: all ${chs.length} tasks</option>`+chs.map(c=>`<option value="${c.id}"${c.id===L.ch?' selected':''}>${esc(c.t)}</option>`).join('');
+  $('#lbCh').innerHTML=`<option value="__blitz"${L.ch==='__blitz'?' selected':''}>⏱ ${bsec()}-second Blitz</option><option value=""${L.ch?'':' selected'}>Overall: all ${chs.length} tasks</option><option value="__hist"${L.ch==='__hist'?' selected':''}>My history (${esc(player())})</option>`+chs.map(c=>`<option value="${c.id}"${c.id===L.ch?' selected':''}>${esc(c.t)}</option>`).join('');
   $('#lbCh').disabled=!chs.length;
   $('#lbSc').innerHTML=s.list.slice().reverse().map(x=>`<option value="${x.id}"${x.id===L.sid?' selected':''}>${x.id===s.cur?'This session: ':''}${esc(x.name)}</option>`).join('')+`<option value=""${L.sid?'':' selected'}>All time on this device</option>`;
   const me=player(),rk=i=>`<td class="rk">${i?i+1:'🏆'}</td>`,cls=(i,p)=>`${i?'':'top1'}${samePlayer(p,me)?' me':''}`;
   let html='';
   if(!chs.length)html=`<div class="empty">${esc(e.n)} is coming soon: its tasks and leaderboard arrive with the replica.</div>`;
   else if(L.ch==='__blitz'){const rows=blitzBoard(L.env,L.sid).slice(0,10);
-    html=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th>Found</th><th>Extra clicks</th><th class="hide-xs">When</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${cls(i,r.p)}">${rk(i)}<td>${esc(r.p)}</td><td class="m"><b>${r.finds}</b> <span class="muted">${r.perfect?'⭐'+r.perfect:''}</span></td><td class="m">+${r.over}</td><td class="muted hide-xs">${when(r.at)}</td></tr>`).join('')}</tbody></table>`:''}
+    html=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th>Points</th><th>Found</th><th class="hide-xs">Extra clicks</th><th class="hide-xs">Hints</th><th class="hide-xs">When</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${cls(i,r.p)}">${rk(i)}<td>${esc(r.p)}${r.all?' <span class="muted">all found</span>':''}</td><td class="m"><b>${ptsOf(r)}</b></td><td class="m">${r.finds} <span class="muted">${r.perfect?'⭐'+r.perfect:''}</span></td><td class="m hide-xs">+${r.over}</td><td class="m hide-xs">${r.hints||0}</td><td class="muted hide-xs">${when(r.at)}</td></tr>`).join('')}</tbody></table>`:''}
+  else if(L.ch==='__hist'){const rows=historyOf(L.env).slice(0,50);
+    html=rows.length?`<table><thead><tr><th>When</th><th>Game</th><th>Result</th><th>Points</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="muted">${when(r.at)}</td><td>${r.mode==='blitz'?`Blitz ${(r.dur||60000)/1000} s`:esc((chs.find(c=>c.id===r.ch)||{t:r.ch}).t)}</td><td class="m">${r.mode==='blitz'?`${r.finds} found${r.all?' · all':''}`:`${fmt(r.ms)} · ${r.clicks} clicks`}</td><td class="m"><b>${ptsOf(r)}</b></td></tr>`).join('')}</tbody></table>`:''}
   else if(!L.ch){const rows=overall(L.env,L.sid).slice(0,10);
-    html=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th>Tasks</th><th>Total time</th><th class="hide-xs">Clicks / par</th></tr></thead><tbody>${rows.map((o,i)=>`<tr class="${cls(i,o.p)}">${rk(i)}<td>${esc(o.p)}</td><td class="m">${o.done} <span class="muted">/ ${chs.length}</span></td><td class="m">${fmt(o.ms)}</td><td class="m hide-xs">${o.clicks} <span class="muted">/ ${o.par}</span></td></tr>`).join('')}</tbody></table>`:''}
+    html=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th>Points</th><th>Tasks</th><th class="hide-xs">Total time</th><th class="hide-xs">Clicks / par</th></tr></thead><tbody>${rows.map((o,i)=>`<tr class="${cls(i,o.p)}">${rk(i)}<td>${esc(o.p)}</td><td class="m"><b>${o.pts}</b></td><td class="m">${o.done} <span class="muted">/ ${chs.length}</span></td><td class="m hide-xs">${fmt(o.ms)}</td><td class="m hide-xs">${o.clicks} <span class="muted">/ ${o.par}</span></td></tr>`).join('')}</tbody></table>`:''}
   else{const rows=board(L.env,L.ch,L.sid).slice(0,10),par=chs.find(c=>c.id===L.ch).r.length;
-    html=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th>Time</th><th>Clicks</th><th class="hide-xs">When</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${cls(i,r.p)}">${rk(i)}<td>${esc(r.p)}</td><td class="m">${fmt(r.ms)}${r.pen?` <span class="muted" title="includes search penalty">+${r.pen/1000}s</span>`:''}</td><td class="m">${r.clicks} <span class="muted">/ ${par}</span></td><td class="muted hide-xs">${when(r.at)}</td></tr>`).join('')}</tbody></table>`:''}
+    html=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th>Points</th><th>Time</th><th>Clicks</th><th class="hide-xs">Hints</th><th class="hide-xs">When</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${cls(i,r.p)}">${rk(i)}<td>${esc(r.p)}</td><td class="m"><b>${ptsOf(r)}</b></td><td class="m">${fmt(r.ms)}${r.pen?` <span class="muted" title="includes penalties (search, hints)">+${r.pen/1000}s</span>`:''}</td><td class="m">${r.clicks} <span class="muted">/ ${par}</span></td><td class="m hide-xs">${r.hints||0}</td><td class="muted hide-xs">${when(r.at)}</td></tr>`).join('')}</tbody></table>`:''}
   $('#lbT').innerHTML=html||'<div class="empty">No runs yet. Be the first!</div>';
   const n=lbScopeRuns().length,scope=`${esc(e.n)} run${n===1?"":"s"} from ${L.sid?`“${esc(s.list.find(x=>x.id===L.sid).name)}”`:'all sessions'}`;
   $('#lbF').innerHTML=L.confirm
     ?`<span class="danger">Delete ${n} ${scope}? This can't be undone.</span><span class="sp"></span><button class="pbtn" data-lb="no">Cancel</button><button class="pbtn del" data-lb="yes">Delete</button>`
-    :`<span class="muted hide-xs">${L.ch==='__blitz'?'Most finds in 60 s, then fewest extra clicks':L.ch?'Best run per player':'Ranked by tasks solved, then total of best times'} · top 10 · offline</span><span class="sp"></span><button class="pbtn" data-lb="ask"${n?'':' disabled'}>Clear…</button><button class="pbtn pri" data-lb="close">Close</button>`;
+    :`<span class="muted hide-xs">${L.ch==='__blitz'?`Points of each player's latest ${bsec()} s Blitz`:L.ch==='__hist'?'Every game you played here, newest first':L.ch?"Points of each player's latest run":"Sum of each player's latest points per task"} · a find: 100 + clicks + speed − hints · offline</span><span class="sp"></span><button class="pbtn" data-lb="ask"${n?'':' disabled'}>Clear…</button><button class="pbtn pri" data-lb="close">Close</button>`;
 }
 const lbScopeRuns=()=>allRuns().filter(r=>r.env===L.env&&(!L.sid||r.sid===L.sid));
 $('#lbEnv').onclick=e=>{const b=e.target.closest('[data-lbe]');if(!b)return;L.env=b.dataset.lbe;L.ch='';L.confirm=false;renderLb()};
@@ -1705,8 +2331,8 @@ if(MB.id){
   let bl=performance.now();
   const bwalk=t=>{
     const dt=Math.min(.05,(t-bl)/1000),max=bTrack.clientWidth/3-24;bl=t;
-    if(R.running&&MB.run!==R.t0){MB.run=R.t0;MB.limit=blitz()?BLITZ_MS-10000:bestOf(player(),'intellij',R.goal.id)?.ms??BLATE}
-    const late=R.running&&now()>MB.limit;
+    if(R.running&&MB.run!==R.t0){MB.run=R.t0;MB.limit=blitz()?BLITZ_MS-10000:bestOf(player(),R.env,R.goal.id)?.ms??BLATE}
+    const late=R.running&&now()>(blitz()?blitzEnd()-10000:MB.limit); // in Blitz the end moves with every find bonus
     if(late!==MB.late){MB.late=late;if(t>=MB.until)bput(brest)}
     if(max>0){
       if(!bStill.matches&&!MB.late&&t>=MB.until)MB.x+=MB.dir*(BSPEED[MB.id]||10)*dt;
