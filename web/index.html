@@ -110,6 +110,7 @@ body.haspal .buddy{display:none}
 .mbarS{display:none}
 /* status */
 .status{display:flex;align-items:center;gap:12px;padding:0 10px;border-top:1px solid var(--line);color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden}
+.status a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--mut)}.status a:hover{color:var(--ink)}
 .ps{display:none;color:var(--warn)}body.power .ps{display:inline}
 /* menus */
 .menu{position:fixed;z-index:30;min-width:220px;max-width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;background:var(--pop);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:5px}
@@ -480,6 +481,7 @@ body.zen .zx{display:inline-flex}
 <footer class="status">
   <span id="crumb">wiki-run › src › Main.kt</span>
   <span class="sp"></span>
+  <a href="youtrack.html" title="Open the YouTrack replica">YouTrack demo</a>
   <span class="ps">◐ Power Save Mode</span>
   <span class="hide-xs">12:5</span><span class="hide-s">LF</span><span class="hide-xs">UTF-8</span><span class="hide-s">4 spaces</span><span id="km" class="hide-s">Windows keymap</span>
 </footer>
