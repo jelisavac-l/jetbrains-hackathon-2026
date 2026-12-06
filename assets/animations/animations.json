@@ -27,6 +27,28 @@
         "gifLeft": "gif/patkica-happy-left.gif",
         "gifRight": "gif/patkica-happy-right.gif"
       },
+      "sad": {
+        "frames": 23,
+        "frameMs": 90,
+        "loopMs": 3060,
+        "animated": "patkica-sad.svg",
+        "sheet": "patkica-sad-sheet.svg",
+        "sheetPng": "png/patkica-sad-sheet.png",
+        "sheetPng4x": "png/patkica-sad-sheet@4x.png",
+        "gifLeft": "gif/patkica-sad-left.gif",
+        "gifRight": "gif/patkica-sad-right.gif"
+      },
+      "celebrate": {
+        "frames": 29,
+        "frameMs": 90,
+        "loopMs": 3600,
+        "animated": "patkica-celebrate.svg",
+        "sheet": "patkica-celebrate-sheet.svg",
+        "sheetPng": "png/patkica-celebrate-sheet.png",
+        "sheetPng4x": "png/patkica-celebrate-sheet@4x.png",
+        "gifLeft": "gif/patkica-celebrate-left.gif",
+        "gifRight": "gif/patkica-celebrate-right.gif"
+      },
       "impatient": {
         "frames": 8,
         "frameMs": 100,
@@ -62,6 +84,28 @@
         "sheetPng4x": "png/zabica-happy-sheet@4x.png",
         "gifLeft": "gif/zabica-happy-left.gif",
         "gifRight": "gif/zabica-happy-right.gif"
+      },
+      "sad": {
+        "frames": 23,
+        "frameMs": 90,
+        "loopMs": 3060,
+        "animated": "zabica-sad.svg",
+        "sheet": "zabica-sad-sheet.svg",
+        "sheetPng": "png/zabica-sad-sheet.png",
+        "sheetPng4x": "png/zabica-sad-sheet@4x.png",
+        "gifLeft": "gif/zabica-sad-left.gif",
+        "gifRight": "gif/zabica-sad-right.gif"
+      },
+      "celebrate": {
+        "frames": 32,
+        "frameMs": 90,
+        "loopMs": 3870,
+        "animated": "zabica-celebrate.svg",
+        "sheet": "zabica-celebrate-sheet.svg",
+        "sheetPng": "png/zabica-celebrate-sheet.png",
+        "sheetPng4x": "png/zabica-celebrate-sheet@4x.png",
+        "gifLeft": "gif/zabica-celebrate-left.gif",
+        "gifRight": "gif/zabica-celebrate-right.gif"
       },
       "impatient": {
         "frames": 8,
@@ -99,6 +143,28 @@
         "gifLeft": "gif/lisica-happy-left.gif",
         "gifRight": "gif/lisica-happy-right.gif"
       },
+      "sad": {
+        "frames": 23,
+        "frameMs": 90,
+        "loopMs": 3060,
+        "animated": "lisica-sad.svg",
+        "sheet": "lisica-sad-sheet.svg",
+        "sheetPng": "png/lisica-sad-sheet.png",
+        "sheetPng4x": "png/lisica-sad-sheet@4x.png",
+        "gifLeft": "gif/lisica-sad-left.gif",
+        "gifRight": "gif/lisica-sad-right.gif"
+      },
+      "celebrate": {
+        "frames": 32,
+        "frameMs": 90,
+        "loopMs": 3870,
+        "animated": "lisica-celebrate.svg",
+        "sheet": "lisica-celebrate-sheet.svg",
+        "sheetPng": "png/lisica-celebrate-sheet.png",
+        "sheetPng4x": "png/lisica-celebrate-sheet@4x.png",
+        "gifLeft": "gif/lisica-celebrate-left.gif",
+        "gifRight": "gif/lisica-celebrate-right.gif"
+      },
       "impatient": {
         "frames": 8,
         "frameMs": 100,
@@ -134,6 +200,28 @@
         "sheetPng4x": "png/papagaj-happy-sheet@4x.png",
         "gifLeft": "gif/papagaj-happy-left.gif",
         "gifRight": "gif/papagaj-happy-right.gif"
+      },
+      "sad": {
+        "frames": 23,
+        "frameMs": 90,
+        "loopMs": 3060,
+        "animated": "papagaj-sad.svg",
+        "sheet": "papagaj-sad-sheet.svg",
+        "sheetPng": "png/papagaj-sad-sheet.png",
+        "sheetPng4x": "png/papagaj-sad-sheet@4x.png",
+        "gifLeft": "gif/papagaj-sad-left.gif",
+        "gifRight": "gif/papagaj-sad-right.gif"
+      },
+      "celebrate": {
+        "frames": 30,
+        "frameMs": 90,
+        "loopMs": 3690,
+        "animated": "papagaj-celebrate.svg",
+        "sheet": "papagaj-celebrate-sheet.svg",
+        "sheetPng": "png/papagaj-celebrate-sheet.png",
+        "sheetPng4x": "png/papagaj-celebrate-sheet@4x.png",
+        "gifLeft": "gif/papagaj-celebrate-left.gif",
+        "gifRight": "gif/papagaj-celebrate-right.gif"
       },
       "impatient": {
         "frames": 8,
