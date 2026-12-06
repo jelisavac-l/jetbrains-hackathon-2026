@@ -1,5 +1,7 @@
 # IDE Speedrun — handoff snapshot (2026-12-05)
 
+> Current handover for agents (OpenCode, Kimi, Codex, Air): **`AGENTS.md`** in the repo root. This file keeps the plugin details.
+
 Hackathon idea: a "wiki speedrun", but the map is a developer tool's own UI. The player gets a target
 (a hidden setting, a new feature, an easter egg such as "install the AI Assistant plugin"), and reaches it
 through menus, Settings and the Marketplace as fast as possible, with as few clicks as possible.
@@ -65,16 +67,15 @@ Status:
 
 ## Web game: what exists (`web/index.html`)
 
-- IntelliJ-like replica:
-  - main menu ≡ with submenus and a ⚙ gear menu;
-  - a Settings dialog with the full tree and OK/Apply/Cancel;
-  - Plugins (Marketplace/Installed) with install progress;
-  - About / Tip of the Day / My Productivity / Background Image dialogs;
-  - a Search Everywhere popup that is locked during a run.
-- Effects are visible: ligatures, theme, whitespace dots, compact mode, Zen/Presentation mode, classic menu bar, rainbow progress bars after installing Nyan.
-- Right-hand "Speedrun" panel: 15 challenges, timer, clicks, par, best time (localStorage). On tablets in portrait it becomes a bottom bar.
-- Tested in the browser at tablet sizes. Menus and settings are **approximations from memory**, not verified against a real IDE.
-- Challenges in the web file still use JS predicates (`GO` array). **TODO:** switch them to the shared JSON goal format.
+**Superseded on 2026-12-05 23:59: see `AGENTS.md` in the repo root for the current web game.** The game now has:
+- a start screen (player, session, environment cards, Blitz / Single mode);
+- a 60-second Blitz mode;
+- offline per-environment leaderboards by session;
+- par-based confetti celebrations;
+- an unslopped start screen.
+
+The items below (start screen, HUD, environment engine, leaderboard) are done. TeamCity / YouTrack replicas and
+plugin variability are still open.
 
 ## Next step (was in progress; not started in code)
 
