@@ -53,7 +53,7 @@ block, in this order:
    mini illustrations `ART[env]`. The leaderboard is **per environment**, because each environment has its own tasks.
 8. **Start screen** is a 4-step wizard, with one step on screen at a time:
    1. **Player**: nickname only, with the line "Let's play together" under the field;
-   2. **Mascot**: one card per mascot (`#pets`, calls `buddySet`; the Speedrun panel select follows);
+   2. **Mascot**: one card per mascot, no name, a check box marks the pick (`#pets`, calls `buddySet`; the Speedrun panel select follows);
    3. **Environment**: cards;
    4. **Mode**: Blitz / Single cards. The Lock search and Sound checkboxes are still in the DOM but hidden (both on); the Speedrun panel has its own Lock search switch.
 

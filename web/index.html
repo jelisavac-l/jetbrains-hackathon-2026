@@ -280,6 +280,10 @@ body.zen .zx{display:inline-flex}
 /* mascot step: one card per mascot, the walking animation on a dark stage */
 .pets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .env[data-pet=patkica]{--ea:#fcf84a}.env[data-pet=zabica]{--ea:#3dea62}.env[data-pet=lisica]{--ea:#fc801d}.env[data-pet=papagaj]{--ea:#ff318c}
+.pets .env{position:relative;padding:8px}
+.pets .pick{position:absolute;top:20px;right:20px;width:28px;height:28px;border-radius:8px;border:1.5px solid var(--h-line-hov);display:grid;place-items:center;color:transparent;transition:background-color .15s var(--h-ease),border-color .15s var(--h-ease)}
+.pets .env.on .pick{background:var(--ea);border-color:var(--ea);color:#16161a}
+@media(max-width:640px){.pets .pick{top:16px;right:16px;width:24px;height:24px;border-radius:6px}}
 .pets .pet{display:grid;place-items:center;aspect-ratio:4/3;border-radius:16px;background:#1E1F22}
 .pets .env .pet svg{width:min(60%,144px);height:auto;border-radius:0}
 @media(max-width:860px){.pets{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1529,7 +1533,8 @@ function renderHome(){
   const pets=$('#pets');
   if(!pets.childElementCount)for(const[id,m]of Object.entries(BUD)){
     const b=document.createElement('button'),p=document.createElement('div');b.className='env';b.dataset.pet=id;p.className='pet';p.append(bsvg(id+'-walk'));
-    b.append(p);b.insertAdjacentHTML('beforeend',`<div class="info"><div class="t">${esc(m.label)}</div></div>`);pets.append(b)}
+    b.setAttribute('aria-label',m.label);b.title=m.label;b.append(p);
+    b.insertAdjacentHTML('beforeend','<span class="pick" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg></span>');pets.append(b)}
   pets.querySelectorAll('[data-pet]').forEach(b=>{const on=b.dataset.pet===MB.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   const e=envOf(H.env),me=player();
   if(e.ready){const tasks=CH[e.id],solved=tasks.filter(c=>bestOf(me,e.id,c.id)).length,bl=blitzBoard(e.id,ses.id)[0],mine=blitzBoard(e.id).find(r=>samePlayer(r.p,me));
