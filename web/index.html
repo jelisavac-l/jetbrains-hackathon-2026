@@ -90,12 +90,14 @@ body.sepmenu .mbar{display:flex}
 .buddy{position:relative;height:72px;margin:0 -14px;overflow:hidden}
 .buddy .bm{position:absolute;left:0;bottom:0;width:72px;height:72px;cursor:pointer}
 .bm svg,.bal .bb svg,.pal svg{display:block;width:100%;height:100%}
-/* end of a game: the mascot celebrates in the middle of the screen over "Game finished" (see gameFinished in the script) */
-.gfin{position:fixed;inset:0;z-index:72;display:grid;place-content:center;justify-items:center;gap:24px;padding:24px;text-align:center;background:rgba(10,10,16,.78);cursor:pointer;animation:gfIn .25s ease-out both}
+/* end of a game: the mascot celebrates in the middle of the screen over "Game finished" (see gameFinished in the script).
+   It looks like step 1 of the start screen: the same canvas, display heading and one accent word. */
+.gfin{position:fixed;inset:0;z-index:72;display:grid;place-content:center;justify-items:center;gap:24px;padding:24px;text-align:center;background:light-dark(#F5F5F7,#111113);color:var(--ink);cursor:pointer;animation:gfIn .25s ease-out both}
 .gfin.out{animation:gfOut .25s ease-in forwards}
 .gfin .gm{width:min(240px,50vw);aspect-ratio:1;animation:gfHop .6s cubic-bezier(.3,0,.7,1) infinite alternate}
 .gfin .gm svg{display:block;width:100%;height:100%}
-.gfin .gt{font:800 clamp(40px,9vw,96px)/1 Inter,system-ui,sans-serif;letter-spacing:-.03em;color:#fff}
+.gfin .gt{margin:0;font:650 clamp(44px,7vw,80px)/1 Inter,system-ui,sans-serif;letter-spacing:-.04em;text-wrap:balance}
+.gfin .gt em{font-style:normal;color:#ff45ed}
 @keyframes gfIn{from{opacity:0}}@keyframes gfOut{to{opacity:0}}
 @keyframes gfHop{from{transform:translateY(12px)}to{transform:translateY(-36px)}}
 @media(prefers-reduced-motion:reduce){.gfin,.gfin .gm{animation:none}}
@@ -1688,7 +1690,7 @@ function gameFinished(anim){
   const m=BUD[MB.id]?.[anim]||BUD[MB.id]?.celebrate;if(!m)return;
   document.querySelectorAll('.cel,.gfin').forEach(n=>n.remove()); // the grade banner would sit in the same spot
   const d=document.createElement('div'),g=document.createElement('div');d.className='gfin';d.setAttribute('role','status');g.className='gm';
-  g.append(bsvg(MB.id+'-'+(BUD[MB.id][anim]?anim:'celebrate')));d.append(g);d.insertAdjacentHTML('beforeend','<div class="gt">Game finished</div>');
+  g.append(bsvg(MB.id+'-'+(BUD[MB.id][anim]?anim:'celebrate')));d.append(g);d.insertAdjacentHTML('beforeend','<h2 class="gt">Game <em>finished</em></h2>');
   const close=()=>{clearTimeout(t);removeEventListener('keydown',close);d.classList.add('out');setTimeout(()=>d.remove(),260)};
   const t=setTimeout(close,Math.max(3600,m.frames*m.frameMs+600));
   d.onclick=close;addEventListener('keydown',close);document.body.append(d);
