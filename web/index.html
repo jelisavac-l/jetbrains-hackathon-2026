@@ -230,7 +230,7 @@ body.zen .zx{display:inline-flex}
 .steps button:not([disabled]):not(.cur):hover{border-color:var(--h-line-hov)}
 .steps button small{color:var(--mut);font-size:13px}
 .stepinfo{color:var(--mut);font-size:13px}
-.opts{display:flex;gap:8px 24px;flex-wrap:wrap}
+.opts{display:flex;gap:8px 24px;flex-wrap:wrap}.opts[hidden]{display:none}
 .opts label{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;min-height:48px}
 .opts input[type=checkbox]{width:16px;height:16px;accent-color:var(--h-blue);margin:0}
 #planWrap{display:grid;gap:16px}#planWrap[hidden]{display:none}
@@ -348,6 +348,37 @@ body.zen .zx{display:inline-flex}
 @media(max-height:900px){.nh{font-size:clamp(40px,6vw,64px)}.nick{gap:16px;padding:24px 16px}.crew{height:40px}.crew i{width:48px;height:40px}.nin{height:72px}.stage{padding-top:32px}.nsub{margin:-4px 0 0}}
 @media(max-width:900px){.env .soon{display:none}.hbar{grid-template-columns:auto 1fr auto}.hbar .steps{justify-content:flex-start;overflow-x:auto}.brand b{display:none}}
 @media(max-width:640px){.hbar .hlb{padding:0 12px}.crew i{width:44px;height:36px}.crew{height:36px;gap:8px}.nsub{font-size:15px}.stage{padding-top:32px}}
+/* home: the mascots wander over the start screen (see ROAM in the script); the still crew on step 1 is for reduced motion */
+.roam{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.roam i{position:absolute;left:0;top:0;width:72px;height:72px;will-change:transform}
+.roam svg{display:block;width:100%;height:100%}
+.home.roaming .crew{display:none}
+@media(max-width:640px){.roam i{width:48px;height:48px}}
+/* home on phones: cards stack with the illustration on top, the header fits on one line, buttons keep to one line */
+.ch[disabled]{color:color-mix(in srgb,var(--ink) 82%,transparent)}
+.hf .pbtn{white-space:nowrap}
+@media(max-width:640px){
+.hbar{gap:8px;height:60px}
+.hbar .steps{gap:4px;overflow:visible}
+.steps button{flex:none;height:44px;padding:0 10px}.steps button.cur{padding:0 14px 0 10px}
+.hbar .hlb{height:44px;padding:0 14px}
+.sh{font-size:clamp(30px,9.4vw,40px);line-height:1.05}
+.envs,.modes{gap:12px}
+.env{grid-template-columns:minmax(0,1fr);align-items:start;gap:12px;padding:8px 8px 16px;border-radius:20px}
+.env svg{border-radius:12px}
+.env .info{padding:0 8px}
+.env .t{font-size:20px;line-height:24px}
+.env .soon{display:inline;font-size:13px}
+.env:hover{transform:none;box-shadow:none}
+.hl{font-size:17px;line-height:24px}
+.chs{gap:8px}
+.ch{min-height:52px;font-size:16px;line-height:20px;padding:12px 16px}
+.hf{gap:12px;margin-top:16px}
+.hf .pbtn{height:52px;padding:0 20px;font-size:16px;flex:0 1 auto;min-width:112px}
+.stage{padding-bottom:16px}
+}
+@media(max-width:400px){.brand{display:none}.hbar{grid-template-columns:1fr auto}.steps button{padding:0 6px}.hbar .hlb{padding:0 12px}}
+@media(max-width:360px){.steps button.cur span{display:none}.steps button.cur{padding:0 6px}}
 /* leaderboard */
 #lb{z-index:60}
 .lbw{width:min(720px,100%);max-height:calc(100dvh - 24px)}
@@ -949,21 +980,19 @@ body.zen .zx{display:inline-flex}
       <section class="step s1" data-step="1">
         <div class="nick">
           <div class="crew" aria-hidden="true"><i class="sp-duck"></i><i class="sp-fox"></i><i class="sp-frog"></i><i class="sp-parrot"></i></div>
-          <span class="eyebrow">01 / 03</span>
           <h2 class="nh">What should we <em style="--em:var(--h-pink)">call you</em>?</h2>
           <p class="nsub">Find hidden IDE features through menus and Settings, against the clock</p>
           <input class="nin" id="pname" maxlength="20" placeholder="Your nickname" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Nickname">
-          <p class="nhint">Press <span class="kc">Enter</span> to continue</p>
           <div class="recent" id="recent"></div>
         </div>
       </section>
-      <section class="step" data-step="2"><div class="shead"><span class="eyebrow">02 / 03</span><h2 class="sh">Pick an <em style="--em:var(--h-green)">environment</em></h2></div><div class="envs" id="envs"></div><div id="planWrap" hidden><h3 class="hl" id="planHead"></h3><div class="chs" id="plan"></div></div></section>
-      <section class="step" data-step="3"><div class="shead"><span class="eyebrow">03 / 03</span><h2 class="sh">Pick a <em style="--em:var(--h-red)">mode</em></h2></div>
+      <section class="step" data-step="2"><div class="shead"><h2 class="sh">Pick an <em style="--em:var(--h-green)">environment</em></h2></div><div class="envs" id="envs"></div><div id="planWrap" hidden><h3 class="hl" id="planHead"></h3><div class="chs" id="plan"></div></div></section>
+      <section class="step" data-step="3"><div class="shead"><h2 class="sh">Pick a <em style="--em:var(--h-red)">mode</em></h2></div>
         <div class="modes" id="modes"></div>
-        <div class="opts"><label><input type="checkbox" id="hardH" checked> Lock Search Everywhere <span class="kc">⇧</span><span class="kc">⇧</span> <span class="hide-xs">· 15 s to unlock</span></label><label><input type="checkbox" id="sound" checked> Sound</label></div>
+        <div class="opts" hidden><label><input type="checkbox" id="hardH" checked> Lock Search Everywhere <span class="kc">⇧</span><span class="kc">⇧</span> <span class="hide-xs">· 15 s to unlock</span></label><label><input type="checkbox" id="sound" checked> Sound</label></div>
       </section>
     </div>
-    <div class="hf"><button class="pbtn big" id="back">Back</button><span class="stepinfo" id="stepinfo"></span><span class="sp"></span><button class="pbtn pri big" id="go">Next</button></div>
+    <div class="hf"><button class="pbtn big" id="back">Back</button><span class="sp"></span><button class="pbtn pri big" id="go">Next</button></div>
   </div>
 </div>
 
@@ -1492,9 +1521,9 @@ function renderHome(){
   const ses=curSession(),rs=allRuns().filter(r=>r.sid===ses.id),ps=new Set(rs.map(r=>r.p.trim().toLowerCase()));
   const me0=(store.get(PK)||'').trim().toLowerCase(),seen=new Set(),rec=[];
   rs.slice().sort((x,y)=>y.at-x.at).forEach(r=>{const k=r.p.trim().toLowerCase();if(!seen.has(k)&&k!==me0&&rec.length<6){seen.add(k);rec.push(r.p.trim())}});
-  $('#recent').innerHTML=rec.length?'<span>Played this session</span>'+rec.map(n=>`<button data-nick="${esc(n)}">${esc(n)}</button>`).join(''):'';
-  $('#envs').innerHTML=ENVS.map(e=>{const bl=e.ready&&blitzBoard(e.id,ses.id)[0],lead=e.ready&&overall(e.id,ses.id)[0];
-    return`<button class="env${e.id===H.env?' on':''}${e.ready?'':' off'}" data-env="${e.id}" aria-pressed="${e.id===H.env}">${ART[e.id]}<div class="info"><div class="t"><span class="heb">${e.b}</span>${esc(e.n)}${e.ready?'':'<span class="soon">Coming soon</span>'}</div><div class="d">${esc(e.d.replace(/\.$/,''))}</div><div class="lead">${e.ready?`${CH[e.id].length} tasks · ${bl?`Blitz lead <b>${esc(bl.p)}</b> ${bl.finds} found`:lead?`Lead <b>${esc(lead.p)}</b> ${lead.done}/${CH[e.id].length}`:'no runs this session'}`:`Coming soon · ${e.plan.length} tasks planned`}</div></div></button>`}).join('');
+  $('#recent').innerHTML=rec.length?rec.map(n=>`<button data-nick="${esc(n)}">${esc(n)}</button>`).join(''):'';
+  $('#envs').innerHTML=ENVS.map(e=>{
+    return`<button class="env${e.id===H.env?' on':''}${e.ready?'':' off'}" data-env="${e.id}" aria-pressed="${e.id===H.env}">${ART[e.id]}<div class="info"><div class="t"><span class="heb">${e.b}</span>${esc(e.n)}${e.ready?'':'<span class="soon">Coming soon</span>'}</div></div></button>`}).join('');
   const e=envOf(H.env),me=player();
   if(e.ready){const tasks=CH[e.id],solved=tasks.filter(c=>bestOf(me,e.id,c.id)).length,bl=blitzBoard(e.id,ses.id)[0],mine=blitzBoard(e.id).find(r=>samePlayer(r.p,me));
     const MODES=[
@@ -1504,7 +1533,7 @@ function renderHome(){
       {id:'single',n:'Single task',d:'One task at a time. Beat its par and your best time',
        m:`${tasks.length} tasks · you solved <b>${solved}/${tasks.length}</b> · starts with the next unsolved`,
        i:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>'}];
-    $('#modes').innerHTML=MODES.map(x=>`<button class="env${x.id===H.mode?' on':''}" data-mode="${x.id}" aria-pressed="${x.id===H.mode}">${MART[x.id]}<div class="info"><div class="t"><span class="mic">${x.i}</span>${x.n}</div><div class="d">${x.d}</div><div class="lead">${x.m}</div></div></button>`).join('');
+    $('#modes').innerHTML=MODES.map(x=>`<button class="env${x.id===H.mode?' on':''}" data-mode="${x.id}" aria-pressed="${x.id===H.mode}">${MART[x.id]}<div class="info"><div class="t"><span class="mic">${x.i}</span>${x.n}</div></div></button>`).join('');
   }
   $('#planWrap').hidden=e.ready;
   if(!e.ready){$('#planHead').innerHTML=`Planned for ${esc(e.n)} <span class="muted">· not playable yet</span>`;$('#plan').innerHTML=e.plan.map(t=>`<button class="ch" disabled><span>${esc(t)}</span></button>`).join('')}
@@ -1524,7 +1553,6 @@ function renderSteps(){
     return`<button class="${cls}" data-step="${k}"${reach(k)?'':' disabled'} aria-current="${k===n?'step':'false'}"><i>${k<n?'✓':k}</i><span>${l}</span>${note?`<small>${note}</small>`:''}</button>`}).join('');
   document.querySelectorAll('.home .step').forEach(sec=>sec.classList.toggle('on',+sec.dataset.step===n));
   $('#back').hidden=n===1;
-  $('#stepinfo').textContent=`Step ${n} of ${STEPS.length}`;
   const e=envOf(H.env),last=n===STEPS.length;
   $('#go').textContent=last?(H.mode==='blitz'?'Start 60 s Blitz':'Start task'):n===2&&!e.ready?'Not playable yet':'Next';
   $('#go').disabled=n===2&&!e.ready;
@@ -1645,6 +1673,71 @@ if(MB.id){
   };
   requestAnimationFrame(bwalk);
 }else{bTrack.hidden=bSel.hidden=true}
+/* ---------- Start screen, step 1: the mascots wander about in the free space between the heading, the field and the buttons ---------- */
+// Each mascot walks in a mostly sideways direction and picks a new one every few seconds. It never walks onto what the
+// current step shows: it bounces off those boxes (read again a few times a second, with a small margin) like off the
+// edges of the screen. A mascot that finds itself covered (the step changed, the window was resized) or stuck in a
+// corner reappears in a free spot; when there is no free spot, it stays hidden until there is one.
+if(Object.keys(BUD).length&&!bStill.matches){
+  const home=$('#home'),layer=document.createElement('div');
+  layer.className='roam';layer.setAttribute('aria-hidden','true');home.append(layer);home.classList.add('roaming');
+  const rnd=(a,b)=>a+Math.random()*(b-a),GAP=6;
+  const aim=m=>{
+    const v=(BSPEED[m.id]||10)*3,a=rnd(-.6,.6);
+    m.vx=(Math.random()<.5?-1:1)*Math.cos(a)*v;m.vy=Math.sin(a)*v;m.turn=performance.now()+rnd(3000,7000);
+  };
+  const roamers=Object.keys(BUD).map(id=>{
+    const el=document.createElement('i');el.style.opacity=0;el.append(bsvg(id+'-walk'));layer.append(el);
+    const m={id,el,x:0,y:0,vx:0,vy:0,placed:false,stuck:0,turn:0};aim(m);return m;
+  });
+  // The boxes to keep off: every line of the headings and texts, and the controls of the step that is showing.
+  const obstacles=()=>{
+    const out=[],add=r=>{if(r.width>1&&r.height>1)out.push({l:r.left-GAP,t:r.top-GAP,r:r.right+GAP,b:r.bottom+GAP})};
+    home.querySelectorAll('.step.on .nh,.step.on .sh,.step.on .nsub,.step.on .hl').forEach(el=>{
+      const g=document.createRange();g.selectNodeContents(el);[...g.getClientRects()].forEach(add);
+    });
+    home.querySelectorAll('.step.on .nin,.step.on .recent button,.step.on .env,.step.on .ch,.hf .pbtn').forEach(el=>{if(!el.hidden)add(el.getBoundingClientRect())});
+    return out;
+  };
+  let obs=[],read=0,last=performance.now(),S=72,top=0;
+  const free=(x,y)=>{
+    if(x<0||y<top||x>innerWidth-S||y>innerHeight-S)return false;
+    const p=S*.1,l=x+p,r=x+S-p,u=y+p,b=y+S; // a little smaller than the frame
+    return!obs.some(o=>l<o.r&&r>o.l&&u<o.b&&b>o.t);
+  };
+  // Put the mascot in a random free spot (it fades in there), or hide it when none turns up.
+  const place=m=>{
+    for(let i=0;i<40;i++){
+      const x=rnd(0,Math.max(0,innerWidth-S)),y=rnd(top,Math.max(top,innerHeight-S));
+      if(free(x,y)){m.x=x;m.y=y;m.stuck=0;aim(m);if(!m.placed){m.placed=true;m.el.style.opacity=1;m.el.animate([{opacity:0},{opacity:1}],{duration:300})}return}
+    }
+    m.placed=false;m.el.style.opacity=0;
+  };
+  const roam=t=>{
+    requestAnimationFrame(roam);
+    const dt=Math.min(.05,(t-last)/1000);last=t;
+    layer.hidden=H.step!==1; // only the first step has them
+    if(layer.hidden||!home.classList.contains('on')||$('#lb').classList.contains('on'))return;
+    if(t-read>250){
+      obs=obstacles();read=t;S=roamers[0].el.offsetWidth||72;top=$('.hbar').getBoundingClientRect().bottom;
+      for(const m of roamers)if(!m.placed||!free(m.x,m.y)){m.placed=false;m.el.style.opacity=0;place(m)}
+    }
+    for(const m of roamers){
+      if(!m.placed)continue;
+      if(t>m.turn)aim(m);
+      const nx=m.x+m.vx*dt,ny=m.y+m.vy*dt;let blocked=0;
+      if(free(nx,m.y))m.x=nx;else{m.vx=-m.vx;blocked++}
+      if(free(m.x,ny))m.y=ny;else{m.vy=-m.vy;blocked++}
+      m.stuck=blocked===2?m.stuck+1:0;
+      if(m.stuck>20){m.placed=false;m.el.style.opacity=0;place(m)}
+      m.el.style.transform=`translate(${Math.round(m.x)}px,${Math.round(m.y)}px) scaleX(${m.vx<0?1:-1})`; // the art faces left
+    }
+  };
+  // a click or a key may change the step: read the boxes again on the next frame
+  for(const ev of ['click','keyup'])home.addEventListener(ev,()=>{read=0});
+  addEventListener('resize',()=>{read=0});
+  requestAnimationFrame(roam);
+}
 applyState();hud();showHome();
 }
 </script>
