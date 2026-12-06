@@ -348,9 +348,6 @@ body.zen .zx{display:inline-flex}
 .pets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .env[data-pet=patkica]{--ea:#fcf84a}.env[data-pet=zabica]{--ea:#3dea62}.env[data-pet=lisica]{--ea:#fc801d}.env[data-pet=papagaj]{--ea:#ff318c}
 .pets .env{position:relative;padding:8px}
-.pets .pick{position:absolute;top:20px;right:20px;width:28px;height:28px;border-radius:8px;border:1.5px solid var(--h-line-hov);display:grid;place-items:center;color:transparent;transition:background-color .15s var(--h-ease),border-color .15s var(--h-ease)}
-.pets .env.on .pick{background:var(--ea);border-color:var(--ea);color:#16161a}
-@media(max-width:640px){.pets .pick{top:16px;right:16px;width:24px;height:24px;border-radius:6px}}
 .pets .pet{display:grid;place-items:center;aspect-ratio:4/3;border-radius:16px;background:#1E1F22}
 .pets .env .pet svg{width:min(60%,144px);height:auto;border-radius:0}
 @media(max-width:860px){.pets{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -2210,7 +2207,7 @@ function renderHome(){
   if(!pets.childElementCount)for(const[id,m]of Object.entries(BUD)){
     const b=document.createElement('button'),p=document.createElement('div');b.className='env';b.dataset.pet=id;p.className='pet';p.append(bsvg(id+'-walk'));
     b.setAttribute('aria-label',m.label);b.title=m.label;b.append(p);
-    b.insertAdjacentHTML('beforeend','<span class="pick" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg></span>');pets.append(b)}
+    pets.append(b)}
   pets.querySelectorAll('[data-pet]').forEach(b=>{const on=b.dataset.pet===MB.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   const e=envOf(H.env),me=player();
   if(H.rnd||envReady(e.id)){const tasks=H.rnd?{length:'?'}:CH[e.id],solved=H.rnd?'?':tasks.filter(c=>bestOf(me,e.id,c.id)).length,bl=H.rnd?null:blitzBoard(e.id,ses.id)[0],mine=H.rnd?null:blitzBoard(e.id).find(r=>samePlayer(r.p,me));
@@ -2423,7 +2420,7 @@ if(MB.id&&!bStill.matches){
 /* ---------- Start screen, step 1: the mascots wander about in the free space between the heading, the field and the buttons ---------- */
 // Each mascot walks in a mostly sideways direction and picks a new one every few seconds. It never walks onto what the
 // current step shows: it bounces off those boxes (read again a few times a second, with a small margin) like off the
-// edges of the screen. A mascot that finds itself covered (the step changed, the window was resized) or stuck in a
+// edges of the screen, and it walks around the other mascots. A mascot that finds itself covered (the step changed, the window was resized) or stuck in a
 // corner reappears in a free spot; when there is no free spot, it stays hidden until there is one.
 if(Object.keys(BUD).length&&!bStill.matches){
   const home=$('#home'),layer=document.createElement('div');
@@ -2447,16 +2444,30 @@ if(Object.keys(BUD).length&&!bStill.matches){
     return out;
   };
   let obs=[],read=0,last=performance.now(),S=72,top=0;
-  const free=(x,y)=>{
+  // Free for mascot m: on screen, off every box, and not on top of another mascot (m itself does not count).
+  const free=(x,y,m)=>{
     if(x<0||y<top||x>innerWidth-S||y>innerHeight-S)return false;
     const p=S*.1,l=x+p,r=x+S-p,u=y+p,b=y+S; // a little smaller than the frame
-    return!obs.some(o=>l<o.r&&r>o.l&&u<o.b&&b>o.t);
+    if(obs.some(o=>l<o.r&&r>o.l&&u<o.b&&b>o.t))return false;
+    const q=S*.8;return!roamers.some(o=>o!==m&&o.placed&&Math.abs(o.x-x)<q&&Math.abs(o.y-y)<q);
+  };
+  // Walk around the others: a mascot close ahead pushes the heading sideways, away from it, at the same speed.
+  const steer=(m,dt)=>{
+    const v=Math.hypot(m.vx,m.vy)||1;
+    for(const o of roamers){
+      if(o===m||!o.placed)continue;
+      const dx=o.x-m.x,dy=o.y-m.y,d=Math.hypot(dx,dy),R=S*1.8;
+      if(d>R||d<1||dx*m.vx+dy*m.vy<=0)continue; // far away, or behind
+      const k=(1-d/R)*6*dt,sx=-dy/d,sy=dx/d,side=sx*m.vx+sy*m.vy>0?1:-1; // turn to the side we already lean to
+      m.vx+=side*sx*v*k;m.vy+=side*sy*v*k;
+    }
+    const w=Math.hypot(m.vx,m.vy)||1;m.vx*=v/w;m.vy*=v/w;
   };
   // Put the mascot in a random free spot (it fades in there), or hide it when none turns up.
   const place=m=>{
     for(let i=0;i<40;i++){
       const x=rnd(0,Math.max(0,innerWidth-S)),y=rnd(top,Math.max(top,innerHeight-S));
-      if(free(x,y)){m.x=x;m.y=y;m.stuck=0;aim(m);if(!m.placed){m.placed=true;m.el.style.opacity=1;m.el.animate([{opacity:0},{opacity:1}],{duration:300})}return}
+      if(free(x,y,m)){m.x=x;m.y=y;m.stuck=0;aim(m);if(!m.placed){m.placed=true;m.el.style.opacity=1;m.el.animate([{opacity:0},{opacity:1}],{duration:300})}return}
     }
     m.placed=false;m.el.style.opacity=0;
   };
@@ -2467,14 +2478,15 @@ if(Object.keys(BUD).length&&!bStill.matches){
     if(layer.hidden||!home.classList.contains('on')||$('#lb').classList.contains('on'))return;
     if(t-read>250){
       obs=obstacles();read=t;S=roamers[0].el.offsetWidth||72;top=$('.hbar').getBoundingClientRect().bottom;
-      for(const m of roamers)if(!m.placed||!free(m.x,m.y)){m.placed=false;m.el.style.opacity=0;place(m)}
+      for(const m of roamers)if(!m.placed||!free(m.x,m.y,m)){m.placed=false;m.el.style.opacity=0;place(m)}
     }
     for(const m of roamers){
       if(!m.placed)continue;
       if(t>m.turn)aim(m);
+      steer(m,dt);
       const nx=m.x+m.vx*dt,ny=m.y+m.vy*dt;let blocked=0;
-      if(free(nx,m.y))m.x=nx;else{m.vx=-m.vx;blocked++}
-      if(free(m.x,ny))m.y=ny;else{m.vy=-m.vy;blocked++}
+      if(free(nx,m.y,m))m.x=nx;else{m.vx=-m.vx;blocked++}
+      if(free(m.x,ny,m))m.y=ny;else{m.vy=-m.vy;blocked++}
       m.stuck=blocked===2?m.stuck+1:0;
       if(m.stuck>20){m.placed=false;m.el.style.opacity=0;place(m)}
       m.el.style.transform=`translate(${Math.round(m.x)}px,${Math.round(m.y)}px) scaleX(${m.vx<0?1:-1})`; // the art faces left
