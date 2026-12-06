@@ -64,6 +64,9 @@ block, in this order:
    Single starts with the player's next unsolved task. `H` holds step, env, ch and mode. `renderHome()` also renders the mode
    cards (`MART` illustrations). `showHome()` resets to step 1. Sessions still exist in data, but have no UI on the start screen. Hash routes `#intellij`, `#teamcity` and `#youtrack`
    preselect an environment, so the plugin can open a specific one.
+   In the IDE (not on the start screen) the picked mascot follows the pointer (`.pal`, the PAL block at the end of the mascot
+   code): it hops onto the top edge of the menu item, tree row or control under the pointer, and plays the happy / sad /
+   celebrate reactions there. It replaces the walker in the Speedrun panel; with reduced motion the panel walker stays.
 9. **Leaderboard dialog**: `L`, `openLb(env, ch, sid)`, `renderLb()`. It has environment tabs. The challenge select offers
    `__blitz`, `''` (overall) or a task id. The scope is a session or all time. Clearing asks for an in-page confirm.
 

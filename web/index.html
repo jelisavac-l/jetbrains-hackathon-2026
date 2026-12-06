@@ -89,7 +89,10 @@ body.sepmenu .mbar{display:flex}
 /* mascot: walks along the line under the target (3 screen px per art pixel), cheers when a run is found */
 .buddy{position:relative;height:72px;margin:0 -14px;overflow:hidden}
 .buddy .bm{position:absolute;left:0;bottom:0;width:72px;height:72px;cursor:pointer}
-.bm svg,.bal .bb svg{display:block;width:100%;height:100%}
+.bm svg,.bal .bb svg,.pal svg{display:block;width:100%;height:100%}
+/* the mascot that follows the pointer in the IDE (see PAL in the script); the start screen and the leaderboard cover it */
+.pal{position:fixed;left:0;top:0;z-index:40;width:48px;height:48px;pointer-events:none;will-change:transform}
+body.haspal .buddy{display:none}
 .bsel{border:0;border-radius:5px;background:none;color:var(--mut);font-size:12px;padding:2px 4px;cursor:pointer}
 .bsel:hover{background:var(--hov)}
 .bal .bb{float:right;width:72px;height:72px;margin:-10px -6px 0 8px}
@@ -1651,20 +1654,22 @@ const bTrack=$('#buddy'),bm=$('#bm'),bSel=$('#buddySel'),bStill=matchMedia('(pre
 // late: the run has taken longer than the player's best time, or a Blitz is in its last 10 s (limit, read once per run: run is that run's start time)
 const MB={id:BUD[store.get('ide-sr-mascot')]?store.get('ide-sr-mascot'):Object.keys(BUD)[0],x:40,dir:-1,until:0,t:0,late:false,run:null,limit:BLATE};
 // What the mascot shows when it isn't cheering: standing and tapping its foot when late, otherwise walking.
+let pal=null; // the follower's element, when there is one
+const bput=mk=>{bm.replaceChildren(mk());pal?.replaceChildren(mk())};
 const brest=()=>bsvg(MB.id+(MB.late&&BUD[MB.id].impatient?'-impatient':'-walk'));
-function buddySet(id){MB.id=id;bSel.value=id;store.set('ide-sr-mascot',id);clearTimeout(MB.t);MB.until=0;bm.replaceChildren(brest())}
+function buddySet(id){MB.id=id;bSel.value=id;store.set('ide-sr-mascot',id);clearTimeout(MB.t);MB.until=0;bput(brest)}
 // Stop and play a reaction (happy or sad) once (a fresh copy starts it from the beginning), then walk on.
 // Unless forced, a reaction that is still playing is left to finish.
 function buddyPlay(anim,force){
   const m=BUD[MB.id]?.[anim];if(!m||(!force&&performance.now()<MB.until))return;
   const ms=m.frames*m.frameMs;clearTimeout(MB.t);MB.until=performance.now()+ms;
-  bm.replaceChildren(bsvg(MB.id+'-'+anim));MB.t=setTimeout(()=>bm.replaceChildren(brest()),ms);
+  bput(()=>bsvg(MB.id+'-'+anim));MB.t=setTimeout(()=>bput(brest),ms);
 }
-// After a found run with the panel hidden, the result balloon shows the mascot cheering instead.
+// After a found run with no mascot on screen (panel hidden, no follower), the result balloon shows the mascot cheering instead.
 // big: the game is finished (a Blitz is over, or the last unsolved task was found), so play the celebration instead.
 function buddyCheer(found,big){
   const anim=big&&BUD[MB.id]?.celebrate?'celebrate':'happy';if(!BUD[MB.id])return;
-  if(found&&!bTrack.clientWidth){const d=document.createElement('div');d.className='bb';d.append(bsvg(MB.id+'-'+anim));$('#bal').prepend(d);return}
+  if(found&&!pal&&!bTrack.clientWidth){const d=document.createElement('div');d.className='bb';d.append(bsvg(MB.id+'-'+anim));$('#bal').prepend(d);return}
   buddyPlay(anim,found);
 }
 // A wrong step: the player clicked something that is not on the route to the target.
@@ -1677,7 +1682,7 @@ if(MB.id){
     const dt=Math.min(.05,(t-bl)/1000),max=bTrack.clientWidth/3-24;bl=t;
     if(R.running&&MB.run!==R.t0){MB.run=R.t0;MB.limit=blitz()?BLITZ_MS-10000:bestOf(player(),'intellij',R.goal.id)?.ms??BLATE}
     const late=R.running&&now()>MB.limit;
-    if(late!==MB.late){MB.late=late;if(t>=MB.until)bm.replaceChildren(brest())}
+    if(late!==MB.late){MB.late=late;if(t>=MB.until)bput(brest)}
     if(max>0){
       if(!bStill.matches&&!MB.late&&t>=MB.until)MB.x+=MB.dir*(BSPEED[MB.id]||10)*dt;
       if(MB.x<=0){MB.x=0;MB.dir=1}if(MB.x>=max){MB.x=max;MB.dir=-1}
@@ -1687,6 +1692,42 @@ if(MB.id){
   };
   requestAnimationFrame(bwalk);
 }else{bTrack.hidden=bSel.hidden=true}
+/* ---------- PAL: in the IDE the mascot follows the pointer and perches on what it points at ---------- */
+// Over a menu item, a tree node, a button or another control it hops onto the top edge of that element and stays there
+// while the pointer does; anywhere else it trots along next to the pointer. On touch it goes to where the last tap was.
+// It takes the place of the walker in the Speedrun panel and plays the same reactions. Clicks pass through it.
+if(MB.id&&!bStill.matches){
+  pal=document.createElement('div');pal.className='pal';pal.setAttribute('aria-hidden','true');pal.append(brest());
+  document.body.append(pal);document.body.classList.add('haspal');
+  const S=48,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const F={x:16,y:innerHeight-S-40,tx:16,ty:innerHeight-S-40,perch:null,jump:null,dir:1};
+  const seek=e=>{
+    if($('#home').classList.contains('on'))return;
+    const el=e.target.closest?.('.mi,.node,label.ctl,.gi,[data-bg],button,select,input');
+    let tx=e.clientX+14,ty=e.clientY+10,perch=null;
+    if(el){const r=el.getBoundingClientRect();
+      if(r.top-S+4>=0){perch=el;ty=r.top-S+4;
+        // on a menu item or a tree row it sits at the right end, clear of the labels; elsewhere above the pointer
+        tx=el.matches('.mi,.node')?r.right-S-20:clamp(e.clientX+12,r.left,Math.max(r.left,r.right-S))}} // no room above: stay by the pointer
+    tx=clamp(tx,0,innerWidth-S);ty=clamp(ty,0,innerHeight-S);
+    if(perch!==F.perch&&Math.hypot(tx-F.x,ty-F.y)>24)F.jump={x0:F.x,y0:F.y,t0:performance.now(),ms:320};
+    F.perch=perch;F.tx=tx;F.ty=ty;
+  };
+  addEventListener('pointermove',seek,{passive:true});addEventListener('pointerdown',seek,{passive:true,capture:true});
+  let fl=performance.now();
+  const follow=t=>{
+    requestAnimationFrame(follow);
+    const dt=Math.min(.05,(t-fl)/1000);fl=t;let lift=0;
+    if(Math.abs(F.tx-F.x)>2)F.dir=F.tx<F.x?-1:1;
+    if(F.jump){ // a hop: ease to the target along an arc
+      const j=F.jump,k=Math.min(1,(t-j.t0)/j.ms),e=k*k*(3-2*k);
+      F.x=j.x0+(F.tx-j.x0)*e;F.y=j.y0+(F.ty-j.y0)*e;lift=Math.sin(Math.PI*k)*clamp(Math.hypot(F.tx-j.x0,F.ty-j.y0)*.3,24,72);
+      if(k>=1)F.jump=null;
+    }else{const a=1-Math.exp(-dt*10);F.x+=(F.tx-F.x)*a;F.y+=(F.ty-F.y)*a}
+    pal.style.transform=`translate(${Math.round(F.x)}px,${Math.round(F.y-lift)}px) scaleX(${F.dir<0?1:-1})`; // the art faces left
+  };
+  requestAnimationFrame(follow);
+}
 /* ---------- Start screen, step 1: the mascots wander about in the free space between the heading, the field and the buttons ---------- */
 // Each mascot walks in a mostly sideways direction and picks a new one every few seconds. It never walks onto what the
 // current step shows: it bounces off those boxes (read again a few times a second, with a small margin) like off the
