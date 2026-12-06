@@ -51,10 +51,11 @@ block, in this order:
      total time, `blitzBoard(env,sid)` for finds and then extra clicks.
 7. **Environments**: `ENVS` (intellij ready; teamcity and youtrack `ready:false` with `plan` titles), `CH[env]`,
    mini illustrations `ART[env]`. The leaderboard is **per environment**, because each environment has its own tasks.
-8. **Start screen** is a 3-step wizard, with one step on screen at a time:
+8. **Start screen** is a 4-step wizard, with one step on screen at a time:
    1. **Player**: nickname only, plus unlabelled chips with the names that played this session;
-   2. **Environment**: cards;
-   3. **Mode**: Blitz / Single cards. The Lock search and Sound checkboxes are still in the DOM but hidden (both on); the Speedrun panel has its own Lock search switch.
+   2. **Mascot**: one card per mascot (`#pets`, calls `buddySet`; the Speedrun panel select follows);
+   3. **Environment**: cards;
+   4. **Mode**: Blitz / Single cards. The Lock search and Sound checkboxes are still in the DOM but hidden (both on); the Speedrun panel has its own Lock search switch.
 
    The four mascots wander over the start screen (the `.roam` layer, built at the end of the script). They show on step 1 only and keep to the free
    space: they bounce off the heading, the field and the buttons (no sad animation). With reduced motion the still crew on step 1 shows instead.

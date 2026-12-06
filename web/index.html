@@ -281,6 +281,13 @@ body.zen .zx{display:inline-flex}
 .heb{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font:600 10px/1 'JetBrains Mono',monospace;color:var(--ea);background:color-mix(in srgb,var(--ea) 16%,transparent);flex:none}
 .env.on .heb{background:var(--ea);color:#16161a}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+/* mascot step: one card per mascot, the walking animation on a dark stage */
+.pets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.env[data-pet=patkica]{--ea:#fcf84a}.env[data-pet=zabica]{--ea:#3dea62}.env[data-pet=lisica]{--ea:#fc801d}.env[data-pet=papagaj]{--ea:#ff318c}
+.pets .pet{display:grid;place-items:center;aspect-ratio:4/3;border-radius:16px;background:#1E1F22}
+.pets .env .pet svg{width:min(60%,144px);height:auto;border-radius:0}
+@media(max-width:860px){.pets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.pets{gap:12px}.pets .pet{border-radius:12px;aspect-ratio:3/2}.pets .env .pet svg{width:min(50%,96px)}}
 .env[data-mode=blitz]{--ea:var(--h-red)}.env[data-mode=single]{--ea:var(--h-green)}
 .env .mic{color:var(--ea);display:grid;place-items:center;width:24px;height:24px}
 .chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(304px,100%),1fr));gap:8px}
@@ -378,7 +385,7 @@ body.zen .zx{display:inline-flex}
 .stage{padding-bottom:16px}
 }
 @media(max-width:400px){.brand{display:none}.hbar{grid-template-columns:1fr auto}.steps button{padding:0 6px}.hbar .hlb{padding:0 12px}}
-@media(max-width:360px){.steps button.cur span{display:none}.steps button.cur{padding:0 6px}}
+@media(max-width:430px){.steps button.cur span{display:none}.steps button.cur{padding:0 6px}}
 /* leaderboard */
 #lb{z-index:60}
 .lbw{width:min(720px,100%);max-height:calc(100dvh - 24px)}
@@ -986,8 +993,9 @@ body.zen .zx{display:inline-flex}
           <div class="recent" id="recent"></div>
         </div>
       </section>
-      <section class="step" data-step="2"><div class="shead"><h2 class="sh">Pick an <em style="--em:var(--h-green)">environment</em></h2></div><div class="envs" id="envs"></div><div id="planWrap" hidden><h3 class="hl" id="planHead"></h3><div class="chs" id="plan"></div></div></section>
-      <section class="step" data-step="3"><div class="shead"><h2 class="sh">Pick a <em style="--em:var(--h-red)">mode</em></h2></div>
+      <section class="step" data-step="2"><div class="shead"><h2 class="sh">Pick your <em style="--em:var(--h-blue)">mascot</em></h2></div><div class="pets" id="pets"></div></section>
+      <section class="step" data-step="3"><div class="shead"><h2 class="sh">Pick an <em style="--em:var(--h-green)">environment</em></h2></div><div class="envs" id="envs"></div><div id="planWrap" hidden><h3 class="hl" id="planHead"></h3><div class="chs" id="plan"></div></div></section>
+      <section class="step" data-step="4"><div class="shead"><h2 class="sh">Pick a <em style="--em:var(--h-red)">mode</em></h2></div>
         <div class="modes" id="modes"></div>
         <div class="opts" hidden><label><input type="checkbox" id="hardH" checked> Lock Search Everywhere <span class="kc">⇧</span><span class="kc">⇧</span> <span class="hide-xs">· 15 s to unlock</span></label><label><input type="checkbox" id="sound" checked> Sound</label></div>
       </section>
@@ -1524,6 +1532,11 @@ function renderHome(){
   $('#recent').innerHTML=rec.length?rec.map(n=>`<button data-nick="${esc(n)}">${esc(n)}</button>`).join(''):'';
   $('#envs').innerHTML=ENVS.map(e=>{
     return`<button class="env${e.id===H.env?' on':''}${e.ready?'':' off'}" data-env="${e.id}" aria-pressed="${e.id===H.env}">${ART[e.id]}<div class="info"><div class="t"><span class="heb">${e.b}</span>${esc(e.n)}${e.ready?'':'<span class="soon">Coming soon</span>'}</div></div></button>`}).join('');
+  const pets=$('#pets');
+  if(!pets.childElementCount)for(const[id,m]of Object.entries(BUD)){
+    const b=document.createElement('button'),p=document.createElement('div');b.className='env';b.dataset.pet=id;p.className='pet';p.append(bsvg(id+'-walk'));
+    b.append(p);b.insertAdjacentHTML('beforeend',`<div class="info"><div class="t">${esc(m.label)}</div></div>`);pets.append(b)}
+  pets.querySelectorAll('[data-pet]').forEach(b=>{const on=b.dataset.pet===MB.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   const e=envOf(H.env),me=player();
   if(e.ready){const tasks=CH[e.id],solved=tasks.filter(c=>bestOf(me,e.id,c.id)).length,bl=blitzBoard(e.id,ses.id)[0],mine=blitzBoard(e.id).find(r=>samePlayer(r.p,me));
     const MODES=[
@@ -1540,13 +1553,13 @@ function renderHome(){
   renderSteps();
 }
 /* ---------- Start screen wizard: one step at a time, Back on the left, Next / Start on the right ---------- */
-const STEPS=['Player','Environment','Mode'];
+const STEPS=['Player','Mascot','Environment','Mode'];
 function stepOk(n){
   if(n===1)return!!(store.get(PK)||'').trim();
-  if(n===2)return envOf(H.env).ready;
+  if(n===3)return envOf(H.env).ready;
   return true}
 function stepNote(n){const e=envOf(H.env);
-  return n===1?player()!=='Player'||(store.get(PK)||'').trim()?esc(player()):'':n===2?esc(e.n):(H.mode==='blitz'?'Blitz':'Single')}
+  return n===1?player()!=='Player'||(store.get(PK)||'').trim()?esc(player()):'':n===2?esc(BUD[MB.id]?.label||''):n===3?esc(e.n):(H.mode==='blitz'?'Blitz':'Single')}
 function renderSteps(){
   const n=H.step,reach=k=>{for(let i=1;i<k;i++)if(!stepOk(i))return false;return true};
   $('#steps').innerHTML=STEPS.map((l,i)=>{const k=i+1,cls=k===n?'cur':k<n?'done':'';const note=k<n?stepNote(k):'';
@@ -1554,8 +1567,8 @@ function renderSteps(){
   document.querySelectorAll('.home .step').forEach(sec=>sec.classList.toggle('on',+sec.dataset.step===n));
   $('#back').hidden=n===1;
   const e=envOf(H.env),last=n===STEPS.length;
-  $('#go').textContent=last?(H.mode==='blitz'?'Start 60 s Blitz':'Start task'):n===2&&!e.ready?'Not playable yet':'Next';
-  $('#go').disabled=n===2&&!e.ready;
+  $('#go').textContent=last?(H.mode==='blitz'?'Start 60 s Blitz':'Start task'):n===3&&!e.ready?'Not playable yet':'Next';
+  $('#go').disabled=n===3&&!e.ready;
 }
 function goStep(n){H.step=Math.max(1,Math.min(STEPS.length,n));renderHome();
   if(H.step===1&&matchMedia('(pointer:fine)').matches){$('#pname').focus();$('#pname').select()}
@@ -1573,6 +1586,9 @@ function showHome(){
 }
 $('#envs').onclick=e=>{const b=e.target.closest('[data-env]');if(!b)return;H.env=b.dataset.env;history.replaceState(null,'','#'+H.env);renderHome()};
 
+$('#pets').onclick=e=>{const b=e.target.closest('[data-pet]');if(!b)return;const id=b.dataset.pet,p=b.querySelector('.pet');buddySet(id);renderHome();
+  const a=BUD[id].happy;if(!a||bStill.matches)return;
+  clearTimeout(p.t);p.replaceChildren(bsvg(id+'-happy'));p.t=setTimeout(()=>p.replaceChildren(bsvg(id+'-walk')),a.frames*a.frameMs)};
 $('#modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;H.mode=b.dataset.mode;store.set('ide-sr:mode',H.mode);renderHome()};
 $('#pname').oninput=()=>{store.set(PK,$('#pname').value.trim());renderHome()};
 $('#recent').onclick=e=>{const b=e.target.closest('[data-nick]');if(!b)return;$('#pname').value=b.dataset.nick;store.set(PK,b.dataset.nick);goStep(2)};
@@ -1638,7 +1654,7 @@ const bTrack=$('#buddy'),bm=$('#bm'),bSel=$('#buddySel'),bStill=matchMedia('(pre
 const MB={id:BUD[store.get('ide-sr-mascot')]?store.get('ide-sr-mascot'):Object.keys(BUD)[0],x:40,dir:-1,until:0,t:0,late:false,run:null,limit:BLATE};
 // What the mascot shows when it isn't cheering: standing and tapping its foot when late, otherwise walking.
 const brest=()=>bsvg(MB.id+(MB.late&&BUD[MB.id].impatient?'-impatient':'-walk'));
-function buddySet(id){MB.id=id;store.set('ide-sr-mascot',id);clearTimeout(MB.t);MB.until=0;bm.replaceChildren(brest())}
+function buddySet(id){MB.id=id;bSel.value=id;store.set('ide-sr-mascot',id);clearTimeout(MB.t);MB.until=0;bm.replaceChildren(brest())}
 // Stop and play a reaction (happy or sad) once (a fresh copy starts it from the beginning), then walk on.
 // Unless forced, a reaction that is still playing is left to finish.
 function buddyPlay(anim,force){
