@@ -90,6 +90,15 @@ body.sepmenu .mbar{display:flex}
 .buddy{position:relative;height:72px;margin:0 -14px;overflow:hidden}
 .buddy .bm{position:absolute;left:0;bottom:0;width:72px;height:72px;cursor:pointer}
 .bm svg,.bal .bb svg,.pal svg{display:block;width:100%;height:100%}
+/* end of a game: the mascot celebrates in the middle of the screen over "Game finished" (see gameFinished in the script) */
+.gfin{position:fixed;inset:0;z-index:72;display:grid;place-content:center;justify-items:center;gap:24px;padding:24px;text-align:center;background:rgba(10,10,16,.78);cursor:pointer;animation:gfIn .25s ease-out both}
+.gfin.out{animation:gfOut .25s ease-in forwards}
+.gfin .gm{width:min(240px,50vw);aspect-ratio:1;animation:gfHop .6s cubic-bezier(.3,0,.7,1) infinite alternate}
+.gfin .gm svg{display:block;width:100%;height:100%}
+.gfin .gt{font:800 clamp(40px,9vw,96px)/1 Inter,system-ui,sans-serif;letter-spacing:-.03em;color:#fff}
+@keyframes gfIn{from{opacity:0}}@keyframes gfOut{to{opacity:0}}
+@keyframes gfHop{from{transform:translateY(12px)}to{transform:translateY(-36px)}}
+@media(prefers-reduced-motion:reduce){.gfin,.gfin .gm{animation:none}}
 /* the mascot that follows the pointer in the IDE (see PAL in the script); the start screen and the leaderboard cover it */
 .pal{position:fixed;left:0;top:0;z-index:40;width:48px;height:48px;pointer-events:none;will-change:transform}
 body.haspal .buddy{display:none}
@@ -1339,7 +1348,7 @@ function stopRun(win){
   $('#bNext').onclick=()=>{R.goal=nx;startRun()};$('#bRetry').onclick=startRun;$('#bClose').onclick=()=>$('#bal').classList.remove('on');
   $('#bLb').onclick=()=>openLb('intellij',g.id,curSession().id);$('#bHome').onclick=showHome;
   if(cel)celebrate(cel,ms);
-  if(win)buddyCheer(true,fin);
+  if(win){buddyCheer(true,fin);if(fin)gameFinished('celebrate')}
   hud();
 }
 function check(){if(R.running&&R.goal.c(st)){if(blitz())blitzFound();else stopRun(true)}}
@@ -1380,6 +1389,7 @@ function endBlitz(){
   $('#bal').classList.add('on');
   $('#bAgain').onclick=startBlitz;$('#bLb').onclick=()=>openLb('intellij','__blitz',ses.id);$('#bHome').onclick=showHome;$('#bClose').onclick=()=>$('#bal').classList.remove('on');
   if(sc.finds)buddyCheer(true,true);
+  gameFinished(sc.finds?'celebrate':'sad');
   hud();celebrate({tier:t,label,sub:`${sc.perfect} perfect · #${rank} this session`,clicks:sc.finds,par:null},null,false);
 }
 document.addEventListener('pointerdown',e=>{if(!R.running)return;if(e.target.closest('.hud,.mbarS,.bal,.toast,#home,#lb'))return;
@@ -1671,6 +1681,17 @@ function buddyCheer(found,big){
   const anim=big&&BUD[MB.id]?.celebrate?'celebrate':'happy';if(!BUD[MB.id])return;
   if(found&&!pal&&!bTrack.clientWidth){const d=document.createElement('div');d.className='bb';d.append(bsvg(MB.id+'-'+anim));$('#bal').prepend(d);return}
   buddyPlay(anim,found);
+}
+// The game is over (a Blitz ran out, or the last unsolved task was found): the mascot jumps in the middle of the screen
+// over "Game finished". It goes away on a click or a key, or by itself once the animation has played; the result is under it.
+function gameFinished(anim){
+  const m=BUD[MB.id]?.[anim]||BUD[MB.id]?.celebrate;if(!m)return;
+  document.querySelectorAll('.cel,.gfin').forEach(n=>n.remove()); // the grade banner would sit in the same spot
+  const d=document.createElement('div'),g=document.createElement('div');d.className='gfin';d.setAttribute('role','status');g.className='gm';
+  g.append(bsvg(MB.id+'-'+(BUD[MB.id][anim]?anim:'celebrate')));d.append(g);d.insertAdjacentHTML('beforeend','<div class="gt">Game finished</div>');
+  const close=()=>{clearTimeout(t);removeEventListener('keydown',close);d.classList.add('out');setTimeout(()=>d.remove(),260)};
+  const t=setTimeout(close,Math.max(3600,m.frames*m.frameMs+600));
+  d.onclick=close;addEventListener('keydown',close);document.body.append(d);
 }
 // A wrong step: the player clicked something that is not on the route to the target.
 function buddySad(){buddyPlay('sad',false)}

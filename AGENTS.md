@@ -67,6 +67,8 @@ block, in this order:
    In the IDE (not on the start screen) the picked mascot follows the pointer (`.pal`, the PAL block at the end of the mascot
    code): it hops onto the top edge of the menu item, tree row or control under the pointer, and plays the happy / sad /
    celebrate reactions there. It replaces the walker in the Speedrun panel; with reduced motion the panel walker stays.
+   When a game ends (a Blitz runs out, or the last unsolved task is found) `gameFinished()` shows the mascot jumping in the
+   middle of the screen over "Game finished" (`.gfin`; celebrate, or sad after a Blitz with no finds). A click, a key or ~4 s closes it.
 9. **Leaderboard dialog**: `L`, `openLb(env, ch, sid)`, `renderLb()`. It has environment tabs. The challenge select offers
    `__blitz`, `''` (overall) or a task id. The scope is a session or all time. Clearing asks for an in-page confirm.
 
